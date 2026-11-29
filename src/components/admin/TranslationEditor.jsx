@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Loader2, Sparkles, Wand2 } from 'lucide-react';
 import api, { getErrorMessage } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -14,9 +14,11 @@ import useLanguage from '../../i18n/useLanguage';
 //   drafts:   Set of "key.lang" filled by AI and not reviewed yet
 //   onDrafts(nextSet)
 //
-// Each language has its own tab with a "missing" indicator. AI translation is optional:
-// it only fills EMPTY fields (existing translations are never overwritten) and marks them
-// as drafts until the admin edits them or marks them as reviewed.
+// Each language has its own tab with a "missing" indicator. Machine translation (Claude,
+// or a free service when no API key is set) only fills EMPTY fields (existing translations
+// are never overwritten) and marks them as drafts until the admin edits them or marks them
+// as reviewed. With "Auto-translate" on, it runs by itself shortly after the English text
+// changes, and refreshes drafts whose English source changed.
 
 export const LANGS = LANGUAGES.map((l) => l.code);
 export const emptyLocalized = () => Object.fromEntries(LANGS.map((code) => [code, '']));
@@ -30,7 +32,9 @@ export function missingTranslations(fields, values, lang) {
   return fields.filter((f) => (f.translate !== false) && values[f.key]?.en?.trim() && !values[f.key]?.[lang]?.trim()).map((f) => f.key);
 }
 
-// Is the AI translation service set up on the server? (asked once per page load)
+const AUTO_KEY = 'trendjr_autotranslate'; // "off" when the admin turned auto-translate off
+
+// Is translation available on the server, and which service? (asked once per page load)
 let aiStatus = null;
 function useAiStatus() {
   const [status, setStatus] = useState(aiStatus);
@@ -38,7 +42,7 @@ function useAiStatus() {
     if (aiStatus) return undefined;
     let alive = true;
     api.get('/api/admin/translate/status')
-      .then((res) => { aiStatus = { enabled: Boolean(res.data?.enabled) }; })
+      .then((res) => { aiStatus = { enabled: Boolean(res.data?.enabled), provider: res.data?.provider || null }; })
       .catch(() => { aiStatus = { enabled: false }; })
       .finally(() => { if (alive) setStatus(aiStatus); });
     return () => { alive = false; };
@@ -53,6 +57,17 @@ export default function TranslationEditor({ fields, values, onChange, drafts, on
   const baseId = useId();
   const [active, setActive] = useState('en');
   const [translating, setTranslating] = useState(false);
+  const [auto, setAuto] = useState(() => localStorage.getItem(AUTO_KEY) !== 'off');
+  const [enEdits, setEnEdits] = useState(0); // bumps on every English edit
+  const [autoError, setAutoError] = useState('');
+  // Latest props for the async translation (the admin may keep typing meanwhile)
+  const valuesRef = useRef(values);
+  const draftsRef = useRef(drafts);
+  valuesRef.current = values;
+  draftsRef.current = drafts;
+  const sourceRef = useRef({}); // "name.de" -> the English text that draft was made from
+  const busyRef = useRef(false);
+  const againRef = useRef(false);
 
   const missing = Object.fromEntries(LANGS.map((lang) => [
     lang,
@@ -65,6 +80,7 @@ export default function TranslationEditor({ fields, values, onChange, drafts, on
 
   function edit(key, lang, value) {
     onChange(key, lang, value);
+    if (lang === 'en') setEnEdits((n) => n + 1);
     const id = `${key}.${lang}`;
     if (drafts.has(id)) {
       const next = new Set(drafts);
@@ -77,50 +93,96 @@ export default function TranslationEditor({ fields, values, onChange, drafts, on
     onDrafts(new Set([...drafts].filter((d) => !d.endsWith(`.${lang}`))));
   }
 
-  // Fill the empty German/Arabic fields from the English text (never overwrites)
-  async function translateMissing() {
+  function toggleAuto() {
+    const next = !auto;
+    setAuto(next);
+    setAutoError('');
+    localStorage.setItem(AUTO_KEY, next ? 'on' : 'off');
+  }
+
+  // Fields to translate per language: empty ones, and unreviewed drafts whose English changed
+  function pendingJobs() {
+    const current = valuesRef.current;
     const jobs = {};
     for (const lang of LANGS.filter((code) => code !== 'en')) {
-      for (const key of missingTranslations(fields, values, lang)) {
-        (jobs[lang] ||= []).push(key);
+      for (const field of fields) {
+        const english = field.translate !== false && current[field.key]?.en?.trim();
+        if (!english) continue;
+        const id = `${field.key}.${lang}`;
+        const empty = !current[field.key]?.[lang]?.trim();
+        const stale = draftsRef.current.has(id) && sourceRef.current[id] !== undefined && sourceRef.current[id] !== english;
+        if (empty || stale) (jobs[lang] ||= []).push(field.key);
       }
     }
-    const langs = Object.keys(jobs);
-    if (langs.length === 0) {
-      toast.info(t('translate.nothingMissing'));
+    return jobs;
+  }
+
+  // Fill the empty fields of the other languages from the English text (never
+  // overwrites the admin's own text). isAuto: started by typing, so it stays quiet.
+  async function translateMissing(isAuto = false) {
+    if (busyRef.current) {
+      againRef.current = true; // run once more when this one is done
       return;
     }
-    const source = Object.fromEntries(fields.filter((f) => f.translate !== false && values[f.key]?.en?.trim()).map((f) => [f.key, values[f.key].en.trim()]));
+    const jobs = pendingJobs();
+    const langs = Object.keys(jobs);
+    if (langs.length === 0) {
+      if (!isAuto) toast.info(t('translate.nothingMissing'));
+      return;
+    }
+    const keys = [...new Set(langs.flatMap((lang) => jobs[lang]))];
+    const source = Object.fromEntries(keys.map((key) => [key, valuesRef.current[key].en.trim()]));
+    busyRef.current = true;
     setTranslating(true);
     try {
       const res = await api.post('/api/admin/translate', { from: 'en', to: langs, fields: source }, { timeout: 90000 });
       const result = res.data?.translations || {};
-      const next = new Set(drafts);
+      const next = new Set(draftsRef.current);
       let filled = 0;
       for (const lang of langs) {
         for (const key of jobs[lang]) {
           const text = result[lang]?.[key];
+          const id = `${key}.${lang}`;
           // Re-check: the admin may have typed something while the request ran
-          if (typeof text === 'string' && text.trim() && !values[key]?.[lang]?.trim()) {
+          const current = valuesRef.current[key]?.[lang]?.trim();
+          const stillOpen = !current || (draftsRef.current.has(id) && sourceRef.current[id] !== source[key]);
+          if (typeof text === 'string' && text.trim() && stillOpen) {
             onChange(key, lang, text.trim());
-            next.add(`${key}.${lang}`);
+            next.add(id);
+            sourceRef.current[id] = source[key];
             filled += 1;
           }
         }
       }
       onDrafts(next);
-      if (filled) {
-        toast.success(t('translate.filled', { count: filled }));
-        setActive(langs[0]);
-      } else {
-        toast.error(t('translate.noResult'));
+      setAutoError('');
+      if (!isAuto) {
+        if (filled) {
+          toast.success(t('translate.filled', { count: filled }));
+          setActive(langs[0]);
+        } else {
+          toast.error(t('translate.noResult'));
+        }
       }
     } catch (err) {
-      toast.error(getErrorMessage(err));
+      if (isAuto) setAutoError(getErrorMessage(err));
+      else toast.error(getErrorMessage(err));
     } finally {
+      busyRef.current = false;
       setTranslating(false);
+      if (againRef.current) {
+        againRef.current = false;
+        translateMissing(true);
+      }
     }
   }
+
+  // Auto-translate 1.5 s after the admin stops typing in English
+  useEffect(() => {
+    if (!auto || !ai?.enabled || enEdits === 0) return undefined;
+    const timer = setTimeout(() => translateMissing(true), 1500);
+    return () => clearTimeout(timer);
+  }, [enEdits, auto, ai?.enabled]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const tabId = (lang) => `${baseId}-tab-${lang}`;
   const panelId = (lang) => `${baseId}-panel-${lang}`;
@@ -137,17 +199,33 @@ export default function TranslationEditor({ fields, values, onChange, drafts, on
               : t('translate.complete'))}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={translateMissing}
-          disabled={translating || !ai?.enabled || totalMissing === 0}
-          title={ai && !ai.enabled ? t('translate.notConfigured') : undefined}
-          className="btn-outline btn-sm"
-        >
-          {translating ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Wand2 className="h-4 w-4 text-primary-500" aria-hidden="true" />}
-          {translating ? t('translate.working') : t('translate.button')}
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          {ai?.enabled && (
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-slate-600" title={t('translate.autoHint')}>
+              <input type="checkbox" role="switch" checked={auto} onChange={toggleAuto} className="peer sr-only" />
+              <span className="relative h-5 w-9 rounded-full bg-slate-300 transition-colors peer-checked:bg-primary-500 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-300 after:absolute after:start-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow after:transition-[inset-inline-start] peer-checked:after:start-[1.125rem]" aria-hidden="true" />
+              {t('translate.auto')}
+            </label>
+          )}
+          <button
+            type="button"
+            onClick={() => translateMissing(false)}
+            disabled={translating || !ai?.enabled || totalMissing === 0}
+            title={ai && !ai.enabled ? t('translate.notConfigured') : undefined}
+            className="btn-outline btn-sm"
+          >
+            {translating ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Wand2 className="h-4 w-4 text-primary-500" aria-hidden="true" />}
+            {translating ? t('translate.working') : t('translate.button')}
+          </button>
+        </div>
       </div>
+      {ai?.enabled && (
+        <p className="border-b border-slate-100 bg-slate-50 px-4 py-2 text-[11px] text-slate-500" aria-live="polite">
+          {autoError
+            ? <span className="font-semibold text-rose-600">{t('translate.autoFailed', { message: autoError })}</span>
+            : <>{auto ? t('translate.autoHint') : t('translate.manualHint')} · {t(`translate.provider.${ai.provider}`, { defaultValue: ai.provider || '' })}</>}
+        </p>
+      )}
       {ai && !ai.enabled && (
         <p className="border-b border-slate-100 bg-slate-50 px-4 py-2 text-[11px] text-slate-500">{t('translate.notConfigured')}</p>
       )}

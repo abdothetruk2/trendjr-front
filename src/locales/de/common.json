@@ -273,7 +273,8 @@
   "zoomOut": "Verkleinern",
   "zoomIn": "Vergrößern",
   "closeViewer": "Fotoansicht schließen",
-  "keysHint": "Mit den Pfeiltasten links und rechts blättern, mit Escape schließen."
+  "keysHint": "Mit den Pfeiltasten links und rechts blättern, mit Escape schließen.",
+  "videoAlt": "{{name}} – Video {{n}}"
  },
  "status": {
   "unknown": "Unbekannt",

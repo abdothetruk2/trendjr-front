@@ -279,7 +279,8 @@
   "zoomOut": "Dézoomer",
   "zoomIn": "Zoomer",
   "closeViewer": "Fermer la visionneuse",
-  "keysHint": "Utilisez les flèches gauche et droite pour naviguer, Échap pour fermer."
+  "keysHint": "Utilisez les flèches gauche et droite pour naviguer, Échap pour fermer.",
+  "videoAlt": "{{name}} — vidéo {{n}}"
  },
  "status": {
   "unknown": "Inconnu",

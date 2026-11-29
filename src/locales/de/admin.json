@@ -69,16 +69,18 @@
  "image": {
   "label": "Bild",
   "wrongType": "{{name}}: Wähle ein JPEG-, PNG-, WebP- oder GIF-Bild.",
-  "tooLarge": "{{name}} ist größer als 5 MB. Bitte wähle ein kleineres Bild.",
+  "tooLarge": "{{name}} ist größer als {{max}} MB. Bitte wähle eine kleinere Datei.",
   "uploaded": "Bild hochgeladen",
   "preview": "Vorschau",
   "uploading": "Wird hochgeladen…",
   "drop": "Bild hierher ziehen oder",
   "choose": "Datei auswählen",
-  "formats": "JPEG, PNG, WebP oder GIF · max. 5 MB",
+  "formats": "JPEG, PNG, WebP oder GIF · max. {{max}} MB",
   "orUrl": "…oder Bild-URL / Medienpfad",
   "urlPlaceholder": "https://… oder media/foto.jpg",
-  "remove": "Bild entfernen"
+  "remove": "Bild entfernen",
+  "storageCloud": "Uploads werden in Cloudinary gespeichert (kostenlose Bild- & Video-Cloud).",
+  "storageLocal": "Uploads werden auf dem Backend-Server gespeichert. Trage CLOUDINARY_URL in die Backend-.env ein, um die kostenlose Cloudinary-Cloud zu nutzen."
  },
  "gallery": {
   "roomLeft_one": "Es kann nur noch {{count}} Foto hinzugefügt werden (max. {{max}}).",
@@ -86,17 +88,19 @@
   "uploaded_one": "Foto hochgeladen",
   "uploaded_other": "{{count}} Fotos hochgeladen",
   "badUrl": "Gib eine http(s)-URL oder einen media/… bzw. uploads/…-Pfad ein.",
-  "more": "Weitere Fotos",
+  "more": "Weitere Fotos & Videos",
   "photo": "Foto {{n}}",
   "remove": "Foto {{n}} entfernen",
   "earlier": "Foto {{n}} nach vorne",
   "makeMain": "Foto {{n}} als Hauptbild verwenden",
   "useAsMain": "Als Hauptbild verwenden",
   "later": "Foto {{n}} nach hinten",
-  "add": "Fotos hinzufügen",
+  "add": "Fotos oder Videos hinzufügen",
   "orUrl": "…oder Bild-URL / Medienpfad hinzufügen",
   "addOne": "Foto hinzufügen",
-  "hint": "Werden nach dem Hauptbild in dieser Reihenfolge angezeigt. JPEG, PNG, WebP oder GIF · je max. 5 MB."
+  "hint": "Werden nach dem Hauptbild in dieser Reihenfolge angezeigt. Fotos: JPEG, PNG, WebP oder GIF · max. {{imageMax}} MB. Videos: MP4, WebM oder MOV · max. {{videoMax}} MB.",
+  "wrongType": "{{name}}: Wähle ein Bild (JPEG, PNG, WebP, GIF) oder ein Video (MP4, WebM, MOV).",
+  "uploading": "Lade {{n}} hoch…"
  },
  "translate": {
   "title": "Inhalt in allen Sprachen",
@@ -105,7 +109,7 @@
   "complete": "Alle Sprachen sind ausgefüllt.",
   "button": "Fehlende mit KI übersetzen",
   "working": "Wird übersetzt…",
-  "notConfigured": "KI-Übersetzung ist auf dem Server nicht eingerichtet (ANTHROPIC_API_KEY in der .env des Backends ergänzen). Du kannst die Übersetzungen weiterhin selbst eingeben.",
+  "notConfigured": "Die Übersetzung ist auf dem Server ausgeschaltet (TRANSLATION_PROVIDER=off in der Backend-.env). Du kannst die Übersetzungen weiterhin selbst eingeben.",
   "nothingMissing": "Nichts zu übersetzen: Alle Sprachen sind ausgefüllt.",
   "filled_one": "{{count}} Übersetzung als Entwurf erstellt. Prüfe sie vor dem Speichern.",
   "filled_other": "{{count}} Übersetzungen als Entwurf erstellt. Prüfe sie vor dem Speichern.",
@@ -120,7 +124,17 @@
   "markReviewed": "Alle als geprüft markieren",
   "missing": "Fehlt",
   "aiDraft": "KI-Entwurf · prüfen",
-  "translationOf": "Übersetzung von: {{text}}"
+  "translationOf": "Übersetzung von: {{text}}",
+  "auto": "Automatisch übersetzen",
+  "autoHint": "Andere Sprachen werden beim Tippen auf Englisch automatisch ausgefüllt (als Entwürfe zum Prüfen).",
+  "manualHint": "Automatisches Übersetzen ist aus: Fehlende Sprachen über die Schaltfläche ausfüllen.",
+  "autoFailed": "Automatische Übersetzung fehlgeschlagen: {{message}}",
+  "provider": {
+   "claude": "Claude AI",
+   "deepl": "DeepL (kostenloser Plan)",
+   "mymemory": "Kostenlose Übersetzung (MyMemory)",
+   "libretranslate": "LibreTranslate (kostenlos)"
+  }
  },
  "productForm": {
   "errors": {

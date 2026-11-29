@@ -70,16 +70,18 @@
  "image": {
   "label": "Image",
   "wrongType": "{{name}} : choisissez une image JPEG, PNG, WebP ou GIF.",
-  "tooLarge": "{{name}} dépasse 5 Mo. Veuillez en choisir une plus petite.",
+  "tooLarge": "{{name}} dépasse {{max}} Mo. Choisissez un fichier plus petit.",
   "uploaded": "Image téléversée",
   "preview": "Aperçu",
   "uploading": "Téléversement…",
   "drop": "Déposez une image ici, ou",
   "choose": "Choisir un fichier",
-  "formats": "JPEG, PNG, WebP ou GIF · 5 Mo max.",
+  "formats": "JPEG, PNG, WebP ou GIF · {{max}} Mo max.",
   "orUrl": "…ou une URL d'image / un chemin média",
   "urlPlaceholder": "https://… ou media/photo.jpg",
-  "remove": "Retirer l'image"
+  "remove": "Retirer l'image",
+  "storageCloud": "Les fichiers sont stockés sur Cloudinary (cloud gratuit pour images et vidéos).",
+  "storageLocal": "Les fichiers sont stockés sur le serveur backend. Ajoutez CLOUDINARY_URL au .env du backend pour utiliser le cloud gratuit Cloudinary."
  },
  "gallery": {
   "roomLeft_one": "Vous ne pouvez ajouter que {{count}} photo de plus (max. {{max}}).",
@@ -87,19 +89,21 @@
   "uploaded_one": "Photo téléversée",
   "uploaded_other": "{{count}} photos téléversées",
   "badUrl": "Saisissez une URL http(s) ou un chemin media/… ou uploads/….",
-  "more": "Autres photos",
+  "more": "Autres photos et vidéos",
   "photo": "Photo {{n}}",
   "remove": "Retirer la photo {{n}}",
   "earlier": "Avancer la photo {{n}}",
   "makeMain": "Utiliser la photo {{n}} comme image principale",
   "useAsMain": "Utiliser comme image principale",
   "later": "Reculer la photo {{n}}",
-  "add": "Ajouter des photos",
+  "add": "Ajouter des photos ou vidéos",
   "orUrl": "…ou ajoutez une URL d'image / un chemin média",
   "addOne": "Ajouter une photo",
-  "hint": "Affichées après l'image principale, dans cet ordre. JPEG, PNG, WebP ou GIF · 5 Mo max. chacune.",
+  "hint": "Affichées après l'image principale, dans cet ordre. Photos : JPEG, PNG, WebP ou GIF · {{imageMax}} Mo max. Vidéos : MP4, WebM ou MOV · {{videoMax}} Mo max.",
   "roomLeft_many": "Vous ne pouvez ajouter que {{count}} photos de plus (max. {{max}}).",
-  "uploaded_many": "{{count}} photos téléversées"
+  "uploaded_many": "{{count}} photos téléversées",
+  "wrongType": "{{name}} : choisissez une image (JPEG, PNG, WebP, GIF) ou une vidéo (MP4, WebM, MOV).",
+  "uploading": "Envoi de {{n}}…"
  },
  "translate": {
   "title": "Contenu dans toutes les langues",
@@ -108,7 +112,7 @@
   "complete": "Toutes les langues sont renseignées.",
   "button": "Traduire les manquants avec l'IA",
   "working": "Traduction…",
-  "notConfigured": "La traduction par IA n'est pas configurée sur le serveur (ajoutez ANTHROPIC_API_KEY au fichier .env du backend). Vous pouvez toujours saisir les traductions vous-même.",
+  "notConfigured": "La traduction est désactivée sur le serveur (TRANSLATION_PROVIDER=off dans le .env du backend). Vous pouvez toujours saisir les traductions vous-même.",
   "nothingMissing": "Rien à traduire : toutes les langues sont renseignées.",
   "filled_one": "{{count}} traduction proposée. Vérifiez-la avant d'enregistrer.",
   "filled_other": "{{count}} traductions proposées. Vérifiez-les avant d'enregistrer.",
@@ -127,7 +131,17 @@
   "missingSummary_many": "{{count}} traductions manquent. Les clients voient le texte anglais en attendant.",
   "filled_many": "{{count}} traductions proposées. Vérifiez-les avant d'enregistrer.",
   "missingIn_many": "{{count}} champs manquants",
-  "toReview_many": "{{count}} brouillons IA à vérifier"
+  "toReview_many": "{{count}} brouillons IA à vérifier",
+  "auto": "Traduction auto",
+  "autoHint": "Les autres langues se remplissent automatiquement pendant que vous écrivez en anglais (brouillons à vérifier).",
+  "manualHint": "Traduction auto désactivée : utilisez le bouton pour remplir les langues manquantes.",
+  "autoFailed": "La traduction auto a échoué : {{message}}",
+  "provider": {
+   "claude": "Claude AI",
+   "deepl": "DeepL (offre gratuite)",
+   "mymemory": "Traduction gratuite (MyMemory)",
+   "libretranslate": "LibreTranslate (gratuit)"
+  }
  },
  "productForm": {
   "errors": {

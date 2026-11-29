@@ -70,16 +70,18 @@
  "image": {
   "label": "Imagen",
   "wrongType": "{{name}}: elige una imagen JPEG, PNG, WebP o GIF.",
-  "tooLarge": "{{name}} pesa más de 5 MB. Elige una más pequeña.",
+  "tooLarge": "{{name}} supera los {{max}} MB. Elige un archivo más pequeño.",
   "uploaded": "Imagen subida",
   "preview": "Vista previa",
   "uploading": "Subiendo…",
   "drop": "Suelta una imagen aquí o",
   "choose": "Elige un archivo",
-  "formats": "JPEG, PNG, WebP o GIF · máx. 5 MB",
+  "formats": "JPEG, PNG, WebP o GIF · máx. {{max}} MB",
   "orUrl": "…o una URL de imagen / ruta de medios",
   "urlPlaceholder": "https://… o media/foto.jpg",
-  "remove": "Quitar imagen"
+  "remove": "Quitar imagen",
+  "storageCloud": "Los archivos se guardan en Cloudinary (nube gratuita de imágenes y vídeos).",
+  "storageLocal": "Los archivos se guardan en el servidor backend. Añade CLOUDINARY_URL al .env del backend para usar la nube gratuita de Cloudinary."
  },
  "gallery": {
   "roomLeft_one": "Solo se puede añadir {{count}} foto más (máx. {{max}}).",
@@ -87,19 +89,21 @@
   "uploaded_one": "Foto subida",
   "uploaded_other": "{{count}} fotos subidas",
   "badUrl": "Introduce una URL http(s) o una ruta media/… o uploads/….",
-  "more": "Más fotos",
+  "more": "Más fotos y vídeos",
   "photo": "Foto {{n}}",
   "remove": "Quitar la foto {{n}}",
   "earlier": "Adelantar la foto {{n}}",
   "makeMain": "Usar la foto {{n}} como imagen principal",
   "useAsMain": "Usar como imagen principal",
   "later": "Atrasar la foto {{n}}",
-  "add": "Añadir fotos",
+  "add": "Añadir fotos o vídeos",
   "orUrl": "…o añade una URL de imagen / ruta de medios",
   "addOne": "Añadir foto",
-  "hint": "Se muestran después de la imagen principal, en este orden. JPEG, PNG, WebP o GIF · máx. 5 MB cada una.",
+  "hint": "Se muestran después de la imagen principal, en este orden. Fotos: JPEG, PNG, WebP o GIF · máx. {{imageMax}} MB. Vídeos: MP4, WebM o MOV · máx. {{videoMax}} MB.",
   "roomLeft_many": "Solo se pueden añadir {{count}} fotos más (máx. {{max}}).",
-  "uploaded_many": "{{count}} fotos subidas"
+  "uploaded_many": "{{count}} fotos subidas",
+  "wrongType": "{{name}}: elige una imagen (JPEG, PNG, WebP, GIF) o un vídeo (MP4, WebM, MOV).",
+  "uploading": "Subiendo {{n}}…"
  },
  "translate": {
   "title": "Contenido en todos los idiomas",
@@ -108,7 +112,7 @@
   "complete": "Todos los idiomas están completos.",
   "button": "Traducir lo que falta con IA",
   "working": "Traduciendo…",
-  "notConfigured": "La traducción con IA no está configurada en el servidor (añade ANTHROPIC_API_KEY al .env del backend). Puedes seguir escribiendo las traducciones tú mismo.",
+  "notConfigured": "La traducción está desactivada en el servidor (TRANSLATION_PROVIDER=off en el .env del backend). Puedes seguir escribiendo las traducciones tú mismo.",
   "nothingMissing": "Nada que traducir: todos los idiomas están completos.",
   "filled_one": "{{count}} traducción en borrador. Revísala antes de guardar.",
   "filled_other": "{{count}} traducciones en borrador. Revísalas antes de guardar.",
@@ -127,7 +131,17 @@
   "missingSummary_many": "Faltan {{count}} traducciones. Los clientes ven el texto en inglés hasta que se añadan.",
   "filled_many": "{{count}} traducciones en borrador. Revísalas antes de guardar.",
   "missingIn_many": "Faltan {{count}} campos",
-  "toReview_many": "{{count}} borradores de IA por revisar"
+  "toReview_many": "{{count}} borradores de IA por revisar",
+  "auto": "Traducción automática",
+  "autoHint": "Los demás idiomas se rellenan solos mientras escribes en inglés (como borradores para revisar).",
+  "manualHint": "La traducción automática está desactivada: usa el botón para rellenar los idiomas que faltan.",
+  "autoFailed": "La traducción automática falló: {{message}}",
+  "provider": {
+   "claude": "Claude AI",
+   "deepl": "DeepL (plan gratuito)",
+   "mymemory": "Traducción gratuita (MyMemory)",
+   "libretranslate": "LibreTranslate (gratis)"
+  }
  },
  "productForm": {
   "errors": {

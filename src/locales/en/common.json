@@ -273,7 +273,8 @@
   "zoomOut": "Zoom out",
   "zoomIn": "Zoom in",
   "closeViewer": "Close photo viewer",
-  "keysHint": "Use the left and right arrow keys to browse, Escape to close."
+  "keysHint": "Use the left and right arrow keys to browse, Escape to close.",
+  "videoAlt": "{{name}} — video {{n}}"
  },
  "status": {
   "unknown": "Unknown",

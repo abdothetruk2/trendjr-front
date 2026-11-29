@@ -102,10 +102,31 @@ export function webpCopies(src) {
   return { src: `/media/w960/${name}.webp`, srcSet: `/media/w480/${name}.webp 480w, /media/w960/${name}.webp 960w` };
 }
 
+// Videos can be part of a product's gallery (`images`): local uploads ("uploads/x.mp4")
+// or Cloudinary video URLs.
+export const isVideoPath = (path) =>
+  typeof path === 'string' && /(\.(mp4|webm|mov|m4v)([?#]|$)|res\.cloudinary\.com\/[^/]+\/video\/upload\/)/i.test(path);
+
+const CLOUDINARY = /^https:\/\/res\.cloudinary\.com\/[^/]+\/(image|video)\/upload\//i;
+
+// Cloudinary delivers each browser its best format and quality (f_auto,q_auto)
+function cloudinaryUrl(url) {
+  const match = CLOUDINARY.exec(url);
+  if (!match || /\/upload\/[^/]*(f_auto|q_auto)/.test(url)) return url;
+  return url.replace('/upload/', match[1] === 'video' ? '/upload/q_auto/' : '/upload/f_auto,q_auto/');
+}
+
+// Still frame of a Cloudinary video (other videos show their first frame instead)
+export function getVideoPoster(path) {
+  if (typeof path !== 'string' || !/res\.cloudinary\.com\/[^/]+\/video\/upload\//i.test(path)) return '';
+  return path.replace('/upload/', '/upload/so_0,f_auto,q_auto/').replace(/\.\w+([?#].*)?$/, '.jpg');
+}
+
 export function getImageUrl(path) {
   if (!path || typeof path !== 'string') return '';
   if (/^(data|blob):/.test(path)) return path;
   if (/^\/?uploads\//.test(path)) return `${API_URL}/${path.replace(/^\//, '')}`;
+  if (CLOUDINARY.test(path)) return cloudinaryUrl(path);
   const fileName = path.split(/[?#]/)[0].split('/').pop();
   return fileName ? `/media/${fileName}` : '';
 }
@@ -170,8 +191,9 @@ export function getCategoryLabel(category, language = currentLanguage()) {
     .join(' ');
 }
 
-// Every photo of a product, main image first: [{ src, fallbackSrc }] without repeats.
-// `images` holds the extra gallery photos (same path formats as `image`).
+// Every photo and video of a product, main image first, without repeats:
+// [{ src, fallbackSrc }] for photos, [{ src, video: true, poster }] for videos.
+// `images` holds the extra gallery items (same path formats as `image`).
 export function getProductImages(product) {
   const main = typeof product?.image === 'string' ? product.image : product?.image?.url;
   const extra = Array.isArray(product?.images) ? product.images : [];
@@ -181,7 +203,9 @@ export function getProductImages(product) {
     const src = getImageUrl(path);
     if (!src || seen.has(src)) continue;
     seen.add(src);
-    list.push({ src, fallbackSrc: isExternalUrl(path) ? path : '' });
+    list.push(isVideoPath(path)
+      ? { src, fallbackSrc: '', video: true, poster: getVideoPoster(path) }
+      : { src, fallbackSrc: isExternalUrl(path) ? path : '' });
   }
   return list;
 }

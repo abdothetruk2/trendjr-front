@@ -69,16 +69,18 @@
  "image": {
   "label": "Image",
   "wrongType": "{{name}}: choose a JPEG, PNG, WebP or GIF image.",
-  "tooLarge": "{{name}} is larger than 5 MB. Please choose a smaller one.",
+  "tooLarge": "{{name}} is larger than {{max}} MB. Please choose a smaller file.",
   "uploaded": "Image uploaded",
   "preview": "Preview",
   "uploading": "Uploading…",
   "drop": "Drop an image here, or",
   "choose": "Choose a file",
-  "formats": "JPEG, PNG, WebP or GIF · max 5 MB",
+  "formats": "JPEG, PNG, WebP or GIF · max {{max}} MB",
   "orUrl": "…or an image URL / media path",
   "urlPlaceholder": "https://… or media/photo.jpg",
-  "remove": "Remove image"
+  "remove": "Remove image",
+  "storageCloud": "Uploads are stored on Cloudinary (free image & video cloud).",
+  "storageLocal": "Uploads are stored on the backend server. Add CLOUDINARY_URL to the backend .env to use the free Cloudinary cloud."
  },
  "gallery": {
   "roomLeft_one": "Only {{count}} more photo can be added (max {{max}}).",
@@ -86,17 +88,19 @@
   "uploaded_one": "Photo uploaded",
   "uploaded_other": "{{count}} photos uploaded",
   "badUrl": "Enter an http(s) URL or a media/… or uploads/… path.",
-  "more": "More photos",
+  "more": "More photos & videos",
   "photo": "Photo {{n}}",
   "remove": "Remove photo {{n}}",
   "earlier": "Move photo {{n}} earlier",
   "makeMain": "Use photo {{n}} as the main image",
   "useAsMain": "Use as main image",
   "later": "Move photo {{n}} later",
-  "add": "Add photos",
+  "add": "Add photos or videos",
   "orUrl": "…or add an image URL / media path",
   "addOne": "Add photo",
-  "hint": "Shown after the main image, in this order. JPEG, PNG, WebP or GIF · max 5 MB each."
+  "hint": "Shown after the main image, in this order. Photos: JPEG, PNG, WebP or GIF · max {{imageMax}} MB. Videos: MP4, WebM or MOV · max {{videoMax}} MB.",
+  "wrongType": "{{name}}: choose an image (JPEG, PNG, WebP, GIF) or a video (MP4, WebM, MOV).",
+  "uploading": "Uploading {{n}}…"
  },
  "translate": {
   "title": "Content in all languages",
@@ -105,7 +109,7 @@
   "complete": "All languages are filled in.",
   "button": "Translate missing with AI",
   "working": "Translating…",
-  "notConfigured": "AI translation isn't set up on the server (add ANTHROPIC_API_KEY to the backend .env). You can still type the translations yourself.",
+  "notConfigured": "Translation is turned off on the server (TRANSLATION_PROVIDER=off in the backend .env). You can still type the translations yourself.",
   "nothingMissing": "Nothing to translate: every language is filled in.",
   "filled_one": "{{count}} translation drafted. Review it before saving.",
   "filled_other": "{{count}} translations drafted. Review them before saving.",
@@ -120,7 +124,17 @@
   "markReviewed": "Mark all as reviewed",
   "missing": "Missing",
   "aiDraft": "AI draft · review",
-  "translationOf": "Translation of: {{text}}"
+  "translationOf": "Translation of: {{text}}",
+  "auto": "Auto-translate",
+  "autoHint": "Other languages are filled in automatically as you type in English (as drafts to review).",
+  "manualHint": "Auto-translate is off: use the button to fill in missing languages.",
+  "autoFailed": "Auto-translate failed: {{message}}",
+  "provider": {
+   "claude": "Claude AI",
+   "deepl": "DeepL (free plan)",
+   "mymemory": "Free translation (MyMemory)",
+   "libretranslate": "LibreTranslate (free)"
+  }
  },
  "productForm": {
   "errors": {

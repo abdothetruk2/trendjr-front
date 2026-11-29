@@ -2,17 +2,18 @@ import React, { useId, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ImagePlus, Loader2, Plus, Star, X } from 'lucide-react';
 import ProductImage from '../ProductImage';
 import { useToast } from '../../context/ToastContext';
-import { getImageUrl, isExternalUrl } from '../../utils/product';
-import { ALLOWED_IMAGE_TYPES, uploadImage } from './ImageField';
+import VideoThumb from '../VideoThumb';
+import { getImageUrl, getVideoPoster, isExternalUrl, isVideoPath } from '../../utils/product';
+import { ALLOWED_MEDIA_TYPES, MAX_IMAGE_MB, MAX_VIDEO_MB, uploadMedia } from './ImageField';
 import i18n from '../../i18n';
 
 const t = (key, options) => i18n.t(key, { ns: 'admin', ...options });
 
 export const MAX_GALLERY_IMAGES = 12; // same limit as the API
 
-// Extra product photos (the `images` list), shown after the main image on the product page.
-// Upload several files at once, paste a URL / media path, reorder, remove,
-// or promote one to the main image (onMakeMain swaps it with the current main image).
+// Extra product photos and videos (the `images` list), shown after the main image on the
+// product page. Upload several files at once, paste a URL / media path, reorder, remove,
+// or promote a photo to the main image (onMakeMain swaps it with the current main image).
 export default function GalleryField({ value, onChange, onMakeMain }) {
   const toast = useToast();
   const inputRef = useRef(null);
@@ -36,7 +37,7 @@ export default function GalleryField({ value, onChange, onMakeMain }) {
     const paths = [];
     for (const file of batch) {
       try {
-        paths.push(await uploadImage(file));
+        paths.push(await uploadMedia(file));
       } catch (err) {
         toast.error(err.message);
       }
@@ -77,13 +78,17 @@ export default function GalleryField({ value, onChange, onMakeMain }) {
       <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
         {value.map((path, index) => (
           <li key={path} className="group relative overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <ProductImage
-              src={getImageUrl(path)}
-              fallbackSrc={isExternalUrl(path) ? path : ''}
-              alt={t('gallery.photo', { n: index + 2 })}
-              fit="contain"
-              className="aspect-square"
-            />
+            {isVideoPath(path) ? (
+              <VideoThumb src={getImageUrl(path)} poster={getVideoPoster(path)} className="aspect-square" />
+            ) : (
+              <ProductImage
+                src={getImageUrl(path)}
+                fallbackSrc={isExternalUrl(path) ? path : ''}
+                alt={t('gallery.photo', { n: index + 2 })}
+                fit="contain"
+                className="aspect-square"
+              />
+            )}
             <button
               type="button"
               onClick={() => onChange(value.filter((p) => p !== path))}
@@ -103,7 +108,7 @@ export default function GalleryField({ value, onChange, onMakeMain }) {
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
-              {onMakeMain && (
+              {onMakeMain && !isVideoPath(path) && (
                 <button
                   type="button"
                   onClick={() => onMakeMain(path)}
@@ -138,7 +143,7 @@ export default function GalleryField({ value, onChange, onMakeMain }) {
               {uploading > 0 ? (
                 <>
                   <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-                  <span className="text-[11px] font-semibold">Uploading {uploading}…</span>
+                  <span className="text-[11px] font-semibold">{t('gallery.uploading', { count: uploading })}</span>
                 </>
               ) : (
                 <>
@@ -151,7 +156,7 @@ export default function GalleryField({ value, onChange, onMakeMain }) {
               ref={inputRef}
               type="file"
               multiple
-              accept={ALLOWED_IMAGE_TYPES.join(',')}
+              accept={ALLOWED_MEDIA_TYPES.join(',')}
               className="sr-only"
               tabIndex={-1}
               aria-hidden="true"
@@ -180,7 +185,7 @@ export default function GalleryField({ value, onChange, onMakeMain }) {
           </div>
         </div>
       )}
-      <p className="mt-2 text-[11px] text-slate-400">{t('gallery.hint')}</p>
+      <p className="mt-2 text-[11px] text-slate-400">{t('gallery.hint', { imageMax: MAX_IMAGE_MB, videoMax: MAX_VIDEO_MB })}</p>
     </div>
   );
 }

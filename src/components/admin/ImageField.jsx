@@ -1,5 +1,5 @@
-import React, { useId, useRef, useState } from 'react';
-import { ImagePlus, Loader2, Trash2, UploadCloud } from 'lucide-react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { Cloud, ImagePlus, Loader2, Trash2, UploadCloud } from 'lucide-react';
 import ProductImage from '../ProductImage';
 import api, { getErrorMessage } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -9,18 +9,28 @@ import i18n from '../../i18n';
 const t = (key, options) => i18n.t(key, { ns: 'admin', ...options });
 
 export const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-const ALLOWED = ALLOWED_IMAGE_TYPES;
-const MAX_BYTES = 5 * 1024 * 1024;
+export const ALLOWED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
+export const ALLOWED_MEDIA_TYPES = [...ALLOWED_IMAGE_TYPES, ...ALLOWED_VIDEO_TYPES];
+export const MAX_IMAGE_MB = 10; // same limits as the API
+export const MAX_VIDEO_MB = 50;
 
-// Uploads one image file (POST /api/admin/uploads) and returns its stored path
-// ("uploads/abc.jpg"). Throws an Error with a readable message.
-export async function uploadImage(file) {
-  if (!ALLOWED.includes(file.type)) throw new Error(t('image.wrongType', { name: file.name }));
-  if (file.size > MAX_BYTES) throw new Error(t('image.tooLarge', { name: file.name }));
+// Uploads one image or video file (POST /api/admin/uploads) and returns its stored path:
+// "uploads/abc.jpg" (backend disk) or a https://res.cloudinary.com/… URL (Cloudinary).
+// Throws an Error with a readable message.
+// allowVideo: false for single images (main product image, category image).
+export async function uploadMedia(file, { allowVideo = true } = {}) {
+  // Some systems report .mov files with an empty type
+  const type = file.type || (/\.mov$/i.test(file.name) ? 'video/quicktime' : '');
+  const isVideo = ALLOWED_VIDEO_TYPES.includes(type);
+  if (!ALLOWED_IMAGE_TYPES.includes(type) && !(allowVideo && isVideo)) {
+    throw new Error(t(allowVideo ? 'gallery.wrongType' : 'image.wrongType', { name: file.name }));
+  }
+  const maxMb = isVideo ? MAX_VIDEO_MB : MAX_IMAGE_MB;
+  if (file.size > maxMb * 1024 * 1024) throw new Error(t('image.tooLarge', { name: file.name, max: maxMb }));
   try {
     const res = await api.post('/api/admin/uploads', file, {
-      headers: { 'Content-Type': file.type },
-      timeout: 60000,
+      headers: { 'Content-Type': type },
+      timeout: isVideo ? 300000 : 60000,
     });
     return res.data.path;
   } catch (err) {
@@ -28,7 +38,36 @@ export async function uploadImage(file) {
   }
 }
 
-// Image picker: upload a file (POST /api/admin/uploads) or paste a URL / media path.
+export const uploadImage = (file) => uploadMedia(file, { allowVideo: false });
+
+// Where uploads are stored ("cloudinary" | "local"), asked once per page load
+let storageStatus = null;
+export function useUploadStorage() {
+  const [status, setStatus] = useState(storageStatus);
+  useEffect(() => {
+    if (storageStatus) return undefined;
+    let alive = true;
+    api.get('/api/admin/uploads/status')
+      .then((res) => { storageStatus = res.data?.storage || 'local'; })
+      .catch(() => { storageStatus = 'local'; })
+      .finally(() => { if (alive) setStatus(storageStatus); });
+    return () => { alive = false; };
+  }, []);
+  return status;
+}
+
+export function StorageNote() {
+  const storage = useUploadStorage();
+  if (!storage) return null;
+  return (
+    <p className="flex items-start gap-1.5 text-[11px] text-slate-400">
+      <Cloud className={`mt-px h-3.5 w-3.5 shrink-0 ${storage === 'cloudinary' ? 'text-sky-500' : ''}`} aria-hidden="true" />
+      {storage === 'cloudinary' ? t('image.storageCloud') : t('image.storageLocal')}
+    </p>
+  );
+}
+
+// Image picker (photos only): upload a file (POST /api/admin/uploads) or paste a URL / media path.
 // `value` is what gets saved in the product or category ("uploads/abc.jpg", "media/x.jpg", "https://…").
 export default function ImageField({ value, onChange, label, error }) {
   const toast = useToast();
@@ -92,11 +131,11 @@ export default function ImageField({ value, onChange, label, error }) {
             <button type="button" onClick={() => inputRef.current?.click()} disabled={uploading} className="btn-outline btn-sm">
               {uploading ? t('image.uploading') : t('image.choose')}
             </button>
-            <p className="text-[11px] text-slate-400">{t('image.formats')}</p>
+            <p className="text-[11px] text-slate-400">{t('image.formats', { max: MAX_IMAGE_MB })}</p>
             <input
               ref={inputRef}
               type="file"
-              accept={ALLOWED.join(',')}
+              accept={ALLOWED_IMAGE_TYPES.join(',')}
               className="sr-only"
               tabIndex={-1}
               aria-hidden="true"
@@ -123,6 +162,7 @@ export default function ImageField({ value, onChange, label, error }) {
             </div>
             {error && <p className="mt-1.5 text-xs font-semibold text-rose-600">{error}</p>}
           </div>
+          <StorageNote />
         </div>
       </div>
     </div>

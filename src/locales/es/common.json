@@ -279,7 +279,8 @@
   "zoomOut": "Alejar",
   "zoomIn": "Ampliar",
   "closeViewer": "Cerrar el visor de fotos",
-  "keysHint": "Usa las flechas izquierda y derecha para navegar y Escape para cerrar."
+  "keysHint": "Usa las flechas izquierda y derecha para navegar y Escape para cerrar.",
+  "videoAlt": "{{name}} — vídeo {{n}}"
  },
  "status": {
   "unknown": "Desconocido",

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, Expand, ImageOff, X, ZoomIn, ZoomOut } from 'lucide-react';
 import ProductImage from './ProductImage';
+import VideoThumb from './VideoThumb';
 import useFocusTrap from '../hooks/useFocusTrap';
 import useBodyScrollLock from '../hooks/useBodyScrollLock';
 import useLanguage from '../i18n/useLanguage';
@@ -23,9 +24,10 @@ function useScrollThumbIntoView(rowRef, index) {
   }, [rowRef, index]);
 }
 
-// Product photos: a swipeable main image (arrows, thumbnails, hover zoom on desktop)
-// that opens a full-screen viewer with zoom.
-// images: [{ src, fallbackSrc }]; children: overlays on the main image (badges, buttons).
+// Product photos and videos: a swipeable main image (arrows, thumbnails, hover zoom on
+// desktop) that opens a full-screen viewer with zoom. Videos play in place with controls.
+// images: [{ src, fallbackSrc }] or [{ src, video: true, poster }];
+// children: overlays on the main image (badges, buttons).
 export default function ProductGallery({ images, alt, children }) {
   const { t, isRtl } = useLanguage();
   const sign = isRtl ? -1 : 1; // right-to-left tracks scroll with negative scrollLeft
@@ -37,6 +39,7 @@ export default function ProductGallery({ images, alt, children }) {
   const targetRef = useRef(null); // photo being scrolled to by a button
   const count = images.length;
   const many = count > 1;
+  const onVideo = Boolean(images[index]?.video);
 
   const goTo = useCallback((i) => {
     const next = (i + count) % count;
@@ -75,6 +78,13 @@ export default function ProductGallery({ images, alt, children }) {
 
   useScrollThumbIntoView(thumbsRef, index);
 
+  // A video keeps playing only while it is the photo in view
+  useEffect(() => {
+    trackRef.current?.querySelectorAll('video').forEach((video) => {
+      if (Number(video.dataset.index) !== index) video.pause();
+    });
+  }, [index]);
+
   // After closing the viewer, show the photo it ended on
   const closeViewer = useCallback((lastIndex) => {
     setViewerOpen(false);
@@ -83,6 +93,7 @@ export default function ProductGallery({ images, alt, children }) {
 
   function onKeyDown(e) {
     if (!many || viewerOpen) return; // the viewer handles its own keys
+    if (e.target.tagName === 'VIDEO') return; // arrow keys seek inside a video
     if (e.key === 'ArrowRight') { e.preventDefault(); goTo(index + sign); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(index - sign); }
   }
@@ -111,7 +122,25 @@ export default function ProductGallery({ images, alt, children }) {
           onPointerDown={() => { targetRef.current = null; }}
           className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
         >
-          {images.map((image, i) => (
+          {images.map((image, i) => (image.video ? (
+            <div
+              key={image.src}
+              aria-hidden={i === index ? undefined : true}
+              className="relative w-full shrink-0 snap-center snap-always bg-black"
+            >
+              <video
+                src={image.src}
+                poster={image.poster || undefined}
+                data-index={i}
+                controls
+                playsInline
+                preload="metadata"
+                tabIndex={i === index ? 0 : -1}
+                aria-label={t('gallery.videoAlt', { name: alt, n: i + 1 })}
+                className="aspect-square w-full object-contain"
+              />
+            </div>
+          ) : (
             <button
               key={image.src}
               type="button"
@@ -139,7 +168,7 @@ export default function ProductGallery({ images, alt, children }) {
                 />
               </div>
             </button>
-          ))}
+          )))}
         </div>
 
         {children}
@@ -165,21 +194,23 @@ export default function ProductGallery({ images, alt, children }) {
           </>
         )}
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex items-center justify-center gap-2">
+        {/* Above a video's own control bar */}
+        <div className={`pointer-events-none absolute inset-x-0 z-10 flex items-center justify-center gap-2 ${onVideo ? 'bottom-14' : 'bottom-3'}`}>
           {many && (
             <span className="rounded-full bg-secondary/75 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur" aria-live="polite">
               <bdi dir="ltr">{index + 1} / {count}</bdi>
             </span>
           )}
         </div>
-        <button
+        {/* A video has its own full-screen button */}
+        {!onVideo && <button
           type="button"
           onClick={() => setViewerOpen(true)}
           aria-label={t('gallery.fullScreen')}
           className="absolute bottom-3 end-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-slate-600 shadow-md hover:text-primary-600"
         >
           <Expand size={16} aria-hidden="true" />
-        </button>
+        </button>}
       </div>
 
       {many && (
@@ -195,14 +226,18 @@ export default function ProductGallery({ images, alt, children }) {
                 i === index ? 'border-primary-500 shadow-sm' : 'border-slate-200 opacity-70 hover:border-primary-200 hover:opacity-100'
               }`}
             >
-              <ProductImage
-                src={image.src}
-                fallbackSrc={image.fallbackSrc}
-                alt=""
-                fit="contain"
-                className="aspect-square"
-                imgClassName="p-1"
-              />
+              {image.video ? (
+                <VideoThumb src={image.src} poster={image.poster} className="aspect-square" small />
+              ) : (
+                <ProductImage
+                  src={image.src}
+                  fallbackSrc={image.fallbackSrc}
+                  alt=""
+                  fit="contain"
+                  className="aspect-square"
+                  imgClassName="p-1"
+                />
+              )}
             </button>
           ))}
         </div>
@@ -243,6 +278,7 @@ function PhotoViewer({ images, startIndex, alt, onClose }) {
 
   useEffect(() => {
     function onKey(e) {
+      if (e.target.tagName === 'VIDEO') return;
       if (e.key === 'ArrowRight' && count > 1) go(sign);
       if (e.key === 'ArrowLeft' && count > 1) go(-sign);
     }
@@ -292,14 +328,14 @@ function PhotoViewer({ images, startIndex, alt, onClose }) {
           {count > 1 ? <bdi dir="ltr">{index + 1} / {count}</bdi> : t('gallery.photo')}
         </p>
         <div className="flex items-center gap-2">
-          <button
+          {!image.video && <button
             type="button"
             onClick={() => setZoom(zoom ? null : { x: 50, y: 50 })}
             aria-label={zoom ? t('gallery.zoomOut') : t('gallery.zoomIn')}
             className="grid h-10 w-10 place-items-center rounded-full bg-white/10 hover:bg-white/20"
           >
             {zoom ? <ZoomOut size={19} aria-hidden="true" /> : <ZoomIn size={19} aria-hidden="true" />}
-          </button>
+          </button>}
           <button
             type="button"
             onClick={close}
@@ -313,6 +349,20 @@ function PhotoViewer({ images, startIndex, alt, onClose }) {
       </div>
 
       <div className="relative min-h-0 flex-1 px-2 sm:px-16">
+        {image.video ? (
+          <div className="relative mx-auto h-full max-w-5xl overflow-hidden rounded-2xl bg-black">
+            <video
+              key={image.src}
+              src={image.src}
+              poster={image.poster || undefined}
+              controls
+              autoPlay
+              playsInline
+              aria-label={t('gallery.videoAlt', { name: alt, n: index + 1 })}
+              className="h-full w-full object-contain"
+            />
+          </div>
+        ) : (
         <div
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -338,6 +388,7 @@ function PhotoViewer({ images, startIndex, alt, onClose }) {
             </div>
           )}
         </div>
+        )}
 
         {count > 1 && (
           <>
@@ -374,7 +425,11 @@ function PhotoViewer({ images, startIndex, alt, onClose }) {
                 i === index ? 'border-white' : 'border-transparent opacity-50 hover:opacity-90'
               }`}
             >
-              <ProductImage src={item.src} fallbackSrc={item.fallbackSrc} alt="" fit="contain" className="aspect-square" imgClassName="p-1" />
+              {item.video ? (
+                <VideoThumb src={item.src} poster={item.poster} className="aspect-square" small />
+              ) : (
+                <ProductImage src={item.src} fallbackSrc={item.fallbackSrc} alt="" fit="contain" className="aspect-square" imgClassName="p-1" />
+              )}
             </button>
           ))}
         </div>
