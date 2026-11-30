@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Mail, Phone, Clock3, Send, MessageCircle } from "lucide-react";
-import { SITE } from "../src/config/site";
+import { useStoreInfo } from "../src/settings/SiteSettingsContext";
 import { useAuth } from "../src/context/AuthContext";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta } from "../src/i18n/seo";
@@ -12,6 +12,7 @@ const TOPICS = ["order", "product", "shipping", "returns", "selling", "other"];
 export default function ContactPage() {
   const { user } = useAuth();
   const { t } = useLanguage();
+  const store = useStoreInfo();
   usePageMeta({ title: t("contact.title"), description: t("contact.text") });
   const [form, setForm] = useState({ name: user?.username || "", email: user?.email || "", topic: "", message: "" });
   const [errors, setErrors] = useState({});
@@ -30,7 +31,7 @@ export default function ContactPage() {
 
     const subject = `${t(`contact.topics.${form.topic}`)} — ${form.name.trim()}`;
     const body = `${form.message.trim()}\n\n${form.name.trim()}\n${form.email.trim()}`;
-    window.location.href = `mailto:${SITE.supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:${store.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setOpened(true);
   }
 
@@ -74,7 +75,7 @@ export default function ContactPage() {
               {opened && (
                 <p className="text-xs text-slate-500" role="status">
                   {t("contact.opened")}{" "}
-                  <a href={`mailto:${SITE.supportEmail}`} className="font-bold text-primary-600">{SITE.supportEmail}</a>.
+                  <a href={`mailto:${store.email}`} className="font-bold text-primary-600">{store.email}</a>.
                 </p>
               )}
             </form>
@@ -85,17 +86,17 @@ export default function ContactPage() {
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary-50 text-primary-600"><Mail aria-hidden="true" /></span>
                 <div>
                   <p className="text-xs text-slate-400">{t("contact.emailUs")}</p>
-                  <a href={`mailto:${SITE.supportEmail}`} className="font-bold text-secondary hover:text-primary-600">{SITE.supportEmail}</a>
+                  <a href={`mailto:${store.email}`} className="font-bold text-secondary hover:text-primary-600">{store.email}</a>
                 </div>
               </div>
             </div>
-            {SITE.supportPhone && (
+            {store.phone && (
               <div className="card p-5">
                 <div className="flex items-center gap-3">
                   <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary-50 text-primary-600"><Phone aria-hidden="true" /></span>
                   <div>
                     <p className="text-xs text-slate-400">{t("contact.callUs")}</p>
-                    <a href={`tel:${SITE.supportPhone.replace(/[^\d+]/g, "")}`} className="font-bold text-secondary hover:text-primary-600" dir="ltr">{SITE.supportPhone}</a>
+                    <a href={`tel:${store.phone.replace(/[^\d+]/g, "")}`} className="font-bold text-secondary hover:text-primary-600" dir="ltr">{store.phone}</a>
                   </div>
                 </div>
               </div>
@@ -110,12 +111,12 @@ export default function ContactPage() {
                 </div>
               </div>
             </div>
-            {SITE.whatsapp && (
+            {store.whatsapp && (
               <div className="rounded-2xl bg-secondary p-5 text-white">
                 <MessageCircle className="text-primary-400" aria-hidden="true" />
                 <h3 className="mt-3 font-extrabold">{t("contact.quickHelp")}</h3>
                 <p className="mt-2 text-xs leading-6 text-slate-300">{t("contact.whatsapp")}</p>
-                <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary-200 hover:text-white">
+                <a href={`https://wa.me/${store.whatsapp}`} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary-200 hover:text-white">
                   {t("contact.chat")} <MessageCircle size={15} aria-hidden="true" />
                 </a>
               </div>

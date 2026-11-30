@@ -1,3 +1,5 @@
+import { useLocation } from 'react-router-dom';
+import { useSiteSettings } from '../settings/SiteSettingsContext';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { Check, ChevronDown, Globe } from 'lucide-react';
 import useLanguage from '../i18n/useLanguage';
@@ -59,7 +61,12 @@ export function Flag({ code, className = 'h-3.5 w-5' }) {
 // Language picker for the header (and a compact one for the side menu / admin).
 // variant: 'header' | 'dark' (on the navy admin sidebar) | 'list' (all options shown)
 export default function LanguageSwitcher({ variant = 'header', className = '' }) {
-  const { t, lang, languages, setLanguage } = useLanguage();
+  const { t, lang, languages: allLanguages, setLanguage } = useLanguage();
+  const { settings } = useSiteSettings();
+  const { pathname } = useLocation();
+  // Shoppers see the languages turned on in Admin > Appearance > Advanced; admins see all
+  const enabled = settings.advanced.languages || [];
+  const languages = pathname.startsWith('/admin') || !enabled.length ? allLanguages : allLanguages.filter((l) => enabled.includes(l.code));
   const [open, setOpen] = useState(false);
   const wrapper = useRef(null);
   const menuId = useId();
@@ -81,6 +88,8 @@ export default function LanguageSwitcher({ variant = 'header', className = '' })
     setLanguage(code);
     setOpen(false);
   }
+
+  if (languages.length < 2) return null; // nothing to choose
 
   if (variant === 'list') {
     return (

@@ -1,3 +1,4 @@
+import { useSiteSettings } from '../settings/SiteSettingsContext';
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Eye, Heart, PackageX, ShoppingCart, Star, Zap } from 'lucide-react';
@@ -9,6 +10,9 @@ import useLanguage from '../i18n/useLanguage';
 import { formatNumber } from '../utils/format';
 
 // Loaded the first time someone opens a Quick View
+// Image shape of the cards (Admin > Appearance > Products)
+const RATIOS = { square: 'aspect-square', portrait: 'aspect-[3/4]', landscape: 'aspect-[4/3]' };
+
 const QuickView = lazy(() => import('./QuickView'));
 
 // "$1,234.56" shown as "$1,234" + smaller ".56"; screen readers get the plain price
@@ -73,6 +77,9 @@ export default function ProductCard({
   const { addItem } = useCart();
   const { t, lang } = useLanguage();
   const wishlist = useWishlist();
+  const { settings } = useSiteSettings();
+  const o = settings.product; // card options from Admin > Appearance > Products
+  const ratio = RATIOS[o.cardRatio] || RATIOS.square;
   const [added, setAdded] = useState(false);
   const [pop, setPop] = useState(false);
   const [hovered, setHovered] = useState(false); // load the 2nd photo only once someone hovers
@@ -136,11 +143,12 @@ export default function ProductCard({
             alt={title}
             priority={priority}
             sizes={CARD_IMAGE_SIZES}
-            className="aspect-square"
+            fit={o.cardImageFit === 'contain' ? 'contain' : 'cover'}
+            className={ratio}
             imgClassName={`transition-transform duration-500 ease-out group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${soldOut ? 'opacity-60' : ''}`}
           />
           {/* Second photo fades in on hover (mouse only; fetched on first hover) */}
-          {secondPhoto && hovered && <HoverPhoto photo={secondPhoto} />}
+          {o.cardHoverPhoto && secondPhoto && hovered && <HoverPhoto photo={secondPhoto} />}
         </Link>
 
         {/* Soft shade that rises on hover, so the badges stay readable */}
@@ -151,7 +159,7 @@ export default function ProductCard({
 
         {/* BADGES */}
 
-        {(discount > 0 || product.flash_sale || product.isNew || soldOut) && (
+        {((o.cardShowDiscount && discount > 0) || product.flash_sale || product.isNew || soldOut) && (
           <div className="pointer-events-none absolute start-2.5 top-2.5 flex flex-col items-start gap-1.5">
 
             {soldOut && (
@@ -160,8 +168,8 @@ export default function ProductCard({
               </span>
             )}
 
-            {discount > 0 && !soldOut && (
-              <span className="inline-flex items-center rounded-full bg-gradient-to-r from-rose-600 to-pink-500 px-2.5 py-1 text-[11px] font-extrabold leading-none tracking-wide text-white shadow-md shadow-rose-600/25">
+            {o.cardShowDiscount && discount > 0 && !soldOut && (
+              <span className="inline-flex items-center rounded-full bg-sale px-2.5 py-1 text-[11px] font-extrabold leading-none tracking-wide text-white shadow-md shadow-black/15">
                 <bdi dir="ltr">−{discount}%</bdi>
               </span>
             )}
@@ -182,6 +190,7 @@ export default function ProductCard({
         {/* WISHLIST + QUICK VIEW */}
 
         <div className="absolute end-2.5 top-2.5 flex flex-col gap-2">
+          {o.cardShowWishlist && (
           <button
             type="button"
             onClick={handleWishlist}
@@ -202,6 +211,8 @@ export default function ProductCard({
               aria-hidden="true"
             />
           </button>
+          )}
+          {o.cardShowQuickView && (
           <button
             type="button"
             onClick={() => setQuickView(true)}
@@ -217,6 +228,7 @@ export default function ProductCard({
           >
             <Eye className="h-4.5 w-4.5" aria-hidden="true" />
           </button>
+          )}
         </div>
 
       </div>
@@ -225,7 +237,7 @@ export default function ProductCard({
 
       <div className="flex flex-1 flex-col p-3 sm:p-3.5">
 
-        {brand && (
+        {o.cardShowBrand && brand && (
           <p className="truncate text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
             {brand}
           </p>
@@ -242,7 +254,7 @@ export default function ProductCard({
 
         {/* RATING & SALES (only when there is data) */}
 
-        {(rating > 0 || reviews > 0 || sold > 0) && (
+        {o.cardShowRating && (rating > 0 || reviews > 0 || sold > 0) && (
           <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-slate-500">
 
             {rating > 0 && (
@@ -280,6 +292,7 @@ export default function ProductCard({
 
           {/* ADD TO CART */}
 
+          {o.cardShowAddToCart && (
           <button
             type="button"
             onClick={handleAddToCart}
@@ -303,6 +316,7 @@ export default function ProductCard({
               <><ShoppingCart className="h-4 w-4" aria-hidden="true" /> {t('product.addToCart')}</>
             )}
           </button>
+          )}
 
         </div>
 
@@ -322,9 +336,10 @@ export default function ProductCard({
 
 // Placeholder with the same layout as a product card (used while products load)
 export function ProductCardSkeleton() {
+  const { settings } = useSiteSettings();
   return (
     <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden flex flex-col" aria-hidden="true">
-      <div className="aspect-square bg-slate-200 animate-pulse" />
+      <div className={`${RATIOS[settings.product.cardRatio] || RATIOS.square} bg-slate-200 animate-pulse`} />
       <div className="p-3 sm:p-3.5 flex-1 flex flex-col">
         <div className="h-2.5 w-1/3 rounded bg-slate-200 animate-pulse" />
         <div className="mt-2 space-y-2">

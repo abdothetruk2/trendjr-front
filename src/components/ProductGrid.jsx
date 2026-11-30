@@ -1,3 +1,4 @@
+import { useSiteSettings } from '../settings/SiteSettingsContext';
 import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, PackageSearch, RotateCw, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -7,7 +8,16 @@ import SectionHeader from './SectionHeader';
 import useLanguage from '../i18n/useLanguage';
 import { formatPrice } from '../utils/product';
 
-export const PAGE_SIZE = 20; // products per page (fills the 4- and 5-column grids evenly)
+export const PAGE_SIZE = 20; // default products per page (Admin > Appearance > Products can change it)
+
+// Columns per screen size (static class names, so Tailwind generates them)
+const GRIDS = {
+  auto: ['grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6', 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'],
+  3: ['grid-cols-2 sm:grid-cols-3', 'grid-cols-2 sm:grid-cols-3'],
+  4: ['grid-cols-2 sm:grid-cols-3 lg:grid-cols-4', 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-4'],
+  5: ['grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5', 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'],
+  6: ['grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6', 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 2xl:grid-cols-6'],
+};
 
 // Tabs are quick sort presets; the dropdown offers every sort the API supports.
 const TABS = [
@@ -49,6 +59,8 @@ export default function ProductGrid({
 }) {
   const [params, setParams] = useSearchParams();
   const { t } = useLanguage();
+  const { settings } = useSiteSettings();
+  const PAGE_SIZE = settings.product.perPage || 20;
 
   const page = Math.max(1, parseInt(params.get('page'), 10) || 1);
   const sortParam = params.get('sort');
@@ -109,9 +121,10 @@ export default function ProductGrid({
   }, [loading, onFirstLoad]);
 
   const priceFiltered = maxPrice < PRICE_MAX;
-  const gridClass = embedded
-    ? 'grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-4'
-    : 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4';
+  const columns = (GRIDS[settings.product.gridColumns] || GRIDS.auto)[embedded ? 1 : 0];
+  // One product per row on phones: "grid-cols-2" becomes "grid-cols-1" below the sm breakpoint
+  const phoneCols = settings.product.gridColumnsPhone === '1' ? columns.replace(/^grid-cols-2/, 'grid-cols-1') : columns;
+  const gridClass = `grid ${phoneCols} gap-3 sm:gap-4`;
 
   return (
     <section id={id} className={`${embedded ? '' : 'container-page '}py-5 scroll-mt-24 min-w-0`}>

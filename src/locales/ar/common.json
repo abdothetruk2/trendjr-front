@@ -87,7 +87,9 @@
   "copyright": "© {{year}} Trend Jr Commerce. جميع الحقوق محفوظة.",
   "paymentDelivery": "الدفع والتوصيل",
   "cod": "الدفع عند الاستلام",
-  "freeShipping": "شحن مجاني"
+  "freeShipping": "شحن مجاني",
+  "followUs": "تابعنا",
+  "links": "روابط"
  },
  "menu": {
   "shopAll": "تسوق كل المنتجات",
@@ -866,5 +868,12 @@
  "currency": {
   "label": "العملة",
   "change": "العملة: {{currency}}. تغيير العملة"
+ },
+ "maintenance": {
+  "title": "سنعود قريبًا",
+  "text": "نقوم بتحديث المتجر الآن. يُرجى العودة بعد قليل.",
+  "staff": "دخول الموظفين",
+  "adminNote": "وضع الصيانة مفعّل: يرى العملاء صفحة الصيانة.",
+  "change": "تغيير"
  }
 }

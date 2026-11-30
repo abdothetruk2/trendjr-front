@@ -5,7 +5,7 @@ import {
   Heart, ShoppingBag, LayoutDashboard, LogOut, LogIn, RotateCw,
 } from 'lucide-react';
 import Drawer from './Drawer';
-import bagLogo from '../data/trend_gr_bag_icon.svg';
+import BrandLogo from './BrandLogo';
 import useCategories from '../hooks/useCategories';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -60,12 +60,7 @@ export default function SideMenu({ open, onClose, id = 'site-menu' }) {
 
   const header = (
     <Link to="/" onClick={onClose} className="me-auto flex items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-primary-500">
-      <span className="logo-mark bg-white ring-1 ring-slate-100">
-        <img src={bagLogo} alt="" className="h-8 w-8" />
-      </span>
-      <span className="text-lg font-extrabold tracking-tight text-secondary">
-        Trend<span className="text-primary">Jr</span>
-      </span>
+      <BrandLogo size="sm" />
     </Link>
   );
 

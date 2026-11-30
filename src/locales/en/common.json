@@ -79,7 +79,9 @@
   "copyright": "© {{year}} Trend Jr Commerce. All rights reserved.",
   "paymentDelivery": "Payment and delivery",
   "cod": "Cash on delivery",
-  "freeShipping": "Free shipping"
+  "freeShipping": "Free shipping",
+  "followUs": "Follow us",
+  "links": "Links"
  },
  "menu": {
   "shopAll": "Shop all products",
@@ -794,5 +796,12 @@
  "currency": {
   "label": "Currency",
   "change": "Currency: {{currency}}. Change currency"
+ },
+ "maintenance": {
+  "title": "We'll be back soon",
+  "text": "We're updating the store right now. Please come back in a little while.",
+  "staff": "Staff sign-in",
+  "adminNote": "Maintenance mode is on: shoppers see the maintenance page.",
+  "change": "Change"
  }
 }

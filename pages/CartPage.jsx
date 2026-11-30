@@ -7,9 +7,10 @@ import { formatMoney, formatPrice, getText, productPath } from "../src/utils/pro
 import { convertLines, convertPrice, displayCurrency } from "../src/currency";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta } from "../src/i18n/seo";
+import { PluginSlot } from "../src/plugins";
 
 export default function CartPage() {
-  const { items, buyable, count, setQuantity, removeItem, clearCart, refresh, maxFor } = useCart();
+  const { items, buyable, count, setQuantity, removeItem, clearCart, refresh, maxFor, subtotal } = useCart();
   const [checking, setChecking] = useState(items.length > 0);
   // Display-currency amounts, unit prices converted first (the same rule as checkout)
   const code = displayCurrency();
@@ -129,6 +130,7 @@ export default function CartPage() {
                 <strong className="text-2xl font-black text-primary-600">{formatMoney(displaySubtotal, code)}</strong>
               </div>
               <p className="mt-1 text-xs text-slate-400">{checking ? t("cartPage.checking") : t("cartPage.couponHint")}</p>
+              <PluginSlot name="cart.summary" items={buyable} subtotal={subtotal} />
               {blocked.length > 0 || buyable.length === 0 ? (
                 <button type="button" disabled className="btn-primary mt-6 w-full py-3.5">{t("cartPage.proceed")} <ArrowRight size={17} aria-hidden="true" /></button>
               ) : (

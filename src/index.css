@@ -24,6 +24,12 @@
   --color-secondary-900: rgb(17 26 46);
   --color-secondary-950: rgb(11 18 32);
 
+  /* Accent - the logo's green (Admin > Appearance can change it) */
+  --color-accent: #8ac926;
+
+  /* Sale badges (discount %) */
+  --color-sale: #e11d48;
+
   /* Background */
   --color-surface: rgb(246 247 251);
 

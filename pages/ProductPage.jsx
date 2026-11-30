@@ -1,3 +1,5 @@
+import { PluginSlot } from "../src/plugins";
+import { useSiteSettings } from "../src/settings/SiteSettingsContext";
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Trans } from "react-i18next";
@@ -47,8 +49,11 @@ import { formatNumber } from "../src/utils/format";
 
 const STORE_NAME = "Trend Jr";
 const LOW_STOCK = 5;
-// Same delivery promise as the home page (TrustSection): free, 7–21 days
-const DELIVERY_DAYS = [7, 21];
+// Delivery promise (days), from Admin > Appearance > Products (default 7–21)
+function useDeliveryDays() {
+  const { product } = useSiteSettings().settings;
+  return [product.deliveryMin ?? 7, product.deliveryMax ?? 21];
+}
 
 const formatDay = (date) => new Intl.DateTimeFormat(currentLocale(), { weekday: "short", month: "short", day: "numeric" }).format(date);
 const addDays = (days) => {
@@ -118,6 +123,7 @@ function useProductCategory(product) {
 
 function ProductDetails({ product }) {
   const { t, lang, text } = useLanguage();
+  const opts = useSiteSettings().settings.product;
   const view = getProductView(product);
   const { title, discount, brand } = view;
   const images = useMemo(() => getProductImages(product), [product]);
@@ -147,7 +153,7 @@ function ProductDetails({ product }) {
     brand && { label: t("productPage.brand"), value: brand },
     ...specs,
     category.trail.length > 0 && { label: t("productPage.category"), value: category.trail.map((c) => c.label).join(" › ") },
-    product.sku && { label: t("productPage.sku"), value: product.sku },
+    opts.pageShowSku && product.sku && { label: t("productPage.sku"), value: product.sku },
     { label: t("productPage.productId"), value: String(product.id) },
   ].filter(Boolean);
 
@@ -180,8 +186,8 @@ function ProductDetails({ product }) {
         <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:gap-x-8 xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)]">
           <div className="md:row-span-3 md:sticky md:top-24 xl:row-span-2">
             <ProductGallery images={images} alt={title}>
-              {discount > 0 && (
-                <span className="pointer-events-none absolute start-4 top-4 z-10 rounded-xl bg-primary-500 px-3 py-1.5 text-sm font-extrabold text-white shadow-lg">
+              {opts.cardShowDiscount && discount > 0 && (
+                <span className="pointer-events-none absolute start-4 top-4 z-10 rounded-xl bg-sale px-3 py-1.5 text-sm font-extrabold text-white shadow-lg">
                   {t("productPage.percentOff", { discount })}
                 </span>
               )}
@@ -214,7 +220,7 @@ function ProductDetails({ product }) {
         </div>
 
         <ProductDetailsTabs paragraphs={showDescriptionTab ? paragraphs : []} details={details} />
-        <RelatedProducts product={product} categorySlug={category.slug} />
+        {opts.pageShowRelated && <RelatedProducts product={product} categorySlug={category.slug} />}
       </div>
     </main>
   );
@@ -267,6 +273,7 @@ function StockStatus({ view }) {
 function ProductHeadline({ product, view, rewardPoints }) {
   const { title, price, oldPrice, discount, rating, reviews, sold, brand } = view;
   const { t } = useLanguage();
+  const opts = useSiteSettings().settings.product;
 
   return (
     <div className="min-w-0">
@@ -297,7 +304,7 @@ function ProductHeadline({ product, view, rewardPoints }) {
           <span className="text-sm text-slate-400">{t("product.noReviews")}</span>
         )}
         {sold > 0 && <span className="text-sm font-semibold text-slate-500">· {t("product.soldCount", { count: sold, formatted: formatNumber(sold) })}</span>}
-        {product.sku && (
+        {opts.pageShowSku && product.sku && (
           <span className="text-xs text-slate-400">
             <span className="mx-1 text-slate-300" aria-hidden="true">|</span> {t("productPage.sku")}: <span className="font-semibold text-slate-500">{product.sku}</span>
           </span>
@@ -319,10 +326,12 @@ function ProductHeadline({ product, view, rewardPoints }) {
         {oldPrice > 0 && (
           <p className="mt-1.5 text-sm font-semibold text-emerald-600">{t("product.youSave", { amount: formatPrice(oldPrice - price) })}</p>
         )}
-        <div className="mt-3 empty:hidden">
-          <StockStatus view={view} />
-        </div>
-        {rewardPoints > 0 && (
+        {opts.pageShowStock && (
+          <div className="mt-3 empty:hidden">
+            <StockStatus view={view} />
+          </div>
+        )}
+        {opts.pageShowRewards && rewardPoints > 0 && (
           <p className="mt-3 flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">
             <Gift size={16} className="shrink-0" aria-hidden="true" />
             <span>{t("productPage.rewardPoints", { count: rewardPoints, formatted: formatNumber(rewardPoints) })}</span>
@@ -336,6 +345,8 @@ function ProductHeadline({ product, view, rewardPoints }) {
 // Overview / highlights, delivery and category links
 function ProductMore({ category, summary, highlights }) {
   const { t } = useLanguage();
+  const opts = useSiteSettings().settings.product;
+  const DELIVERY_DAYS = useDeliveryDays();
   const from = formatDay(addDays(DELIVERY_DAYS[0]));
   const to = formatDay(addDays(DELIVERY_DAYS[1]));
 
@@ -366,6 +377,7 @@ function ProductMore({ category, summary, highlights }) {
         </div>
       )}
 
+      {opts.pageShowDelivery && (
       <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-4">
         <h2 className="text-sm font-extrabold text-secondary">{t("productPage.delivery")}</h2>
         <ul className="mt-3 space-y-3 text-sm">
@@ -388,6 +400,7 @@ function ProductMore({ category, summary, highlights }) {
           </li>
         </ul>
       </div>
+      )}
 
       {category.trail.length > 0 && (
         <div className="mt-5 flex flex-wrap gap-2">
@@ -408,6 +421,7 @@ function ProductMore({ category, summary, highlights }) {
 
 function BuyBox({ product, view, saved, onToggleSaved }) {
   const { title, price, inStock } = view;
+  const opts = useSiteSettings().settings.product;
   const [quantity, setQuantity] = useState(1);
   const { addItem } = useCart();
   const navigate = useNavigate();
@@ -486,15 +500,19 @@ function BuyBox({ product, view, saved, onToggleSaved }) {
             </button>
           </div>
 
+          <PluginSlot name="product.afterBuy" product={product} />
+
+          {opts.pageShowTrust && (
           <ul className="space-y-2.5 border-t border-slate-100 pt-4 text-sm text-slate-600">
             <li className="flex items-center gap-2.5"><CheckCircle2 size={16} className="shrink-0 text-emerald-500" aria-hidden="true" /> {t("productPage.asDescribed")}</li>
             <li className="flex items-center gap-2.5"><Lock size={16} className="shrink-0 text-emerald-500" aria-hidden="true" /> {t("productPage.secureCheckout")}</li>
             <li className="flex items-center gap-2.5"><RotateCcw size={16} className="shrink-0 text-emerald-500" aria-hidden="true" /> {t("productPage.refund")}</li>
             <li className="flex items-center gap-2.5"><ShieldCheck size={16} className="shrink-0 text-emerald-500" aria-hidden="true" /> {t("productPage.protection")}</li>
           </ul>
+          )}
         </div>
 
-        <ShareRow title={title} />
+        {opts.pageShowShare && <ShareRow title={title} />}
       </div>
     </aside>
   );
@@ -649,6 +667,7 @@ function ProductDetailsTabs({ paragraphs, details }) {
 
 function ShippingInfo() {
   const { t } = useLanguage();
+  const DELIVERY_DAYS = useDeliveryDays();
   const items = [
     { icon: Truck, title: t("productPage.freeDelivery"), text: t("productPage.shippingText", { from: DELIVERY_DAYS[0], to: DELIVERY_DAYS[1] }) },
     { icon: MapPin, title: t("productPage.tracking"), text: t("productPage.trackingText") },

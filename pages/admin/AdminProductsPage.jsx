@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Plus, Pencil, Trash2, PackageSearch, ExternalLink, Zap, Star } from "lucide-react";
+import { Plus, Pencil, Trash2, PackageSearch, ExternalLink, Zap, Star, Download, Loader2, X, CheckSquare } from "lucide-react";
 import useApi from "../../src/hooks/useApi";
 import useUrlParams from "../../src/hooks/useUrlParams";
 import api, { getErrorMessage } from "../../src/services/api";
@@ -48,6 +48,41 @@ export default function AdminProductsPage() {
   }, [categories.data, lang]); // eslint-disable-line react-hooks/exhaustive-deps
   const filtered = Object.entries(filters).some(([key, value]) => value && key !== "sort");
 
+  // Selection for bulk actions: ids on this page, or every product matching the filters
+  const [selected, setSelected] = useState(() => new Set());
+  const [allMatching, setAllMatching] = useState(false);
+  const listKey = query.toString();
+  useEffect(() => { setSelected(new Set()); setAllMatching(false); }, [listKey]);
+  const pageIds = products.map((p) => p.id);
+  const allOnPage = pageIds.length > 0 && pageIds.every((id) => selected.has(id));
+  const toggleOne = (id) => setSelected((prev) => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    setAllMatching(false);
+    return next;
+  });
+  const togglePage = () => {
+    setAllMatching(false);
+    setSelected(allOnPage ? new Set() : new Set(pageIds));
+  };
+  const filterQuery = Object.fromEntries(Object.entries(filters).filter(([key, value]) => value && key !== "sort"));
+  const selectionCount = allMatching ? (total ?? 0) : selected.size;
+
+  async function exportList(format) {
+    try {
+      const params = new URLSearchParams({ format, ...filterQuery });
+      const res = await api.get(`/api/admin/products/export?${params}`, { responseType: "blob", timeout: 120000 });
+      const url = URL.createObjectURL(res.data);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `trendjr-products.${format}`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    }
+  }
+
   const setFilter = (key) => (value) => update({ [key]: value, page: null });
 
   async function toggleVisibility(product) {
@@ -91,7 +126,14 @@ export default function AdminProductsPage() {
       <PageHeader
         title={t("layout.nav.products")}
         description={total != null ? t(filtered ? "products.countFiltered" : "products.count", { count: total, formatted: formatNumber(total) }) : t("products.intro")}
-        actions={<Link to="/admin/products/new" className="btn-primary"><Plus className="h-4 w-4" aria-hidden="true" /> {t("productForm.add")}</Link>}
+        actions={(
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => exportList("xlsx")} className="btn-outline" title={t("bulk.exportHint")}><Download className="h-4 w-4" aria-hidden="true" /> {t("bulk.exportExcel")}</button>
+            <button type="button" onClick={() => exportList("csv")} className="btn-outline">CSV</button>
+            <Link to="/admin/import" className="btn-outline">{t("layout.nav.import")}</Link>
+            <Link to="/admin/products/new" className="btn-primary"><Plus className="h-4 w-4" aria-hidden="true" /> {t("productForm.add")}</Link>
+          </div>
+        )}
       />
 
       <Toolbar>
@@ -130,6 +172,9 @@ export default function AdminProductsPage() {
                 <caption className="sr-only">{t("layout.nav.products")}</caption>
                 <thead className="bg-slate-50 text-start text-xs uppercase tracking-wide text-slate-500">
                   <tr>
+                    <th scope="col" className="w-10 ps-4 py-3">
+                      <input type="checkbox" checked={allOnPage} onChange={togglePage} aria-label={t("bulk.selectPage")} className="h-4 w-4 cursor-pointer accent-[var(--color-primary-500)]" />
+                    </th>
                     <th scope="col" className="min-w-72 px-4 py-3 font-bold">{t("orderDetail.product")}</th>
                     <th scope="col" className="px-4 py-3 font-bold">{t("categories.translations")}</th>
                     <th scope="col" className="px-4 py-3 font-bold">{t("productPage.category")}</th>
@@ -145,7 +190,10 @@ export default function AdminProductsPage() {
                     const visible = product.is_active !== false;
                     const slug = product.category_slug;
                     return (
-                      <tr key={product.id} className="align-middle hover:bg-slate-50/60">
+                      <tr key={product.id} className={`align-middle hover:bg-slate-50/60 ${allMatching || selected.has(product.id) ? "bg-primary-50/50" : ""}`}>
+                        <td className="w-10 ps-4 py-3">
+                          <input type="checkbox" checked={allMatching || selected.has(product.id)} onChange={() => toggleOne(product.id)} aria-label={t("bulk.selectOne", { name: view.title })} className="h-4 w-4 cursor-pointer accent-[var(--color-primary-500)]" />
+                        </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
                             <ProductImage src={view.image} fallbackSrc={view.imageFallback} alt="" className="h-12 w-12 shrink-0 rounded-xl" />
@@ -228,10 +276,104 @@ export default function AdminProductsPage() {
                 </tbody>
               </table>
             </div>
+            {allOnPage && !allMatching && (total ?? 0) > pageIds.length && (
+              <div className="border-t border-slate-100 bg-primary-50/60 px-4 py-2 text-center text-xs text-slate-600">
+                {t("bulk.pageSelected", { count: pageIds.length })}{" "}
+                <button type="button" onClick={() => setAllMatching(true)} className="font-bold text-primary-600 hover:underline">{t("bulk.selectAll", { count: total, formatted: formatNumber(total) })}</button>
+              </div>
+            )}
             <ListFooter page={page} pageSize={PAGE_SIZE} total={total ?? 0} shown={products.length} onPage={(p) => update({ page: p }, { push: true })} />
           </>
         )}
       </Panel>
+
+      {selectionCount > 0 && (
+        <BulkBar
+          count={selectionCount}
+          ids={allMatching ? null : [...selected]}
+          query={allMatching ? filterQuery : null}
+          categories={catOptions}
+          onClear={() => { setSelected(new Set()); setAllMatching(false); }}
+          onDone={() => { setSelected(new Set()); setAllMatching(false); retry(); }}
+        />
+      )}
+    </div>
+  );
+}
+
+const ACTIONS = ["activate", "deactivate", "feature", "unfeature", "flashOn", "flashOff", "setCategory", "setStock", "priceChange", "saleStart", "saleEnd", "delete"];
+const NEEDS_NUMBER = { setStock: { min: 0, max: 1000000, step: 1, def: 10 }, priceChange: { min: -90, max: 500, step: 1, def: 10 }, saleStart: { min: 1, max: 90, step: 1, def: 20 } };
+
+// Sticky bar with the bulk actions for the selected products
+function BulkBar({ count, ids, query, categories, onClear, onDone }) {
+  const { t } = useLanguage("admin");
+  const toast = useToast();
+  const confirm = useConfirm();
+  const [action, setAction] = useState("");
+  const [value, setValue] = useState("");
+  const [busy, setBusy] = useState(false);
+  const number = NEEDS_NUMBER[action];
+
+  function choose(next) {
+    setAction(next);
+    setValue(NEEDS_NUMBER[next] ? String(NEEDS_NUMBER[next].def) : "");
+  }
+
+  async function apply() {
+    if (!action) return;
+    const risky = ["delete", "priceChange", "saleStart", "saleEnd", "setCategory", "setStock"].includes(action);
+    if (risky) {
+      const ok = await confirm({
+        title: t(`bulk.actions.${action}`),
+        message: t(`bulk.confirm.${action}`, { count, value }),
+        confirmLabel: t("bulk.apply"),
+        tone: action === "delete" ? "danger" : undefined,
+      });
+      if (!ok) return;
+    }
+    setBusy(true);
+    try {
+      const body = { action, ...(ids ? { ids } : { query }) };
+      if (number) body.value = Number(value);
+      if (action === "setCategory") body.value = value;
+      const res = await api.post("/api/admin/products/bulk", body, { timeout: 120000 });
+      toast.success(t("bulk.done", { count: res.data.modified }));
+      setAction("");
+      onDone();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="sticky bottom-3 z-30 mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-xl backdrop-blur">
+      <span className="inline-flex items-center gap-2 rounded-xl bg-primary-50 px-3 py-2 text-sm font-extrabold text-primary-700">
+        <CheckSquare className="h-4 w-4" aria-hidden="true" /> {t("bulk.selected", { count, formatted: formatNumber(count) })}
+      </span>
+      <select value={action} onChange={(e) => choose(e.target.value)} className="input h-10 w-auto min-w-48 py-1.5 text-sm" aria-label={t("bulk.action")}>
+        <option value="">{t("bulk.chooseAction")}</option>
+        {ACTIONS.map((a) => <option key={a} value={a}>{t(`bulk.actions.${a}`)}</option>)}
+      </select>
+      {number && (
+        <label className="flex items-center gap-2 text-sm text-slate-600">
+          <input type="number" value={value} onChange={(e) => setValue(e.target.value)} min={number.min} max={number.max} step={number.step} className="input h-10 w-28 py-1.5" aria-label={t(`bulk.valueLabel.${action}`)} />
+          {action !== "setStock" && "%"}
+        </label>
+      )}
+      {action === "setCategory" && (
+        <select value={value} onChange={(e) => setValue(e.target.value)} className="input h-10 w-auto max-w-64 py-1.5 text-sm" aria-label={t("productPage.category")}>
+          <option value="">{t("productForm.noCategory")}</option>
+          {categories.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+        </select>
+      )}
+      <button type="button" onClick={apply} disabled={!action || busy || (number && value === "")} className={action === "delete" ? "btn-primary bg-rose-600 hover:bg-rose-700" : "btn-primary"}>
+        {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />} {t("bulk.apply")}
+      </button>
+      <button type="button" onClick={onClear} className="ms-auto grid h-9 w-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100" aria-label={t("bulk.clear")} title={t("bulk.clear")}>
+        <X className="h-4 w-4" aria-hidden="true" />
+      </button>
     </div>
   );
 }

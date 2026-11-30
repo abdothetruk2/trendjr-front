@@ -8,6 +8,7 @@ import { PageHeader, Panel, StatusBadge, EmptyState, ErrorState } from "../../sr
 import { formatPrice, getImageUrl, getText, isExternalUrl } from "../../src/utils/product";
 import { formatDateTime, formatNumber } from "../../src/utils/format";
 import useLanguage from "../../src/i18n/useLanguage";
+import { PluginSlot } from "../../src/plugins";
 
 const PERIODS = ["7", "30", "90"];
 const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
@@ -94,6 +95,8 @@ export default function AdminDashboardPage() {
           </>
         )}
       />
+
+      <div className="mb-6 space-y-3 empty:hidden"><PluginSlot name="admin.dashboard" /></div>
 
       {error && !data ? (
         <div className="card"><ErrorState message={error} onRetry={retry} /></div>

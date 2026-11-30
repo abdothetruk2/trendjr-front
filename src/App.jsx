@@ -14,6 +14,11 @@ import { WishlistProvider } from './context/WishlistContext';
 import { ToastProvider } from './context/ToastContext';
 import { useTranslation } from 'react-i18next';
 import { useAlternateLinks } from './i18n/seo';
+import { SiteSettingsProvider, useSiteSettings } from './settings/SiteSettingsContext';
+import MaintenancePage, { MaintenanceNotice } from './components/MaintenancePage';
+import { useAuth } from './context/AuthContext';
+import useLanguage from './i18n/useLanguage';
+import { PluginSlot, PluginPage, PLUGIN_ROUTES } from './plugins';
 
 // The homepage is part of the main bundle; every other page is downloaded when
 // it's first opened (the common ones are fetched in the background, see below).
@@ -70,6 +75,10 @@ const AdminOrdersPage = lazyPage(() => import('../pages/admin/AdminOrdersPage'))
 const AdminCustomersPage = lazyPage(() => import('../pages/admin/AdminCustomersPage'));
 const AdminCouponsPage = lazyPage(() => import('../pages/admin/AdminCouponsPage'));
 const AdminSettingsPage = lazyPage(() => import('../pages/admin/AdminSettingsPage'));
+const AdminAppearancePage = lazyPage(() => import('../pages/admin/AdminAppearancePage'));
+const AdminImportPage = lazyPage(() => import('../pages/admin/AdminImportPage'));
+const AdminMediaPage = lazyPage(() => import('../pages/admin/AdminMediaPage'));
+const AdminPluginsPage = lazyPage(() => import('../pages/admin/AdminPluginsPage'));
 
 // Once the first page is up, fetch the pages people open most, so going there is instant
 function usePreloadCommonPages() {
@@ -111,12 +120,36 @@ function ScrollToTop() {
 }
 
 // Header, footer and phone navigation around every store page
+// Shoppers only get the languages turned on in Admin > Appearance > Advanced
+function useLanguageGuard() {
+  const { settings } = useSiteSettings();
+  const { lang, setLanguage } = useLanguage();
+  const { languages, defaultLanguage } = settings.advanced;
+  useEffect(() => {
+    if (!languages?.length || languages.includes(lang)) return;
+    setLanguage(languages.includes(defaultLanguage) ? defaultLanguage : languages[0]);
+  }, [languages, defaultLanguage, lang, setLanguage]);
+}
+
 function StoreLayout() {
   const { pathname } = useLocation();
+  const { settings } = useSiteSettings();
+  const { user, checking: authLoading } = useAuth();
   usePreloadCommonPages();
   useAlternateLinks();
+  useLanguageGuard();
+
+  // Maintenance mode: shoppers see a notice; admins (and the sign-in page) work as usual
+  const maintenance = settings.advanced.maintenance;
+  const isAdmin = user?.role === 'admin';
+  if (maintenance && !isAdmin && !authLoading && pathname !== '/login') return <MaintenancePage />;
+
   return (
     <div className="min-h-screen flex flex-col">
+
+      {maintenance && isAdmin && <MaintenanceNotice />}
+
+      <PluginSlot name="store.top" />
 
       <Header />
 
@@ -128,9 +161,13 @@ function StoreLayout() {
         </ErrorBoundary>
       </div>
 
+      <PluginSlot name="store.bottom" />
+
       <Footer />
 
       <MobileBottomNav />
+
+      <PluginSlot name="store.overlay" />
 
     </div>
   );
@@ -169,6 +206,7 @@ function AdminNotFound() {
 export default function App() {
   return (
     <BrowserRouter>
+      <SiteSettingsProvider>
       <AuthProvider>
       <CartProvider>
       <WishlistProvider>
@@ -211,6 +249,11 @@ export default function App() {
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/faq" element={<FAQPage />} />
 
+          {/* Pages added by plugins (src/plugins/<name>, "routes") */}
+          {PLUGIN_ROUTES.map(({ path, plugin, Component }) => (
+            <Route key={`${plugin.name}:${path}`} path={path} element={<PluginPage plugin={plugin} Component={Component} NotFound={NotFoundPage} />} />
+          ))}
+
           {/* Anything else */}
           <Route path="*" element={<NotFoundPage />} />
 
@@ -228,6 +271,11 @@ export default function App() {
           <Route path="customers" element={<AdminCustomersPage />} />
           <Route path="coupons" element={<AdminCouponsPage />} />
           <Route path="settings" element={<AdminSettingsPage />} />
+          <Route path="appearance" element={<AdminAppearancePage />} />
+          <Route path="import" element={<AdminImportPage />} />
+          <Route path="media" element={<AdminMediaPage />} />
+          <Route path="plugins" element={<AdminPluginsPage />} />
+          <Route path="plugins/:name" element={<AdminPluginsPage />} />
           <Route path="*" element={<AdminNotFound />} />
         </Route>
 
@@ -238,6 +286,7 @@ export default function App() {
       </WishlistProvider>
       </CartProvider>
       </AuthProvider>
+      </SiteSettingsProvider>
     </BrowserRouter>
   );
 }

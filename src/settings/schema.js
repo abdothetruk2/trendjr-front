@@ -1,0 +1,177 @@
+// Store options (Admin > Appearance): types, limits and defaults.
+// Same keys as Trend-jr-back/config/settingsSchema.js (the server validates with that one).
+//
+// To add an option:
+//   1. add it to SCHEMA here and in the backend file,
+//   2. list it in a FORM group below (it then gets a control in the dashboard),
+//   3. add its label to src/locales/<lang>/admin.json under builder.<section>.<key>,
+//   4. read it in the component: const { settings } = useSiteSettings(); settings.<section>.<key>
+
+const LANGS = ['en', 'de', 'ar', 'fr', 'es'];
+
+const f = {
+  color: (d) => ({ type: 'color', default: d }),
+  colorOpt: () => ({ type: 'colorOpt', default: '' }),
+  text: (d = '', max = 200) => ({ type: 'text', default: d, max }),
+  loc: (max = 200, multiline = false) => ({ type: 'localized', default: {}, max, multiline }),
+  int: (min, max, d, unit = '', step = 1) => ({ type: 'int', min, max, default: d, unit, step }),
+  bool: (d) => ({ type: 'bool', default: d }),
+  oneOf: (options, d) => ({ type: 'oneOf', options, default: d }),
+  image: () => ({ type: 'image', default: '' }),
+  url: () => ({ type: 'url', default: '' }),
+  email: () => ({ type: 'email', default: '' }),
+  font: (d) => ({ type: 'font', default: d }),
+  links: (max) => ({ type: 'links', max, default: [] }),
+  sections: (ids) => ({ type: 'sections', ids, default: ids.map((id) => ({ id, enabled: true })) }),
+  multi: (options, d) => ({ type: 'multi', options, default: d }),
+};
+
+export const SCHEMA = {
+  theme: {
+    primary: f.color('#4e0d6c'),
+    secondary: f.color('#111a2e'),
+    accent: f.color('#8ac926'),
+    background: f.color('#f6f7fb'),
+    textColor: f.color('#0f172a'),
+    saleColor: f.color('#e11d48'),
+    headerBg: f.colorOpt(),
+    footerBg: f.colorOpt(),
+    font: f.font('Plus Jakarta Sans'),
+    headingFont: f.font(''),
+    fontScale: f.int(80, 130, 100, '%'),
+    roundness: f.oneOf(['sharp', 'default', 'round'], 'default'),
+    buttonShape: f.oneOf(['default', 'pill', 'square'], 'default'),
+    containerWidth: f.oneOf(['narrow', 'default', 'wide', 'full'], 'default'),
+    shadow: f.oneOf(['none', 'soft', 'default', 'strong'], 'default'),
+    reduceMotion: f.bool(false),
+  },
+  branding: {
+    siteName: f.text('', 60),
+    logo: f.image(),
+    logoHeight: f.int(20, 120, 40, 'px'),
+    showName: f.bool(true),
+    favicon: f.image(),
+  },
+  store: {
+    tagline: f.loc(120),
+    email: f.email(),
+    phone: f.text('', 40),
+    whatsapp: f.text('', 20),
+    address: f.text('', 200),
+    mapUrl: f.url(),
+    promoCode: f.text('', 30),
+  },
+  header: {
+    sticky: f.bool(true),
+    showPromoBar: f.bool(true),
+    showNav: f.bool(true),
+    navLinks: f.links(10),
+    showCategoriesButton: f.bool(true),
+    showSearch: f.bool(true),
+    showLanguage: f.bool(true),
+    showCurrency: f.bool(true),
+    showAccount: f.bool(true),
+    showWishlist: f.bool(true),
+    showCartTotal: f.bool(true),
+    showTagline: f.bool(true),
+  },
+  home: {
+    sections: f.sections(['categories', 'banner', 'flashDeals', 'products', 'trust']),
+    productsEyebrow: f.loc(60),
+    productsTitle: f.loc(80),
+  },
+  product: {
+    perPage: f.int(8, 60, 20),
+    gridColumns: f.oneOf(['auto', '3', '4', '5', '6'], 'auto'),
+    gridColumnsPhone: f.oneOf(['1', '2'], '2'),
+    cardImageFit: f.oneOf(['cover', 'contain'], 'cover'),
+    cardRatio: f.oneOf(['square', 'portrait', 'landscape'], 'square'),
+    cardShowBrand: f.bool(true),
+    cardShowRating: f.bool(true),
+    cardShowDiscount: f.bool(true),
+    cardShowWishlist: f.bool(true),
+    cardShowQuickView: f.bool(true),
+    cardShowAddToCart: f.bool(true),
+    cardHoverPhoto: f.bool(true),
+    pageShowSku: f.bool(true),
+    pageShowStock: f.bool(true),
+    pageShowRewards: f.bool(true),
+    pageShowDelivery: f.bool(true),
+    deliveryMin: f.int(0, 90, 7, 'd'),
+    deliveryMax: f.int(0, 120, 21, 'd'),
+    pageShowShare: f.bool(true),
+    pageShowTrust: f.bool(true),
+    pageShowRelated: f.bool(true),
+  },
+  footer: {
+    about: f.loc(400, true),
+    copyright: f.loc(150),
+    showNewsletter: f.bool(true),
+    showShopLinks: f.bool(true),
+    showCareLinks: f.bool(true),
+    showCompanyLinks: f.bool(true),
+    linksTitle: f.loc(40),
+    links: f.links(12),
+    showPayments: f.bool(true),
+    showSocial: f.bool(true),
+  },
+  social: {
+    facebook: f.url(), instagram: f.url(), tiktok: f.url(), x: f.url(), youtube: f.url(),
+    linkedin: f.url(), pinterest: f.url(), telegram: f.url(), snapchat: f.url(),
+  },
+  seo: {
+    title: f.loc(70),
+    description: f.loc(170, true),
+    ogImage: f.image(),
+    noindex: f.bool(false),
+  },
+  advanced: {
+    maintenance: f.bool(false),
+    maintenanceMessage: f.loc(300, true),
+    languages: f.multi(LANGS, LANGS),
+    defaultLanguage: f.oneOf(LANGS, 'en'),
+  },
+};
+
+const defaultsOf = (section) => Object.fromEntries(Object.entries(SCHEMA[section]).map(([k, spec]) => [k, structuredClone(spec.default)]));
+
+export const DEFAULT_SETTINGS = {
+  ...Object.fromEntries(Object.keys(SCHEMA).map((s) => [s, defaultsOf(s)])),
+  banner: { mode: 'default', heightDesktop: 520, heightMobile: 420, autoplay: true, interval: 6, slides: [] },
+  customCode: { enabled: true, css: '', head: '', body: '' },
+  plugins: {},
+};
+
+// Dashboard form: tabs -> groups -> fields. Tabs with `custom` have hand-made editors
+// (AdminAppearancePage); `groups` are drawn from SCHEMA automatically.
+export const FORM = [
+  { key: 'theme', custom: true, groups: [
+    { key: 'moreStyle', section: 'theme', fields: ['textColor', 'saleColor', 'headerBg', 'footerBg', 'buttonShape', 'containerWidth', 'shadow', 'reduceMotion'] },
+  ] },
+  { key: 'branding', custom: true },
+  { key: 'banner', custom: true },
+  { key: 'layout', groups: [
+    { key: 'header', section: 'header', fields: ['sticky', 'showPromoBar', 'showNav', 'navLinks', 'showCategoriesButton', 'showSearch', 'showLanguage', 'showCurrency', 'showAccount', 'showWishlist', 'showCartTotal', 'showTagline'] },
+    { key: 'home', section: 'home', fields: ['sections', 'productsEyebrow', 'productsTitle'] },
+  ] },
+  { key: 'products', groups: [
+    { key: 'grid', section: 'product', fields: ['perPage', 'gridColumns', 'gridColumnsPhone'] },
+    { key: 'card', section: 'product', fields: ['cardImageFit', 'cardRatio', 'cardShowBrand', 'cardShowRating', 'cardShowDiscount', 'cardShowWishlist', 'cardShowQuickView', 'cardShowAddToCart', 'cardHoverPhoto'] },
+    { key: 'page', section: 'product', fields: ['pageShowSku', 'pageShowStock', 'pageShowRewards', 'pageShowDelivery', 'deliveryMin', 'deliveryMax', 'pageShowShare', 'pageShowTrust', 'pageShowRelated'] },
+  ] },
+  { key: 'footer', groups: [
+    { key: 'footer', section: 'footer', fields: ['about', 'copyright', 'showNewsletter', 'showShopLinks', 'showCareLinks', 'showCompanyLinks', 'linksTitle', 'links', 'showPayments', 'showSocial'] },
+    { key: 'social', section: 'social', fields: ['facebook', 'instagram', 'tiktok', 'x', 'youtube', 'linkedin', 'pinterest', 'telegram', 'snapchat'] },
+  ] },
+  { key: 'info', groups: [
+    { key: 'store', section: 'store', fields: ['tagline', 'email', 'phone', 'whatsapp', 'address', 'mapUrl', 'promoCode'] },
+    { key: 'seo', section: 'seo', fields: ['title', 'description', 'ogImage', 'noindex'] },
+  ] },
+  { key: 'advanced', groups: [
+    { key: 'advanced', section: 'advanced', fields: ['maintenance', 'maintenanceMessage', 'languages', 'defaultLanguage'] },
+  ] },
+  { key: 'customCode', custom: true },
+];
+
+// Every section the Appearance page edits and saves
+export const EDITABLE_SECTIONS = [...Object.keys(SCHEMA), 'banner', 'customCode'];

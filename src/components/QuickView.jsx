@@ -40,7 +40,7 @@ function QuickViewBody({ product, onClose }) {
     <div className="grid gap-6 md:grid-cols-2">
       <ProductGallery images={images.length ? images : [{ src: view.image, fallbackSrc: view.imageFallback }]} alt={view.title}>
         {view.discount > 0 && (
-          <span className="pointer-events-none absolute start-3 top-3 z-10 rounded-full bg-gradient-to-r from-rose-600 to-pink-500 px-2.5 py-1 text-xs font-extrabold text-white shadow-md">
+          <span className="pointer-events-none absolute start-3 top-3 z-10 rounded-full bg-sale px-2.5 py-1 text-xs font-extrabold text-white shadow-md">
             <bdi dir="ltr">−{view.discount}%</bdi>
           </span>
         )}

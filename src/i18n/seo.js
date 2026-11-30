@@ -26,19 +26,33 @@ function setLink(selector, attrs) {
   Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
 }
 
-const defaultTitle = () => i18n.t('seo.defaultTitle', { ns: 'common' });
-const defaultDescription = () => i18n.t('seo.defaultDescription', { ns: 'common' });
+// Store-wide defaults from Admin > Appearance > Store info (set by SiteSettingsProvider)
+let defaults = { title: {}, description: {}, image: '', noindex: false, siteName: '' };
+let lastPage = {};
+const pick = (value) => (value && typeof value === 'object' ? value[currentLanguage()] || value.en || '' : '');
+const siteName = () => defaults.siteName?.trim() || SITE.name;
 
-function apply({ title, description, image }) {
-  const fullTitle = title ? `${title} | ${SITE.name}` : defaultTitle();
+const defaultTitle = () => pick(defaults.title) || i18n.t('seo.defaultTitle', { ns: 'common' });
+const defaultDescription = () => pick(defaults.description) || i18n.t('seo.defaultDescription', { ns: 'common' });
+
+export function setSeoDefaults(next) {
+  defaults = { ...defaults, ...next };
+  apply(lastPage);
+}
+
+function apply(page) {
+  lastPage = page;
+  const { title, description, image } = page;
+  const fullTitle = title ? `${title} | ${siteName()}` : defaultTitle();
   const desc = description || defaultDescription();
+  setMeta('name', 'robots', defaults.noindex ? 'noindex, nofollow' : '');
   document.title = fullTitle;
   setMeta('name', 'description', desc);
   setMeta('property', 'og:title', fullTitle);
   setMeta('property', 'og:description', desc);
-  setMeta('property', 'og:site_name', SITE.name);
+  setMeta('property', 'og:site_name', siteName());
   setMeta('property', 'og:locale', languageInfo(currentLanguage()).locale.split('-u-')[0].replace('-', '_'));
-  setMeta('property', 'og:image', image || '');
+  setMeta('property', 'og:image', image || defaults.image || '');
 }
 
 // Plain-text summary for meta descriptions

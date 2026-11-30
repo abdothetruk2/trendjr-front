@@ -81,7 +81,9 @@
   "copyright": "© {{year}} Trend Jr Commerce. Todos los derechos reservados.",
   "paymentDelivery": "Pago y entrega",
   "cod": "Pago contra reembolso",
-  "freeShipping": "Envío gratis"
+  "freeShipping": "Envío gratis",
+  "followUs": "Síguenos",
+  "links": "Enlaces"
  },
  "menu": {
   "shopAll": "Todos los productos",
@@ -812,5 +814,12 @@
  "currency": {
   "label": "Moneda",
   "change": "Moneda: {{currency}}. Cambiar moneda"
+ },
+ "maintenance": {
+  "title": "Volvemos pronto",
+  "text": "Estamos actualizando la tienda. Vuelve dentro de un rato.",
+  "staff": "Acceso del personal",
+  "adminNote": "El modo mantenimiento está activo: los clientes ven la página de mantenimiento.",
+  "change": "Cambiar"
  }
 }

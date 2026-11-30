@@ -98,7 +98,7 @@ function DealCard({ product }) {
           <ProductImage src={image} fallbackSrc={imageFallback} alt={title} sizes="(min-width: 1536px) 230px, (min-width: 1024px) 16vw, (min-width: 640px) 33vw, 50vw" className="aspect-square" imgClassName={`transition-transform duration-500 group-hover:scale-105 ${view.inStock ? '' : 'opacity-60'}`} />
         </Link>
         {discount > 0 && view.inStock && (
-          <span className="absolute top-2 start-2 inline-flex items-center rounded-full bg-gradient-to-r from-rose-600 to-pink-500 px-2 py-0.5 text-[11px] font-extrabold text-white shadow-sm">
+          <span className="absolute top-2 start-2 inline-flex items-center rounded-full bg-sale px-2 py-0.5 text-[11px] font-extrabold text-white shadow-sm">
             <bdi dir="ltr">−{discount}%</bdi>
           </span>
         )}

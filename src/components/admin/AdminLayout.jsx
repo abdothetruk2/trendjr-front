@@ -2,10 +2,12 @@ import React, { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Package, Boxes, FolderTree, ShoppingCart, Users, TicketPercent, Settings,
-  Menu, Store, LogOut, Loader2,
+  Menu, Store, LogOut, Loader2, Palette, FileSpreadsheet, Images, Puzzle,
 } from 'lucide-react';
 import Drawer from '../Drawer';
-import bagLogo from '../../data/trend_gr_bag_icon.svg';
+import BrandLogo from '../BrandLogo';
+import { FRONTEND_PLUGINS, isPluginEnabled } from '../../plugins';
+import { useSiteSettings } from '../../settings/SiteSettingsContext';
 import { useAuth } from '../../context/AuthContext';
 import useLanguage from '../../i18n/useLanguage';
 import LanguageSwitcher from '../LanguageSwitcher';
@@ -18,6 +20,8 @@ const SECTIONS = [
       { to: '/admin/products', label: 'products', icon: Package },
       { to: '/admin/inventory', label: 'inventory', icon: Boxes },
       { to: '/admin/categories', label: 'categories', icon: FolderTree },
+      { to: '/admin/import', label: 'import', icon: FileSpreadsheet },
+      { to: '/admin/media', label: 'media', icon: Images },
     ],
   },
   {
@@ -28,6 +32,13 @@ const SECTIONS = [
     ],
   },
   { title: 'people', items: [{ to: '/admin/customers', label: 'customers', icon: Users }] },
+  {
+    title: 'store',
+    items: [
+      { to: '/admin/appearance', label: 'appearance', icon: Palette },
+      { to: '/admin/plugins', label: 'plugins', icon: Puzzle },
+    ],
+  },
   { title: 'account', items: [{ to: '/admin/settings', label: 'settings', icon: Settings }] },
 ];
 
@@ -37,26 +48,30 @@ function Brand() {
   const { t } = useLanguage('admin');
   return (
     <Link to="/admin" className="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-primary-500">
-      <span className="logo-mark bg-white ring-1 ring-slate-200">
-        <img src={bagLogo} alt="" className="h-8 w-8" />
-      </span>
-      <span className="leading-none">
-        <span className="block text-lg font-extrabold tracking-tight text-secondary">Trend<span className="text-primary">Jr</span></span>
-        <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">{t('layout.admin')}</span>
-      </span>
+      <BrandLogo size="sm" subtitle={<span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">{t('layout.admin')}</span>} />
     </Link>
   );
 }
 
+// Admin pages of the plugins that are on (adminPage + adminMenu)
+function usePluginNav() {
+  const { settings } = useSiteSettings();
+  return FRONTEND_PLUGINS
+    .filter((p) => p.adminPage && p.adminMenu && isPluginEnabled(p, settings.plugins))
+    .map((p) => ({ to: `/admin/plugins/${p.name}`, text: p.adminMenu.label || p.title, icon: p.adminMenu.icon || Puzzle }));
+}
+
 function NavSections({ onNavigate }) {
   const { t } = useLanguage('admin');
+  const pluginItems = usePluginNav();
+  const sections = pluginItems.length ? [...SECTIONS.slice(0, -1), { title: 'extensions', items: pluginItems }, SECTIONS[SECTIONS.length - 1]] : SECTIONS;
   return (
     <nav aria-label={t('layout.admin')} className="space-y-5 px-3 py-4">
-      {SECTIONS.map((section) => (
+      {sections.map((section) => (
         <div key={section.title}>
           <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">{t(`layout.sections.${section.title}`)}</p>
           <ul className="space-y-0.5">
-            {section.items.map(({ to, label, icon: Icon, end }) => (
+            {section.items.map(({ to, label, text, icon: Icon, end }) => (
               <li key={to}>
                 <NavLink
                   to={to}
@@ -69,7 +84,7 @@ function NavSections({ onNavigate }) {
                   }`}
                 >
                   <Icon className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
-                  {t(`layout.nav.${label}`)}
+                  {text || t(`layout.nav.${label}`)}
                 </NavLink>
               </li>
             ))}

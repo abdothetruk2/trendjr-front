@@ -79,7 +79,9 @@
   "copyright": "© {{year}} Trend Jr Commerce. Alle Rechte vorbehalten.",
   "paymentDelivery": "Zahlung und Lieferung",
   "cod": "Zahlung bei Lieferung",
-  "freeShipping": "Kostenloser Versand"
+  "freeShipping": "Kostenloser Versand",
+  "followUs": "Folge uns",
+  "links": "Links"
  },
  "menu": {
   "shopAll": "Alle Produkte",
@@ -794,5 +796,12 @@
  "currency": {
   "label": "Währung",
   "change": "Währung: {{currency}}. Währung ändern"
+ },
+ "maintenance": {
+  "title": "Wir sind bald zurück",
+  "text": "Wir aktualisieren gerade den Shop. Bitte schau gleich wieder vorbei.",
+  "staff": "Anmeldung für Mitarbeiter",
+  "adminNote": "Der Wartungsmodus ist an: Kunden sehen die Wartungsseite.",
+  "change": "Ändern"
  }
 }
