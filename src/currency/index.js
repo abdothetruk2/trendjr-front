@@ -4,25 +4,29 @@
 // server; checkout shows the server's converted amounts.
 //
 // Which currency a visitor sees (first match wins):
-//   1. a currency they picked themselves (saved, never replaced automatically)
-//   2. the store's starting currency: EUR (VITE_DEFAULT_CURRENCY in .env changes it),
+//   1. a currency they picked themselves (saved), while the store still offers it
+//   2. the store's main currency, chosen in Admin > Currency & language (settings.localization),
 //      for every visitor, whatever their country
 //   3. USD (the base currency) while there is no exchange rate for it
+// Shoppers can pick among the currencies turned on there that have an exchange rate.
 import { useSyncExternalStore } from 'react';
+import { preloadSettings, storeLocalization } from '../settings/cache';
 // Same backend address as services/api.js (not imported from there, to keep the
 // api -> messages -> prices -> currency imports free of cycles)
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '');
 
 export const BASE_CURRENCY = 'USD';
-// What every visitor starts with (prices are still stored in BASE_CURRENCY)
+// The main currency until the store's own choice is known (prices are still stored in BASE_CURRENCY)
 export const DEFAULT_CURRENCY = String(import.meta.env.VITE_DEFAULT_CURRENCY || 'EUR').toUpperCase();
 const PREF_KEY = 'trendjr_currency'; // { code, manual }
-const RATES_KEY = 'trendjr_rates'; // { base, rates, currencies, updatedAt, savedAt }
+const RATES_KEY = 'trendjr_rates'; // { base, rates, currencies, default, updatedAt, savedAt }
 const RATES_MAX_AGE = 6 * 60 * 60 * 1000;
 
 let state = {
-  code: DEFAULT_CURRENCY,
+  code: DEFAULT_CURRENCY, // the visitor's own choice when `manual`
   manual: false,
+  main: DEFAULT_CURRENCY, // the store's main currency
+  offered: null, // codes the store offers (null: not known yet, then the API's list counts)
   rates: { [BASE_CURRENCY]: 1 },
   currencies: [{ code: BASE_CURRENCY, decimals: 2 }],
   updatedAt: null,
@@ -58,17 +62,31 @@ function applyRates(data) {
   const currencies = Array.isArray(data.currencies) && data.currencies.length
     ? data.currencies
     : Object.keys(data.rates).map((code) => ({ code, decimals: 2 }));
-  set({ rates: { ...data.rates, [BASE_CURRENCY]: 1 }, currencies, updatedAt: data.updatedAt || null });
+  const patch = { rates: { ...data.rates, [BASE_CURRENCY]: 1 }, currencies, updatedAt: data.updatedAt || null };
+  // The API knows the store's main currency too (used until the settings are loaded)
+  if (data.default && !state.offered) patch.main = String(data.default).toUpperCase();
+  set(patch);
 }
 
 async function loadRates(timeout) {
   try {
     const data = await getJson('/api/currency', timeout);
     applyRates(data);
-    writeJson(RATES_KEY, { base: data.base, rates: data.rates, currencies: data.currencies, updatedAt: data.updatedAt, savedAt: Date.now() });
+    writeJson(RATES_KEY, { base: data.base, rates: data.rates, currencies: data.currencies, default: data.default, updatedAt: data.updatedAt, savedAt: Date.now() });
   } catch {
     // keep the cached (or base-only) rates
   }
+}
+
+// The store's main currency and the ones shoppers can pick (settings.localization, from
+// settings/cache.js storeLocalization()). SiteSettingsProvider calls it again whenever the
+// settings change, so a change in the dashboard shows on the next page load.
+export function setStoreCurrencies(store) {
+  if (!store) return;
+  const offered = store.currencies?.length ? store.currencies : null;
+  const main = store.defaultCurrency || offered?.[0] || state.main;
+  if (main === state.main && JSON.stringify(offered) === JSON.stringify(state.offered)) return;
+  set({ main, offered });
 }
 
 // Called once before the first render. Waits only when nothing is cached yet,
@@ -80,19 +98,27 @@ export async function initCurrency() {
   if (pref?.code && pref.manual) {
     set({ code: String(pref.code).toUpperCase(), manual: true });
   } else {
-    // No own choice: the store's starting currency (also replaces a currency that was
+    // No own choice: the store's main currency (also replaces a currency that was
     // detected from the country on an earlier visit)
-    set({ code: DEFAULT_CURRENCY, manual: false });
-    writeJson(PREF_KEY, { code: DEFAULT_CURRENCY, manual: false });
+    writeJson(PREF_KEY, { code: null, manual: false });
   }
 
-  const waits = [];
+  // The store's choice: from the last visit at once, else from the first settings load
+  const waits = [preloadSettings().then(() => setStoreCurrencies(storeLocalization()))];
   const ratesFresh = cached?.savedAt && Date.now() - cached.savedAt < RATES_MAX_AGE;
   // No saved rates: wait for them. Saved ones: use them now, refresh in the background.
   if (!cached?.rates) waits.push(loadRates(2500));
   else if (!ratesFresh) loadRates(8000);
 
   await Promise.allSettled(waits);
+}
+
+// New rates fetched on request (Admin > Currency & language, POST /api/admin/currency/refresh)
+export function updateRates(data) {
+  if (!data?.rates) return;
+  set({ rates: { ...data.rates, [BASE_CURRENCY]: 1 }, updatedAt: data.updatedAt || state.updatedAt });
+  const cached = readJson(RATES_KEY);
+  if (cached?.rates) writeJson(RATES_KEY, { ...cached, rates: data.rates, updatedAt: data.updatedAt, savedAt: Date.now() });
 }
 
 // A visitor's own choice: saved and never replaced by detection
@@ -108,10 +134,19 @@ const inAdmin = () => typeof window !== 'undefined' && window.location.pathname.
 
 export const getCurrencyState = () => state;
 
-// The currency prices are shown in right now (falls back to USD without a rate)
+// The currencies shoppers can pick right now: offered by the store and with a rate
+export function offeredCurrencies(s = state) {
+  if (!s.offered) return s.currencies.filter((c) => s.rates[c.code]);
+  return s.offered.filter((code) => s.rates[code]).map((code) => ({ code, decimals: currencyDecimals(code) }));
+}
+
+// The currency prices are shown in right now: the visitor's own choice while the store
+// offers it, else the store's main currency (USD without a rate)
 export function displayCurrency() {
   if (inAdmin()) return BASE_CURRENCY;
-  return state.rates[state.code] ? state.code : BASE_CURRENCY;
+  const offered = (code) => Boolean(state.rates[code]) && (!state.offered || state.offered.includes(code));
+  if (state.manual && offered(state.code)) return state.code;
+  return state.rates[state.main] ? state.main : BASE_CURRENCY;
 }
 
 export function currencyDecimals(code) {

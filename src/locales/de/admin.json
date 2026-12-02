@@ -28,7 +28,8 @@
    "import": "Import",
    "media": "Medien",
    "plugins": "Plugins",
-   "integrations": "Anmeldung & Dienste"
+   "integrations": "Anmeldung & Dienste",
+   "localization": "Währung & Sprache"
   }
  },
  "confirm": {
@@ -87,7 +88,9 @@
   "urlPlaceholder": "https://… oder media/foto.jpg",
   "remove": "Bild entfernen",
   "storageCloud": "Uploads werden in Cloudinary gespeichert (kostenlose Bild- & Video-Cloud).",
-  "storageLocal": "Uploads werden auf dem Backend-Server gespeichert. Trage CLOUDINARY_URL in die Backend-.env ein, um die kostenlose Cloudinary-Cloud zu nutzen."
+  "optimizedSize": "optimiert {{from}} → {{to}}",
+  "storageOptimized": "Auf diesem Server gespeichert. Fotos werden automatisch optimiert: höchstens {{size}} px, kleinere Dateien, ohne Kamera- und Standortdaten.",
+  "storagePlain": "Unverändert auf diesem Server gespeichert (der Server kann Bilder gerade nicht optimieren)."
  },
  "gallery": {
   "roomLeft_one": "Es kann nur noch {{count}} Foto hinzugefügt werden (max. {{max}}).",
@@ -396,7 +399,15 @@
   "noAddress": "Keine Adresse angegeben",
   "customerNote": "Anmerkung des Kunden",
   "cancelledAt": "Storniert {{date}}",
-  "customerCurrency": "Kunde zahlte in {{code}}"
+  "customerCurrency": "Kunde zahlte in {{code}}",
+  "gift": {
+   "contains": "Enthält Geschenke",
+   "banner": "Diese Bestellung enthält Geschenke. Bitte Geschenkverpackung und Nachrichten unten beachten.",
+   "wrapYes": "Geschenkverpackung gewünscht",
+   "wrapNo": "Ohne Geschenkverpackung",
+   "message": "Geschenknachricht",
+   "noMessage": "Keine Geschenknachricht"
+  }
  },
  "customers": {
   "unnamed": "Unbenanntes Konto",
@@ -794,7 +805,7 @@
   "loading": "Dateien werden geladen",
   "filesTitle": "Dateien: {{count}} · {{size}}",
   "storageCloud": "Gespeichert in Cloudinary.",
-  "storageLocal": "Gespeichert auf dem Backend-Server (Ordner uploads/).",
+  "storageLocal": "Auf diesem Server gespeichert. Fotos werden beim Hochladen optimiert und erhalten kleine WebP-Kopien für den Shop.",
   "search": "Dateien suchen",
   "filter": "Anzeigen",
   "filters": {
@@ -840,7 +851,21 @@
   "deleteSelectedTitle": "Ausgewählte Dateien löschen?",
   "deleteSelectedText": "Dateien werden endgültig gelöscht: {{count}}.",
   "deleteSelectedUsed": "{{count}} Dateien werden endgültig gelöscht; {{used}} davon werden noch verwendet und laden dort nicht mehr.",
-  "selectFile": "{{name}} auswählen"
+  "selectFile": "{{name}} auswählen",
+  "cloudinary": {
+   "title_one": "{{count}} Bild liegt noch bei Cloudinary",
+   "title_other": "{{count}} Bilder liegen noch bei Cloudinary",
+   "text": "Auf diesen Server verschieben: Jedes Bild wird heruntergeladen, optimiert und hier gespeichert, und alle Produkte, Kategorien und Shopbilder, die es verwenden, nutzen danach die neue Datei. Die Dateien bei Cloudinary bleiben unverändert.",
+   "start": "Auf diesen Server verschieben",
+   "retry": "Den Rest erneut versuchen",
+   "stop": "Anhalten",
+   "progress": "{{moved}} verschoben · {{left}} übrig",
+   "failed_one": "{{count}} fehlgeschlagen",
+   "failed_other": "{{count}} fehlgeschlagen",
+   "done_one": "{{count}} Bild auf diesen Server verschoben",
+   "done_other": "{{count}} Bilder auf diesen Server verschoben",
+   "allMoved": "Alle Bilder liegen jetzt auf diesem Server"
+  }
  },
  "plugins": {
   "intro": "Funktionen ein- und ausschalten, ohne Code zu ändern. Entwickler können eigene Plugins in Node.js oder React hinzufügen.",
@@ -907,7 +932,8 @@
    "seo": "Suchmaschinen & Teilen",
    "advanced": "Erweitert",
    "auth": "Anmeldung",
-   "authText": "Wie Kunden sich anmelden und Konten erstellen."
+   "authText": "Wie Kunden sich anmelden und Konten erstellen.",
+   "advancedText": "Wartungsmodus. Sprachen und Währungen des Shops werden auf der Seite „Währung & Sprache“ eingestellt."
   },
   "options": {
    "default": "Standard",
@@ -1165,6 +1191,59 @@
    "usage": "Zeichen in diesem Monat",
    "saveToUse": "Speichern, um diesen Schlüssel zu nutzen.",
    "current": "Übersetzungen nutzen jetzt: {{provider}}"
+  },
+  "preview": {
+   "title": "Vorschau der Anmeldeseite",
+   "text": "Die Buttons, die Kunden mit diesen Einstellungen nach dem Speichern sehen. Google zeichnet seinen Button selbst, in der Sprache des Kunden.",
+   "none": "Keine Anmelde-Buttons: Schalte oben einen ein und fülle seine Angaben aus."
   }
+ },
+ "localization": {
+  "intro": "Sprache und Währung, die neue Besucher zuerst sehen, und die, zu denen Kunden wechseln können.",
+  "loading": "Sprach- und Währungseinstellungen werden geladen",
+  "saved": "Gespeichert. Der Shop nutzt jetzt diese Einstellungen.",
+  "openStore": "Shop öffnen",
+  "languageTitle": "Sprache",
+  "languageText": "Die Shopseiten erscheinen in dieser Sprache. Fehlt bei Produkttexten eine Übersetzung, wird Englisch angezeigt.",
+  "mainLanguage": "Hauptsprache",
+  "mainLanguageHint": "Was neue Besucher zuerst sehen.",
+  "languages": "Sprachen zur Auswahl für Kunden",
+  "languagesHint": "Erscheinen im Sprachmenü des Shops. Das Dashboard behält alle.",
+  "alwaysOnLanguage": "Die Hauptsprache wird immer angeboten",
+  "detect": "Browsersprache des Besuchers verwenden",
+  "detectHint": "Neue Besucher erhalten die Sprache ihres Browsers, wenn der Shop sie anbietet, alle anderen die Hauptsprache. Eine selbst gewählte Sprache bleibt erhalten.",
+  "currencyTitle": "Währung",
+  "currencyText": "Preise werden in {{base}} eingegeben und gespeichert. Kunden sehen sie mit täglichen Wechselkursen umgerechnet.",
+  "mainCurrency": "Hauptwährung",
+  "mainCurrencyHint": "Preise erscheinen darin, bis ein Kunde eine andere Währung wählt.",
+  "currencies": "Währungen zur Auswahl für Kunden",
+  "currenciesHint": "Erscheinen im Währungsmenü des Shops. Eine Währung ohne Wechselkurs wird ausgelassen, bis es einen gibt.",
+  "alwaysOnCurrency": "Die Hauptwährung wird immer angeboten",
+  "all": "Alle",
+  "onlyMain": "Nur die Hauptwährung",
+  "rate": "1 {{base}} = {{value}}",
+  "baseCurrency": "Preise werden in dieser Währung gespeichert",
+  "noRate": "Derzeit kein Wechselkurs",
+  "noRateMain": "Für {{code}} gibt es gerade keinen Wechselkurs, daher erscheinen die Preise in {{base}}, bis es wieder einen gibt.",
+  "refreshRates": "Kurse aktualisieren",
+  "ratesRefreshed": "Wechselkurse aktualisiert",
+  "ratesUpdated": "Wechselkurse zuletzt aktualisiert: {{time}}.",
+  "ratesUnknown": "Wechselkurse sind noch nicht geladen.",
+  "preview": "Was neue Besucher sehen",
+  "previewText": "Bevor sie selbst eine Sprache oder Währung wählen.",
+  "samplePrice": "Ein Produkt zum Preis von {{price}}.",
+  "languageMenu_one": "Sprachmenü ({{count}} Sprache)",
+  "languageMenu_other": "Sprachmenü ({{count}} Sprachen)",
+  "currencyMenu_one": "Währungsmenü ({{count}} Währung)",
+  "currencyMenu_other": "Währungsmenü ({{count}} Währungen)",
+  "menuHidden": "Ausgeblendet: Es gibt nur eine Auswahl.",
+  "visitorChoice": "Kunden, die selbst eine Sprache oder Währung gewählt haben, behalten sie. Mit Browsererkennung können neue Besucher stattdessen die Sprache ihres Browsers erhalten.",
+  "quickTitle": "Sprache & Währung des Shops",
+  "quickText": "Kunden können zwischen {{languages}} und {{currencies}} wählen.",
+  "languagesCount_one": "{{count}} Sprache",
+  "languagesCount_other": "{{count}} Sprachen",
+  "currenciesCount_one": "{{count}} Währung",
+  "currenciesCount_other": "{{count}} Währungen",
+  "moreOptions": "Weitere Optionen"
  }
 }

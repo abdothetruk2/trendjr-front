@@ -1,10 +1,14 @@
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { CircleDollarSign, ShoppingCart, Package, Users, RotateCw, ArrowRight, Trophy, Receipt, PackageX, AlertTriangle, Infinity as InfinityIcon } from "lucide-react";
+import { CircleDollarSign, ShoppingCart, Package, Users, RotateCw, ArrowRight, Trophy, Receipt, PackageX, AlertTriangle, Infinity as InfinityIcon, Globe2, Loader2 } from "lucide-react";
 import useApi from "../../src/hooks/useApi";
 import useUrlParams from "../../src/hooks/useUrlParams";
 import SalesChart from "../../src/components/admin/SalesChart";
 import ProductImage from "../../src/components/ProductImage";
-import { PageHeader, Panel, StatusBadge, EmptyState, ErrorState } from "../../src/components/admin/AdminUI";
+import { PageHeader, Panel, StatusBadge, EmptyState, ErrorState, FilterSelect } from "../../src/components/admin/AdminUI";
+import useStoreLocalization, { displayNames } from "../../src/components/admin/useStoreLocalization";
+import { languageInfo } from "../../src/i18n/languages";
+import { useToast } from "../../src/context/ToastContext";
 import { formatPrice, getImageUrl, getText, isExternalUrl } from "../../src/utils/product";
 import { formatDateTime, formatNumber } from "../../src/utils/format";
 import useLanguage from "../../src/i18n/useLanguage";
@@ -56,6 +60,62 @@ function StockLink({ to, icon: Icon, tone, label, value, detail, loading }) {
   );
 }
 
+// The store's main language and currency, changed right here (more options on the
+// Currency & language page)
+function LocalizationCard() {
+  const { t, locale } = useLanguage("admin");
+  const toast = useToast();
+  const { saved, options, saving, error, save } = useStoreLocalization();
+  const currencyName = useMemo(() => displayNames(locale, "currency"), [locale]);
+
+  async function change(patch) {
+    try {
+      await save({ ...saved, ...patch });
+      toast.success(t("localization.saved"));
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+
+  return (
+    <div className="card flex flex-wrap items-center gap-x-4 gap-y-3 p-4">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary-600">
+        {saving ? <Loader2 className="h-5 w-5 animate-spin" aria-label={t("appearance.saving")} /> : <Globe2 className="h-5 w-5" aria-hidden="true" />}
+      </span>
+      <div className="min-w-0 flex-1 basis-56">
+        <p className="text-sm font-extrabold text-secondary">{t("localization.quickTitle")}</p>
+        <p className="text-xs text-slate-500">
+          {saved
+            ? t("localization.quickText", { languages: t("localization.languagesCount", { count: saved.languages.length }), currencies: t("localization.currenciesCount", { count: saved.currencies.length }) })
+            : error || t("localization.loading")}{" "}
+          <Link to="/admin/localization" className="whitespace-nowrap font-bold text-primary-600 hover:underline">
+            {t("localization.moreOptions")} <ArrowRight className="inline h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+          </Link>
+        </p>
+      </div>
+      {saved && (
+        // disabled while saving: each change sends the whole section
+        <fieldset disabled={saving} className="grid w-full grid-cols-1 gap-2 disabled:opacity-60 sm:w-auto sm:grid-cols-2">
+          <FilterSelect
+            label={t("localization.mainLanguage")}
+            value={saved.defaultLanguage}
+            onChange={(defaultLanguage) => change({ defaultLanguage })}
+            allLabel={null}
+            options={options.languages.map((code) => ({ value: code, label: languageInfo(code).name }))}
+          />
+          <FilterSelect
+            label={t("localization.mainCurrency")}
+            value={saved.defaultCurrency}
+            onChange={(defaultCurrency) => change({ defaultCurrency })}
+            allLabel={null}
+            options={options.currencies.map((code) => ({ value: code, label: `${code} · ${currencyName(code)}` }))}
+          />
+        </fieldset>
+      )}
+    </div>
+  );
+}
+
 export default function AdminDashboardPage() {
   const { get, update } = useUrlParams({ days: "30" });
   const { t } = useLanguage("admin");
@@ -97,6 +157,8 @@ export default function AdminDashboardPage() {
       />
 
       <div className="mb-6 space-y-3 empty:hidden"><PluginSlot name="admin.dashboard" /></div>
+
+      <div className="mb-6"><LocalizationCard /></div>
 
       {error && !data ? (
         <div className="card"><ErrorState message={error} onRetry={retry} /></div>

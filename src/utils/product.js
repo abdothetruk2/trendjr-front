@@ -94,12 +94,34 @@ export function productPath(product) {
 // to /media/abc.jpg.
 // Images uploaded from the admin dashboard ("uploads/abc.jpg") are served by the API.
 // Catalog photos (/media/<name>.jpg) also exist as small WebP copies in two widths,
-// made by scripts/optimize-images.py. The browser picks one using `sizes`.
+// made by scripts/optimize-images.py, and so do uploaded photos (the API makes them:
+// <API>/uploads/w480/<name>.webp). The browser picks one using `sizes`; when a copy is
+// missing, ProductImage falls back to the photo itself.
+
+// A file name made safe for srcset (spaces and commas would split it)
+function encodeName(name) {
+  try {
+    return encodeURIComponent(decodeURIComponent(name));
+  } catch {
+    return encodeURIComponent(name);
+  }
+}
+
 export function webpCopies(src) {
-  const match = /^\/media\/([^/?#]+)\.(jpe?g|png|webp)$/i.exec(src || '');
-  if (!match) return null;
-  const name = match[1];
-  return { src: `/media/w960/${name}.webp`, srcSet: `/media/w480/${name}.webp 480w, /media/w960/${name}.webp 960w` };
+  const media = /^\/media\/([^/?#]+)\.(jpe?g|png|webp)$/i.exec(src || '');
+  if (media) {
+    const name = media[1];
+    return { src: `/media/w960/${name}.webp`, srcSet: `/media/w480/${name}.webp 480w, /media/w960/${name}.webp 960w` };
+  }
+  // (API_URL is read here, not when this file loads: api.js imports this file indirectly)
+  const base = `${API_URL}/uploads`;
+  if (typeof src === 'string' && src.startsWith(`${base}/`)) {
+    const upload = /^([^/?#]+)\.(jpe?g|png|webp|gif)$/i.exec(src.slice(base.length + 1));
+    if (!upload) return null;
+    const name = encodeName(upload[1]);
+    return { src: `${base}/w960/${name}.webp`, srcSet: `${base}/w480/${name}.webp 480w, ${base}/w960/${name}.webp 960w` };
+  }
+  return null;
 }
 
 // Videos can be part of a product's gallery (`images`): local uploads ("uploads/x.mp4")

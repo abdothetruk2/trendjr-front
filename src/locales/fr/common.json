@@ -337,7 +337,10 @@
   "googleUnavailable": "La connexion Google n'a pas pu se charger. Vérifiez votre connexion ou utilisez votre nom d'utilisateur.",
   "facebookSignin": "Continuer avec Facebook",
   "facebookSignup": "S'inscrire avec Facebook",
-  "facebookUnavailable": "La connexion Facebook n'a pas pu se charger. Vérifiez la connexion ou le bloqueur de pubs, ou utilisez votre nom d'utilisateur."
+  "facebookUnavailable": "La connexion Facebook n'a pas pu se charger. Vérifiez la connexion ou le bloqueur de pubs, ou utilisez votre nom d'utilisateur.",
+  "googleSignin": "Continuer avec Google",
+  "googleSignup": "S'inscrire avec Google",
+  "lastUsed": "Dernière connexion"
  },
  "deals": {
   "flashTitle": "Ventes flash",
@@ -357,6 +360,23 @@
   "maxReached": "Vous avez déjà la quantité maximale disponible ({{count}})",
   "added": "Ajouté au panier",
   "viewCart": "Voir le panier"
+ },
+ "gift": {
+  "toggle": "Commander comme cadeau",
+  "toggleHint": "Avec emballage cadeau et message personnel, au choix",
+  "wrap": "Ajouter un emballage cadeau",
+  "messageLabel": "Message cadeau",
+  "messagePlaceholder": "Message cadeau personnel (facultatif, 200 caractères max.)",
+  "counter": "{{count}} caractères utilisés sur {{max}}",
+  "badge": "Cadeau",
+  "wrapped": "Emballage cadeau",
+  "noMessage": "Sans message cadeau",
+  "edit": "Modifier",
+  "editNamed": "Modifier les options cadeau de {{name}}",
+  "makeGift": "Envoyer comme cadeau",
+  "makeGiftNamed": "Envoyer {{name}} comme cadeau",
+  "options": "Options cadeau",
+  "addedToCart": "Ajouté au panier comme cadeau"
  },
  "account": {
   "emailInvalid": "Saisissez une adresse e-mail valide.",

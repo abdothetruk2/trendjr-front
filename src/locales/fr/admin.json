@@ -28,7 +28,8 @@
    "import": "Importer",
    "media": "Médias",
    "plugins": "Extensions",
-   "integrations": "Connexion et services"
+   "integrations": "Connexion et services",
+   "localization": "Devise et langue"
   }
  },
  "confirm": {
@@ -88,7 +89,9 @@
   "urlPlaceholder": "https://… ou media/photo.jpg",
   "remove": "Retirer l'image",
   "storageCloud": "Les fichiers sont stockés sur Cloudinary (cloud gratuit pour images et vidéos).",
-  "storageLocal": "Les fichiers sont stockés sur le serveur backend. Ajoutez CLOUDINARY_URL au .env du backend pour utiliser le cloud gratuit Cloudinary."
+  "optimizedSize": "optimisée {{from}} → {{to}}",
+  "storageOptimized": "Stockés sur ce serveur. Les photos sont optimisées automatiquement : {{size}} px au plus, fichiers plus légers, sans données d'appareil photo ni de position.",
+  "storagePlain": "Stockés tels quels sur ce serveur (le serveur ne peut pas optimiser les images pour le moment)."
  },
  "gallery": {
   "roomLeft_one": "Vous ne pouvez ajouter que {{count}} photo de plus (max. {{max}}).",
@@ -417,7 +420,15 @@
   "customerNote": "Remarque du client",
   "cancelledAt": "Annulée le {{date}}",
   "customerCurrency": "Le client a payé en {{code}}",
-  "countFiltered_many": "{{formatted}} commandes correspondent à vos filtres"
+  "countFiltered_many": "{{formatted}} commandes correspondent à vos filtres",
+  "gift": {
+   "contains": "Contient des cadeaux",
+   "banner": "Cette commande contient des cadeaux. Vérifiez l’emballage cadeau et les messages ci-dessous.",
+   "wrapYes": "Emballage cadeau demandé",
+   "wrapNo": "Sans emballage cadeau",
+   "message": "Message cadeau",
+   "noMessage": "Aucun message cadeau"
+  }
  },
  "customers": {
   "unnamed": "Compte sans nom",
@@ -822,7 +833,7 @@
   "loading": "Chargement des fichiers",
   "filesTitle": "Fichiers : {{count}} · {{size}}",
   "storageCloud": "Stockés sur Cloudinary.",
-  "storageLocal": "Stockés sur le serveur backend (dossier uploads/).",
+  "storageLocal": "Stockés sur ce serveur. Les photos sont optimisées à l'envoi et reçoivent de petites copies WebP pour la boutique.",
   "search": "Rechercher des fichiers",
   "filter": "Afficher",
   "filters": {
@@ -868,7 +879,24 @@
   "deleteSelectedTitle": "Supprimer les fichiers sélectionnés ?",
   "deleteSelectedText": "Fichiers supprimés définitivement : {{count}}.",
   "deleteSelectedUsed": "{{count}} fichiers seront supprimés ; {{used}} sont encore utilisés et ne s'afficheront plus.",
-  "selectFile": "Sélectionner {{name}}"
+  "selectFile": "Sélectionner {{name}}",
+  "cloudinary": {
+   "title_one": "{{count}} image est encore sur Cloudinary",
+   "title_many": "{{count}} images sont encore sur Cloudinary",
+   "title_other": "{{count}} images sont encore sur Cloudinary",
+   "text": "Déplacez-les sur ce serveur : chaque image est téléchargée, optimisée et enregistrée ici, et chaque produit, catégorie et image de la boutique qui l'utilise passe au nouveau fichier. Les fichiers sur Cloudinary ne sont pas modifiés.",
+   "start": "Déplacer sur ce serveur",
+   "retry": "Réessayer le reste",
+   "stop": "Arrêter",
+   "progress": "{{moved}} déplacées · {{left}} restantes",
+   "failed_one": "{{count}} échec",
+   "failed_many": "{{count}} échecs",
+   "failed_other": "{{count}} échecs",
+   "done_one": "{{count}} image déplacée sur ce serveur",
+   "done_many": "{{count}} images déplacées sur ce serveur",
+   "done_other": "{{count}} images déplacées sur ce serveur",
+   "allMoved": "Toutes les images sont maintenant sur ce serveur"
+  }
  },
  "plugins": {
   "intro": "Activez ou désactivez des fonctions sans toucher au code. Les développeurs peuvent ajouter leurs extensions en Node.js ou React.",
@@ -935,7 +963,8 @@
    "seo": "Moteurs de recherche et partage",
    "advanced": "Avancé",
    "auth": "Connexion",
-   "authText": "Comment les clients se connectent et créent un compte."
+   "authText": "Comment les clients se connectent et créent un compte.",
+   "advancedText": "Mode maintenance. Les langues et devises de la boutique se règlent sur la page « Devise et langue »."
   },
   "options": {
    "default": "Par défaut",
@@ -1193,6 +1222,63 @@
    "usage": "Caractères ce mois-ci",
    "saveToUse": "Enregistrez pour utiliser cette clé.",
    "current": "Les traductions utilisent : {{provider}}"
+  },
+  "preview": {
+   "title": "Aperçu de la page de connexion",
+   "text": "Les boutons que les clients voient avec ces réglages une fois enregistrés. Google dessine lui-même son bouton, dans la langue du client.",
+   "none": "Aucun bouton de connexion : activez-en un et remplissez ses informations ci-dessus."
   }
+ },
+ "localization": {
+  "intro": "La langue et la devise que les nouveaux visiteurs voient d'abord, et celles vers lesquelles les clients peuvent changer.",
+  "loading": "Chargement des réglages de langue et de devise",
+  "saved": "Enregistré. La boutique utilise maintenant ces réglages.",
+  "openStore": "Ouvrir la boutique",
+  "languageTitle": "Langue",
+  "languageText": "Les pages de la boutique s'affichent dans cette langue. Les textes des produits passent à l'anglais quand une traduction manque.",
+  "mainLanguage": "Langue principale",
+  "mainLanguageHint": "Ce que les nouveaux visiteurs voient d'abord.",
+  "languages": "Langues proposées aux clients",
+  "languagesHint": "Affichées dans le menu des langues de la boutique. Le tableau de bord les garde toutes.",
+  "alwaysOnLanguage": "La langue principale est toujours proposée",
+  "detect": "Utiliser la langue du navigateur du visiteur",
+  "detectHint": "Les nouveaux visiteurs reçoivent la langue de leur navigateur si la boutique la propose, les autres la langue principale. Une langue choisie par le visiteur est conservée.",
+  "currencyTitle": "Devise",
+  "currencyText": "Les prix sont saisis et enregistrés en {{base}}. Les clients les voient convertis avec des taux de change quotidiens.",
+  "mainCurrency": "Devise principale",
+  "mainCurrencyHint": "Les prix s'affichent dans cette devise jusqu'à ce que le client en choisisse une autre.",
+  "currencies": "Devises proposées aux clients",
+  "currenciesHint": "Affichées dans le menu des devises de la boutique. Une devise sans taux de change est mise de côté jusqu'à ce qu'elle en ait un.",
+  "alwaysOnCurrency": "La devise principale est toujours proposée",
+  "all": "Toutes",
+  "onlyMain": "Seulement la principale",
+  "rate": "1 {{base}} = {{value}}",
+  "baseCurrency": "Les prix sont enregistrés dans cette devise",
+  "noRate": "Pas de taux de change pour le moment",
+  "noRateMain": "Il n'y a pas de taux de change pour {{code}} pour le moment : les prix s'affichent en {{base}} jusqu'à ce qu'il y en ait un.",
+  "refreshRates": "Mettre à jour les taux",
+  "ratesRefreshed": "Taux de change mis à jour",
+  "ratesUpdated": "Taux de change mis à jour le {{time}}.",
+  "ratesUnknown": "Les taux de change ne sont pas encore chargés.",
+  "preview": "Ce que voient les nouveaux visiteurs",
+  "previewText": "Avant qu'ils ne choisissent eux-mêmes une langue ou une devise.",
+  "samplePrice": "Un produit à {{price}}.",
+  "languageMenu_one": "Menu des langues ({{count}} langue)",
+  "languageMenu_many": "Menu des langues ({{count}} langues)",
+  "languageMenu_other": "Menu des langues ({{count}} langues)",
+  "currencyMenu_one": "Menu des devises ({{count}} devise)",
+  "currencyMenu_many": "Menu des devises ({{count}} devises)",
+  "currencyMenu_other": "Menu des devises ({{count}} devises)",
+  "menuHidden": "Masqué : il n'y a qu'un seul choix.",
+  "visitorChoice": "Les clients qui ont choisi eux-mêmes une langue ou une devise la gardent. Avec la détection du navigateur, les nouveaux visiteurs peuvent recevoir la langue de leur navigateur à la place.",
+  "quickTitle": "Langue et devise de la boutique",
+  "quickText": "Les clients peuvent choisir parmi {{languages}} et {{currencies}}.",
+  "languagesCount_one": "{{count}} langue",
+  "languagesCount_many": "{{count}} langues",
+  "languagesCount_other": "{{count}} langues",
+  "currenciesCount_one": "{{count}} devise",
+  "currenciesCount_many": "{{count}} devises",
+  "currenciesCount_other": "{{count}} devises",
+  "moreOptions": "Plus d'options"
  }
 }

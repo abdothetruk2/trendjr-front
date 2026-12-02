@@ -3,16 +3,21 @@ import ReactDOM from 'react-dom/client';
 import App from './App.jsx'
 import "./index.css" // Tailwind + theme, loaded once for every page
 import i18n, { i18nReady, applyDocumentLanguage } from './i18n';
+import { saveLanguage } from './i18n/languages';
 import { initCurrency } from './currency';
 
-// Render once the visitor's language (and only that language) has loaded
-// Render once the visitor's language and currency are known (both cached after the first visit)
+// Render once the visitor's language (and only that language) and currency are known. Both
+// follow the store's choice in Admin > Currency & language (src/settings/cache.js: from the
+// last visit at once, else loaded first).
 Promise.allSettled([i18nReady, initCurrency()]).finally(() => {
-  applyDocumentLanguage(i18n.resolvedLanguage || i18n.language);
+  const language = i18n.resolvedLanguage || i18n.language;
+  applyDocumentLanguage(language);
 
-  // A ?lang= link has done its job (the choice is saved): keep the URL clean
+  // A ?lang= link has done its job: the language is kept as the visitor's choice (when the
+  // store offers it), and the URL stays clean
   const url = new URL(window.location.href);
   if (url.searchParams.has('lang')) {
+    if (url.searchParams.get('lang') === language) saveLanguage(language);
     url.searchParams.delete('lang');
     window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
   }

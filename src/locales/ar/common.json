@@ -355,7 +355,10 @@
   "googleUnavailable": "تعذّر تحميل تسجيل الدخول عبر Google. تحقّق من اتصالك أو استخدم اسم المستخدم.",
   "facebookSignin": "المتابعة عبر Facebook",
   "facebookSignup": "إنشاء حساب عبر Facebook",
-  "facebookUnavailable": "تعذّر تحميل تسجيل الدخول عبر Facebook. تحقّق من اتصالك أو مانع الإعلانات، أو استخدم اسم المستخدم."
+  "facebookUnavailable": "تعذّر تحميل تسجيل الدخول عبر Facebook. تحقّق من اتصالك أو مانع الإعلانات، أو استخدم اسم المستخدم.",
+  "googleSignin": "المتابعة عبر Google",
+  "googleSignup": "إنشاء حساب عبر Google",
+  "lastUsed": "آخر تسجيل دخول"
  },
  "deals": {
   "flashTitle": "عروض خاطفة",
@@ -375,6 +378,23 @@
   "maxReached": "لديك بالفعل أقصى كمية متاحة ({{count}})",
   "added": "تمت الإضافة إلى السلة",
   "viewCart": "عرض السلة"
+ },
+ "gift": {
+  "toggle": "اطلبه كهدية",
+  "toggleHint": "مع تغليف هدايا ورسالة شخصية حسب رغبتك",
+  "wrap": "إضافة تغليف الهدايا",
+  "messageLabel": "رسالة الهدية",
+  "messagePlaceholder": "رسالة هدية شخصية (اختيارية، 200 حرف كحد أقصى)",
+  "counter": "تم استخدام {{count}} من {{max}} حرف",
+  "badge": "هدية",
+  "wrapped": "مع تغليف الهدايا",
+  "noMessage": "بدون رسالة هدية",
+  "edit": "تعديل",
+  "editNamed": "تعديل خيارات الهدية لـ {{name}}",
+  "makeGift": "أرسله كهدية",
+  "makeGiftNamed": "أرسل {{name}} كهدية",
+  "options": "خيارات الهدية",
+  "addedToCart": "تمت الإضافة إلى السلة كهدية"
  },
  "account": {
   "emailInvalid": "أدخل بريداً إلكترونياً صحيحاً.",

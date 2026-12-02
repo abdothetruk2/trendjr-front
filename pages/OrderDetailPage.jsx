@@ -7,6 +7,7 @@ import { useToast } from "../src/context/ToastContext";
 import { useConfirm } from "../src/components/admin/ConfirmDialog";
 import ProductImage from "../src/components/ProductImage";
 import StatusBadge from "../src/components/StatusBadge";
+import { GiftSummary } from "../src/components/GiftLine";
 import { getImageUrl, getText, isExternalUrl, orderMoney, productPath } from "../src/utils/product";
 import { formatDateTime } from "../src/utils/format";
 import useLanguage from "../src/i18n/useLanguage";
@@ -150,15 +151,21 @@ export default function OrderDetailPage() {
               const title = getText(item.name) || t("orderDetail.product");
               const link = item.productId ? productPath({ id: item.productId, slug: item.slug }) : null;
               return (
-                <li key={`${item.product}-${index}`} className="flex items-center gap-3 p-3 sm:p-4">
+                <li key={`${item.product}-${index}`} className={`flex gap-3 p-3 sm:p-4 ${item.isGift ? "items-start" : "items-center"}`}>
                   <ProductImage src={getImageUrl(item.image)} fallbackSrc={isExternalUrl(item.image) ? item.image : ""} alt="" fit="contain" className="h-16 w-16 shrink-0 rounded-xl" />
                   <div className="min-w-0 flex-1">
-                    {link
-                      ? <Link to={link} className="line-clamp-2 text-sm font-bold text-secondary hover:text-primary-600">{title}</Link>
-                      : <p className="line-clamp-2 text-sm font-bold text-secondary">{title}</p>}
-                    <p className="mt-1 text-xs text-slate-400">{item.quantity} × {money.unit(item.price)}</p>
+                    <div className="flex items-center gap-3">
+                      <div className="min-w-0 flex-1">
+                        {link
+                          ? <Link to={link} className="line-clamp-2 text-sm font-bold text-secondary hover:text-primary-600">{title}</Link>
+                          : <p className="line-clamp-2 text-sm font-bold text-secondary">{title}</p>}
+                        <p className="mt-1 text-xs text-slate-400">{item.quantity} × {money.unit(item.price)}</p>
+                      </div>
+                      <strong className="text-sm tabular-nums text-secondary">{money.line(item)}</strong>
+                    </div>
+                    {/* Under the name and the price: the name column alone is too narrow for it */}
+                    <GiftSummary item={item} />
                   </div>
-                  <strong className="text-sm tabular-nums text-secondary">{money.line(item)}</strong>
                 </li>
               );
             })}

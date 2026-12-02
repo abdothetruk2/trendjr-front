@@ -5,27 +5,20 @@ import { applyCustomCode, applyFavicon, applyTheme, mergeSettings } from './them
 import { SITE } from '../config/site';
 import { setSeoDefaults } from '../i18n/seo';
 import { setTextOverrides } from '../i18n/overrides';
+import { setStoreCurrencies } from '../currency';
+import { getCachedSettings, preloadIsFresh, rememberSettings, storeLocalization } from './cache';
 
 // Store appearance and plugin switches from GET /api/settings (edited in Admin > Appearance
-// and Admin > Plugins). The last answer is kept in localStorage, so colors, fonts and the
-// logo are right from the first paint on later visits.
+// and Admin > Plugins). The last answer is kept in localStorage (settings/cache.js), so
+// colors, fonts, the logo, the language and the currency are right from the first paint
+// on later visits.
 //
 // Live preview: the Appearance page shows the store in an <iframe> with ?preview=1.
 // That frame takes the unsaved draft from the dashboard through postMessage.
 
-const CACHE_KEY = 'trendjr_site_settings';
 const PREVIEW_KEY = 'trendjr_preview';
 const MSG_DRAFT = 'trendjr:preview-settings';
 const MSG_READY = 'trendjr:preview-ready';
-
-function readCache() {
-  try {
-    const raw = localStorage.getItem(CACHE_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
 
 export function isPreviewFrame() {
   if (typeof window === 'undefined' || window.parent === window) return false;
@@ -38,21 +31,22 @@ export function isPreviewFrame() {
 }
 
 const SiteSettingsContext = createContext(null);
-const initial = mergeSettings(readCache());
+const initial = mergeSettings(getCachedSettings());
 // Before the first render: no flash of the default colors or texts
 if (typeof document !== 'undefined') applyTheme(initial.theme);
 setTextOverrides(initial.texts);
 
 export function SiteSettingsProvider({ children }) {
   const preview = useMemo(isPreviewFrame, []);
-  const [settings, setSettings] = useState(initial);
-  const [loaded, setLoaded] = useState(false);
+  // A first visit loaded them before the first render (settings/cache.js preloadSettings)
+  const [settings, setSettings] = useState(() => mergeSettings(getCachedSettings()));
+  const [loaded, setLoaded] = useState(preloadIsFresh);
 
   const refresh = useCallback(async () => {
     try {
       const res = await api.get('/api/settings');
       const next = mergeSettings(res.data);
-      localStorage.setItem(CACHE_KEY, JSON.stringify(res.data));
+      rememberSettings(res.data);
       if (!preview) setSettings(next);
       return next;
     } catch {
@@ -62,14 +56,16 @@ export function SiteSettingsProvider({ children }) {
     }
   }, [preview]);
 
-  useEffect(() => { refresh(); }, [refresh]);
+  // (Not again when they were fetched for this page a moment ago)
+  useEffect(() => { if (!preloadIsFresh()) refresh(); }, [refresh]);
 
-  // Preview frame: follow the dashboard's draft
+  // Preview frame: follow the dashboard's draft (sections it doesn't edit, such as the
+  // languages and currencies, stay as saved)
   useEffect(() => {
     if (!preview) return undefined;
     function onMessage(event) {
       if (event.origin !== window.location.origin || event.data?.type !== MSG_DRAFT) return;
-      setSettings(mergeSettings(event.data.settings));
+      setSettings(mergeSettings({ ...(getCachedSettings() || {}), ...event.data.settings }));
     }
     window.addEventListener('message', onMessage);
     window.parent.postMessage({ type: MSG_READY }, window.location.origin);
@@ -82,6 +78,8 @@ export function SiteSettingsProvider({ children }) {
     applyFavicon(settings.branding.favicon, getImageUrl);
     applyCustomCode(settings.customCode, { allowScripts: !preview });
     setSeoDefaults({ ...settings.seo, siteName: settings.branding.siteName, image: settings.seo.ogImage ? new URL(getImageUrl(settings.seo.ogImage), window.location.origin).href : '' });
+    // The store's main currency and the ones shoppers can pick (Admin > Currency & language)
+    setStoreCurrencies(storeLocalization(settings));
   }, [settings, preview]);
 
   const value = useMemo(() => ({ settings, loaded, preview, refresh }), [settings, loaded, preview, refresh]);

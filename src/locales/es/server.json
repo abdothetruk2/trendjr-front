@@ -150,5 +150,14 @@
  "Enter a DeepL API key first": "Introduce primero una clave API de DeepL",
  "This doesn't look like a DeepL API key": "Esto no parece una clave API de DeepL",
  "DeepL rejected the API key": "DeepL rechazó la clave API",
- "The DeepL character limit for this month is used up": "Se agotó el límite de caracteres de DeepL de este mes"
+ "The DeepL character limit for this month is used up": "Se agotó el límite de caracteres de DeepL de este mes",
+ "The default language must be one of the enabled languages": "El idioma predeterminado debe ser uno de los idiomas activados",
+ "The default currency must be one of the enabled currencies": "La moneda predeterminada debe ser una de las monedas activadas",
+ "The file no longer exists on Cloudinary": "El archivo ya no existe en Cloudinary",
+ "Cloudinary could not be reached": "No se pudo conectar con Cloudinary",
+ "The file is too large": "El archivo es demasiado grande",
+ "The file is not a JPEG, PNG, WebP or GIF image, or an MP4, WebM or MOV video": "El archivo no es una imagen JPEG, PNG, WebP o GIF, ni un vídeo MP4, WebM o MOV",
+ "could not be moved": "no se pudo mover",
+ "Gift message must be at most 200 characters": "El mensaje de regalo puede tener como máximo 200 caracteres.",
+ "Gift message must be text": "El mensaje de regalo debe ser un texto."
 }

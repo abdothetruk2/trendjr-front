@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LANGUAGES, languageInfo } from './languages';
+import { LANGUAGES, languageInfo, saveLanguage } from './languages';
 import { currentLanguage } from './index';
 import { getText } from '../utils/product';
 import { useCurrency } from '../currency';
@@ -15,7 +15,9 @@ export default function useLanguage(namespace) {
   const lang = currentLanguage();
   const info = languageInfo(lang);
 
+  // The visitor's own choice: saved, so it wins over the store's main language next time
   const setLanguage = useCallback((code) => {
+    saveLanguage(code);
     if (code !== i18n.language) i18n.changeLanguage(code);
   }, [i18n]);
 

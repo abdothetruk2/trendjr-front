@@ -4,6 +4,16 @@ import { clearToken, getToken, saveToken } from '../services/authToken';
 
 const AuthContext = createContext(null);
 
+// How this device signed in last time ('password' | 'google' | 'facebook'): the sign-in page
+// marks that button "Last used"
+const LAST_METHOD_KEY = 'trendjr_last_login';
+function rememberMethod(method) {
+    try { localStorage.setItem(LAST_METHOD_KEY, method); } catch { /* private mode */ }
+}
+export function lastSignInMethod() {
+    try { return localStorage.getItem(LAST_METHOD_KEY); } catch { return null; }
+}
+
 // Logged-in user + login/register/logout (POST /api/auth/...). See API.md.
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
@@ -37,6 +47,7 @@ export function AuthProvider({ children }) {
     const login = useCallback(async ({ username, password, remember }) => {
         const res = await api.post('/api/auth/login', { username, password });
         saveToken(res.data.token, remember);
+        rememberMethod('password');
         setUser(res.data.user);
         return res.data.user;
     }, []);
@@ -46,6 +57,7 @@ export function AuthProvider({ children }) {
     const loginWithGoogle = useCallback(async (credential) => {
         const res = await api.post('/api/auth/google', { credential });
         saveToken(res.data.token, true);
+        rememberMethod('google');
         setUser(res.data.user);
         return res.data;
     }, []);
@@ -54,6 +66,7 @@ export function AuthProvider({ children }) {
     const loginWithFacebook = useCallback(async (accessToken) => {
         const res = await api.post('/api/auth/facebook', { accessToken });
         saveToken(res.data.token, true);
+        rememberMethod('facebook');
         setUser(res.data.user);
         return res.data;
     }, []);
@@ -61,6 +74,7 @@ export function AuthProvider({ children }) {
     const register = useCallback(async ({ username, email, password, phone }) => {
         const res = await api.post('/api/auth/register', { username, email, password, phone: phone || undefined });
         saveToken(res.data.token, true);
+        rememberMethod('password');
         setUser(res.data.user);
         return res.data.user;
     }, []);

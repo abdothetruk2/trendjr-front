@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ReceiptText, Eye, Loader2, MapPin, UserRound, StickyNote, TicketPercent } from "lucide-react";
+import { ReceiptText, Eye, Loader2, MapPin, UserRound, StickyNote, TicketPercent, Gift, PackageCheck, PackageX, MessageSquareText } from "lucide-react";
 import useApi from "../../src/hooks/useApi";
 import useUrlParams from "../../src/hooks/useUrlParams";
 import api, { getErrorMessage } from "../../src/services/api";
@@ -8,6 +8,7 @@ import { useToast } from "../../src/context/ToastContext";
 import { useConfirm } from "../../src/components/admin/ConfirmDialog";
 import Modal from "../../src/components/admin/Modal";
 import ProductImage from "../../src/components/ProductImage";
+import { GiftBadge } from "../../src/components/GiftLine";
 import {
   PageHeader, Panel, Toolbar, SearchBox, FilterSelect, StatusBadge, EmptyState, ErrorState, TableSkeleton, ListFooter,
   ORDER_STATUS_OPTIONS, PAYMENT_STATUS_OPTIONS,
@@ -21,6 +22,8 @@ import i18n from "../../src/i18n";
 const PAGE_SIZE = 20;
 
 const itemsCount = (order) => (order.items || []).reduce((sum, item) => sum + (item.quantity || 0), 0);
+// Lines marked as a gift (older orders have no gift fields: none)
+const hasGift = (order) => (order.items || []).some((item) => item.isGift === true);
 const customerName = (order) => order.user?.username || order.user?.email || order.shippingAddress?.fullName || i18n.t("dashboard.deletedCustomer", { ns: "admin" });
 
 export default function AdminOrdersPage() {
@@ -95,7 +98,10 @@ export default function AdminOrdersPage() {
                   {orders.map((order) => (
                     <tr key={order._id} className="hover:bg-slate-50/60">
                       <td className="px-4 py-3">
-                        <p className="font-mono text-sm font-bold text-secondary">{order.orderNumber}</p>
+                        <p className="flex flex-wrap items-center gap-2 font-mono text-sm font-bold text-secondary">
+                          {order.orderNumber}
+                          {hasGift(order) && <span title={t("adminOrders.gift.contains")} className="font-sans"><GiftBadge /></span>}
+                        </p>
                         <p className="text-xs text-slate-400">{formatDateTime(order.createdAt)} · {t("orders.items", { count: itemsCount(order) })}</p>
                       </td>
                       <td className="px-4 py-3">
@@ -142,6 +148,28 @@ export default function AdminOrdersPage() {
           />
         )}
       </Modal>
+    </div>
+  );
+}
+
+// What fulfilment needs for a gift line: wrapping yes / no and the whole message
+function GiftDetails({ item }) {
+  const { t } = useLanguage("admin");
+  return (
+    <div className="mt-3 rounded-xl border border-primary-200 border-s-4 border-s-primary-500 bg-white p-3 text-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <GiftBadge />
+        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${item.giftWrap ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+          {item.giftWrap ? <PackageCheck className="h-3.5 w-3.5" aria-hidden="true" /> : <PackageX className="h-3.5 w-3.5" aria-hidden="true" />}
+          {item.giftWrap ? t("adminOrders.gift.wrapYes") : t("adminOrders.gift.wrapNo")}
+        </span>
+      </div>
+      <p className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-slate-500">
+        <MessageSquareText className="h-3.5 w-3.5" aria-hidden="true" /> {t("adminOrders.gift.message")}
+      </p>
+      {item.giftMessage
+        ? <p dir="auto" className="mt-1 whitespace-pre-line break-words rounded-lg bg-slate-50 px-3 py-2 text-slate-800">{item.giftMessage}</p>
+        : <p className="mt-1 text-slate-400">{t("adminOrders.gift.noMessage")}</p>}
     </div>
   );
 }
@@ -196,6 +224,13 @@ function OrderDetail({ order, onChanged }) {
 
   return (
     <div className="space-y-6">
+      {hasGift(order) && (
+        <div className="flex items-start gap-3 rounded-2xl border border-primary-200 bg-primary-50 p-4 text-sm text-secondary" role="note">
+          <Gift className="mt-0.5 h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+          <p className="font-semibold">{t("adminOrders.gift.banner")}</p>
+        </div>
+      )}
+
       {/* Status controls */}
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 p-4">
@@ -233,13 +268,16 @@ function OrderDetail({ order, onChanged }) {
         <h3 className="mb-2 text-sm font-extrabold text-secondary">{t("orderDetail.items")}</h3>
         <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200">
           {(order.items || []).map((item, index) => (
-            <li key={`${item.product}-${index}`} className="flex items-center gap-3 p-3">
-              <ProductImage src={getImageUrl(item.image)} fallbackSrc={isExternalUrl(item.image) ? item.image : ""} alt="" className="h-12 w-12 shrink-0 rounded-xl" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-secondary">{getText(item.name) || t("product.unnamed")}</p>
-                <p className="text-xs text-slate-400">{item.quantity} × {formatPrice(item.price)}{item.sku ? ` · ${t("productPage.sku")} ${item.sku}` : ""}</p>
+            <li key={`${item.product}-${index}`} className={`p-3 ${item.isGift ? "bg-primary-50/60 first:rounded-t-2xl last:rounded-b-2xl" : ""}`}>
+              <div className="flex items-center gap-3">
+                <ProductImage src={getImageUrl(item.image)} fallbackSrc={isExternalUrl(item.image) ? item.image : ""} alt="" className="h-12 w-12 shrink-0 rounded-xl" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-secondary">{getText(item.name) || t("product.unnamed")}</p>
+                  <p className="text-xs text-slate-400">{item.quantity} × {formatPrice(item.price)}{item.sku ? ` · ${t("productPage.sku")} ${item.sku}` : ""}</p>
+                </div>
+                <p className="text-sm font-extrabold tabular-nums text-secondary">{formatPrice(item.subtotal)}</p>
               </div>
-              <p className="text-sm font-extrabold tabular-nums text-secondary">{formatPrice(item.subtotal)}</p>
+              {item.isGift && <GiftDetails item={item} />}
             </li>
           ))}
         </ul>

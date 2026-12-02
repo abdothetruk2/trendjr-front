@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Coins } from 'lucide-react';
 import useLanguage from '../i18n/useLanguage';
-import { displayCurrency, setCurrency } from '../currency';
+import { displayCurrency, offeredCurrencies, setCurrency } from '../currency';
 
 // "€" / "EGP" / "$" for a currency in the visitor's language
 function currencySymbol(code, locale) {
@@ -25,12 +25,13 @@ export default function CurrencySwitcher({ variant = 'header', className = '' })
   const options = useMemo(() => {
     let names = null;
     try { names = new Intl.DisplayNames([locale], { type: 'currency' }); } catch { /* old browser */ }
-    return currency.currencies.map(({ code }) => ({
+    // The currencies turned on in Admin > Currency & language (with an exchange rate)
+    return offeredCurrencies(currency).map(({ code }) => ({
       code,
       symbol: currencySymbol(code, locale),
       name: names?.of(code) || code,
     }));
-  }, [currency.currencies, locale]);
+  }, [currency, locale]);
 
   useEffect(() => {
     if (!open) return undefined;

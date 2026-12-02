@@ -28,7 +28,8 @@
    "import": "Importar",
    "media": "Medios",
    "plugins": "Complementos",
-   "integrations": "Inicio de sesión y servicios"
+   "integrations": "Inicio de sesión y servicios",
+   "localization": "Moneda e idioma"
   }
  },
  "confirm": {
@@ -88,7 +89,9 @@
   "urlPlaceholder": "https://… o media/foto.jpg",
   "remove": "Quitar imagen",
   "storageCloud": "Los archivos se guardan en Cloudinary (nube gratuita de imágenes y vídeos).",
-  "storageLocal": "Los archivos se guardan en el servidor backend. Añade CLOUDINARY_URL al .env del backend para usar la nube gratuita de Cloudinary."
+  "optimizedSize": "optimizada {{from}} → {{to}}",
+  "storageOptimized": "Guardados en este servidor. Las fotos se optimizan automáticamente: {{size}} px como máximo, archivos más ligeros, sin datos de cámara ni de ubicación.",
+  "storagePlain": "Guardados tal cual en este servidor (ahora el servidor no puede optimizar imágenes)."
  },
  "gallery": {
   "roomLeft_one": "Solo se puede añadir {{count}} foto más (máx. {{max}}).",
@@ -417,7 +420,15 @@
   "customerNote": "Nota del cliente",
   "cancelledAt": "Cancelado el {{date}}",
   "customerCurrency": "El cliente pagó en {{code}}",
-  "countFiltered_many": "{{formatted}} pedidos coinciden con tus filtros"
+  "countFiltered_many": "{{formatted}} pedidos coinciden con tus filtros",
+  "gift": {
+   "contains": "Contiene regalos",
+   "banner": "Este pedido contiene regalos. Revisa el envoltorio de regalo y los mensajes de abajo.",
+   "wrapYes": "Envoltorio de regalo solicitado",
+   "wrapNo": "Sin envoltorio de regalo",
+   "message": "Mensaje de regalo",
+   "noMessage": "Sin mensaje de regalo"
+  }
  },
  "customers": {
   "unnamed": "Cuenta sin nombre",
@@ -822,7 +833,7 @@
   "loading": "Cargando archivos",
   "filesTitle": "Archivos: {{count}} · {{size}}",
   "storageCloud": "Guardados en Cloudinary.",
-  "storageLocal": "Guardados en el servidor backend (carpeta uploads/).",
+  "storageLocal": "Guardados en este servidor. Las fotos se optimizan al subirlas y reciben copias WebP pequeñas para la tienda.",
   "search": "Buscar archivos",
   "filter": "Mostrar",
   "filters": {
@@ -868,7 +879,24 @@
   "deleteSelectedTitle": "¿Eliminar los archivos seleccionados?",
   "deleteSelectedText": "Archivos eliminados para siempre: {{count}}.",
   "deleteSelectedUsed": "Se eliminarán {{count}} archivos; {{used}} todavía se usan y dejarán de verse.",
-  "selectFile": "Seleccionar {{name}}"
+  "selectFile": "Seleccionar {{name}}",
+  "cloudinary": {
+   "title_one": "{{count}} imagen sigue en Cloudinary",
+   "title_many": "{{count}} imágenes siguen en Cloudinary",
+   "title_other": "{{count}} imágenes siguen en Cloudinary",
+   "text": "Muévelas a este servidor: cada una se descarga, se optimiza y se guarda aquí, y todos los productos, categorías e imágenes de la tienda que la usan pasan al archivo nuevo. Los archivos de Cloudinary no se tocan.",
+   "start": "Mover a este servidor",
+   "retry": "Reintentar el resto",
+   "stop": "Detener",
+   "progress": "{{moved}} movidas · {{left}} pendientes",
+   "failed_one": "{{count}} fallida",
+   "failed_many": "{{count}} fallidas",
+   "failed_other": "{{count}} fallidas",
+   "done_one": "{{count}} imagen movida a este servidor",
+   "done_many": "{{count}} imágenes movidas a este servidor",
+   "done_other": "{{count}} imágenes movidas a este servidor",
+   "allMoved": "Todas las imágenes están ya en este servidor"
+  }
  },
  "plugins": {
   "intro": "Activa y desactiva funciones sin tocar el código. Los desarrolladores pueden añadir sus propios complementos en Node.js o React.",
@@ -935,7 +963,8 @@
    "seo": "Buscadores y compartir",
    "advanced": "Avanzado",
    "auth": "Inicio de sesión",
-   "authText": "Cómo los clientes inician sesión y crean cuentas."
+   "authText": "Cómo los clientes inician sesión y crean cuentas.",
+   "advancedText": "Modo mantenimiento. Los idiomas y monedas de la tienda se configuran en la página «Moneda e idioma»."
   },
   "options": {
    "default": "Por defecto",
@@ -1193,6 +1222,63 @@
    "usage": "Caracteres este mes",
    "saveToUse": "Guarda para empezar a usar esta clave.",
    "current": "Las traducciones usan: {{provider}}"
+  },
+  "preview": {
+   "title": "Vista previa de la página de inicio de sesión",
+   "text": "Los botones que ven los clientes con estos ajustes una vez guardados. Google dibuja su propio botón, en el idioma del cliente.",
+   "none": "No hay botones de inicio de sesión: activa uno y completa sus datos arriba."
   }
+ },
+ "localization": {
+  "intro": "El idioma y la moneda que los visitantes nuevos ven primero, y a cuáles pueden cambiar los clientes.",
+  "loading": "Cargando los ajustes de idioma y moneda",
+  "saved": "Guardado. La tienda ya usa estos ajustes.",
+  "openStore": "Abrir la tienda",
+  "languageTitle": "Idioma",
+  "languageText": "Las páginas de la tienda aparecen en este idioma. Los textos de productos pasan al inglés cuando falta una traducción.",
+  "mainLanguage": "Idioma principal",
+  "mainLanguageHint": "Lo que los visitantes nuevos ven primero.",
+  "languages": "Idiomas que pueden elegir los clientes",
+  "languagesHint": "Aparecen en el menú de idiomas de la tienda. El panel los mantiene todos.",
+  "alwaysOnLanguage": "El idioma principal siempre se ofrece",
+  "detect": "Usar el idioma del navegador del visitante",
+  "detectHint": "Los visitantes nuevos reciben el idioma de su navegador si la tienda lo ofrece; los demás, el idioma principal. Un idioma elegido por el visitante se mantiene.",
+  "currencyTitle": "Moneda",
+  "currencyText": "Los precios se introducen y guardan en {{base}}. Los clientes los ven convertidos con tipos de cambio diarios.",
+  "mainCurrency": "Moneda principal",
+  "mainCurrencyHint": "Los precios se muestran en ella hasta que el cliente elige otra moneda.",
+  "currencies": "Monedas que pueden elegir los clientes",
+  "currenciesHint": "Aparecen en el menú de monedas de la tienda. Una moneda sin tipo de cambio se omite hasta que lo tenga.",
+  "alwaysOnCurrency": "La moneda principal siempre se ofrece",
+  "all": "Todas",
+  "onlyMain": "Solo la principal",
+  "rate": "1 {{base}} = {{value}}",
+  "baseCurrency": "Los precios se guardan en esta moneda",
+  "noRate": "Sin tipo de cambio por ahora",
+  "noRateMain": "Ahora no hay tipo de cambio para {{code}}, así que los precios se muestran en {{base}} hasta que lo haya.",
+  "refreshRates": "Actualizar tipos",
+  "ratesRefreshed": "Tipos de cambio actualizados",
+  "ratesUpdated": "Tipos de cambio actualizados por última vez: {{time}}.",
+  "ratesUnknown": "Los tipos de cambio aún no se han cargado.",
+  "preview": "Lo que ven los visitantes nuevos",
+  "previewText": "Antes de que elijan ellos mismos un idioma o una moneda.",
+  "samplePrice": "Un producto de {{price}}.",
+  "languageMenu_one": "Menú de idiomas ({{count}} idioma)",
+  "languageMenu_many": "Menú de idiomas ({{count}} idiomas)",
+  "languageMenu_other": "Menú de idiomas ({{count}} idiomas)",
+  "currencyMenu_one": "Menú de monedas ({{count}} moneda)",
+  "currencyMenu_many": "Menú de monedas ({{count}} monedas)",
+  "currencyMenu_other": "Menú de monedas ({{count}} monedas)",
+  "menuHidden": "Oculto: solo hay una opción.",
+  "visitorChoice": "Los clientes que eligieron un idioma o una moneda la conservan. Con la detección del navegador activada, los visitantes nuevos pueden recibir el idioma de su navegador.",
+  "quickTitle": "Idioma y moneda de la tienda",
+  "quickText": "Los clientes pueden elegir entre {{languages}} y {{currencies}}.",
+  "languagesCount_one": "{{count}} idioma",
+  "languagesCount_many": "{{count}} idiomas",
+  "languagesCount_other": "{{count}} idiomas",
+  "currenciesCount_one": "{{count}} moneda",
+  "currenciesCount_many": "{{count}} monedas",
+  "currenciesCount_other": "{{count}} monedas",
+  "moreOptions": "Más opciones"
  }
 }

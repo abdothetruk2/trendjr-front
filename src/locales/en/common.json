@@ -331,7 +331,10 @@
   "googleUnavailable": "Google sign-in could not load. Check your connection or use your username.",
   "facebookSignin": "Continue with Facebook",
   "facebookSignup": "Sign up with Facebook",
-  "facebookUnavailable": "Facebook sign-in could not load. Check your connection or ad blocker, or use your username."
+  "facebookUnavailable": "Facebook sign-in could not load. Check your connection or ad blocker, or use your username.",
+  "googleSignin": "Continue with Google",
+  "googleSignup": "Sign up with Google",
+  "lastUsed": "Last used"
  },
  "deals": {
   "flashTitle": "Flash Deals",
@@ -351,6 +354,23 @@
   "maxReached": "You already have the most available ({{count}})",
   "added": "Added to cart",
   "viewCart": "View cart"
+ },
+ "gift": {
+  "toggle": "Order as a gift",
+  "toggleHint": "Optionally with gift wrapping and a personal message",
+  "wrap": "Add gift wrapping",
+  "messageLabel": "Gift message",
+  "messagePlaceholder": "Personal gift message (optional, max. 200 characters)",
+  "counter": "{{count}} of {{max}} characters used",
+  "badge": "Gift",
+  "wrapped": "Gift wrapped",
+  "noMessage": "No gift message",
+  "edit": "Edit",
+  "editNamed": "Edit gift options for {{name}}",
+  "makeGift": "Send as a gift",
+  "makeGiftNamed": "Send {{name}} as a gift",
+  "options": "Gift options",
+  "addedToCart": "Added to cart as a gift"
  },
  "account": {
   "emailInvalid": "Enter a valid email address.",

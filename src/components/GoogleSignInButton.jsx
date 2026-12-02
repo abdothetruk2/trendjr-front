@@ -1,29 +1,36 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertCircle, Loader2 } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import api, { getErrorMessage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import useLanguage from '../i18n/useLanguage';
 import { useSiteSettings } from '../settings/SiteSettingsContext';
+import SocialButtonFace, { LastUsedBadge, googleShape } from './SocialButtonFace';
 
-// "Sign in with Google" (Google Identity Services). Shown only when Google sign-in is
-// turned on in Admin > Appearance > Advanced > Sign-in, with a client ID.
+// "Continue with Google" (Google Identity Services). Shown only when Google sign-in is
+// turned on in Admin > Sign-in & services, with a client ID.
 // The button gives an ID token; the backend checks it (POST /api/auth/google).
+// Google draws the button itself: first a quick stand-in, then its frame. Until the button is
+// in the page's language, a look-alike holds the place.
 
 const GSI_SRC = 'https://accounts.google.com/gsi/client';
 let scriptPromise = null;
+let scriptLang = null; // the language Google's script was loaded in
 let optionsPromise = null;
 let activeCallback = null; // google.accounts.id.initialize is global: one callback at a time
 
-function loadGoogleScript() {
+// ?hl= is the language of Google's quick stand-in (its frame follows renderButton's locale).
+// The script loads once per page, in the language of that moment.
+function loadGoogleScript(lang) {
   if (window.google?.accounts?.id) return Promise.resolve();
   if (!scriptPromise) {
+    scriptLang = lang;
     scriptPromise = new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = GSI_SRC;
+      script.src = `${GSI_SRC}?hl=${encodeURIComponent(lang)}`;
       script.async = true;
       script.defer = true;
       script.onload = () => resolve();
-      script.onerror = () => { scriptPromise = null; reject(new Error('Google sign-in could not load')); };
+      script.onerror = () => { scriptPromise = null; scriptLang = null; reject(new Error('Google sign-in could not load')); };
       document.head.appendChild(script);
     });
   }
@@ -63,18 +70,23 @@ export function useAuthOptions() {
   return out;
 }
 
-export default function GoogleSignInButton({ mode = 'signin', onSuccess, divider = true }) {
+export default function GoogleSignInButton({ mode = 'signin', onSuccess, divider = true, lastUsed = false }) {
   const { t, lang } = useLanguage();
   const { loginWithGoogle } = useAuth();
+  const { settings } = useSiteSettings();
   const options = useAuthOptions();
   const boxRef = useRef(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [drawn, setDrawn] = useState(false); // Google's button is showing
   const clientId = options?.google?.clientId;
+  const shape = googleShape(settings.theme?.buttonShape);
 
   useEffect(() => {
     if (!clientId) return undefined;
     let alive = true;
+    let timer = null;
+    setDrawn(false);
     activeCallback = async ({ credential }) => {
       setError('');
       setBusy(true);
@@ -87,7 +99,7 @@ export default function GoogleSignInButton({ mode = 'signin', onSuccess, divider
         if (alive) setBusy(false);
       }
     };
-    loadGoogleScript()
+    loadGoogleScript(lang)
       .then(() => {
         if (!alive || !boxRef.current) return;
         window.google.accounts.id.initialize({
@@ -102,26 +114,50 @@ export default function GoogleSignInButton({ mode = 'signin', onSuccess, divider
           type: 'standard',
           theme: 'outline',
           size: 'large',
-          shape: 'pill',
-          text: mode === 'signup' ? 'signup_with' : 'signin_with',
-          logo_alignment: 'center',
-          width: Math.min(400, boxRef.current.offsetWidth || 320),
+          shape,
+          text: mode === 'signup' ? 'signup_with' : 'continue_with',
+          logo_alignment: 'left',
+          width: Math.max(200, Math.min(400, boxRef.current.offsetWidth || 320)),
           locale: lang,
         });
+        // Shown at once when the script is in this language; after a language switch, once
+        // Google's frame has loaded, or after a moment whatever happens
+        const show = () => { if (alive) setDrawn(true); };
+        if (scriptLang === lang) { show(); return; }
+        const watch = (tries = 0) => {
+          const frame = boxRef.current?.querySelector('iframe');
+          if (frame) {
+            frame.addEventListener('load', show, { once: true });
+            timer = setTimeout(show, 3000);
+          } else if (tries < 10) {
+            timer = setTimeout(() => watch(tries + 1), 50);
+          } else {
+            show();
+          }
+        };
+        watch();
       })
       .catch(() => { if (alive) setError(t('auth.googleUnavailable')); });
-    return () => { alive = false; };
-  }, [clientId, mode, lang]); // eslint-disable-line react-hooks/exhaustive-deps
+    return () => { alive = false; clearTimeout(timer); };
+  }, [clientId, mode, lang, shape]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!clientId) return null;
+  const failed = Boolean(error) && !drawn;
 
   return (
     <div className="space-y-3">
-      <div className="relative flex min-h-11 items-center justify-center">
-        <div ref={boxRef} className="flex w-full justify-center" />
+      <div className="relative">
+        {lastUsed && <LastUsedBadge label={t('auth.lastUsed')} />}
+        {!drawn && !failed && (
+          <div className="absolute inset-0">
+            <SocialButtonFace provider="google" shape={shape} label={t(mode === 'signup' ? 'auth.googleSignup' : 'auth.googleSignin')} busy />
+          </div>
+        )}
+        <div ref={boxRef} className={`${failed ? 'hidden' : 'flex'} min-h-10 w-full justify-center [color-scheme:light] ${drawn ? '' : 'opacity-0'}`} />
         {busy && (
-          <span className="absolute inset-0 grid place-items-center rounded-full bg-white/80">
-            <Loader2 className="h-5 w-5 animate-spin text-primary-500" aria-label={t('login.signingIn')} />
+          <span className="absolute inset-0" role="status">
+            <SocialButtonFace provider="google" shape={shape} label={t('login.signingIn')} busy />
+            <span className="sr-only">{t('login.signingIn')}</span>
           </span>
         )}
       </div>

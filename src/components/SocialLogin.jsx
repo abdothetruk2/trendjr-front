@@ -2,20 +2,25 @@ import React from 'react';
 import GoogleSignInButton, { useAuthOptions } from './GoogleSignInButton';
 import FacebookLoginButton from './FacebookLoginButton';
 import useLanguage from '../i18n/useLanguage';
+import { lastSignInMethod } from '../context/AuthContext';
 
-// Google and Facebook buttons for the sign-in and sign-up pages, each shown when it is
-// turned on in Admin > Appearance > Advanced > Sign-in, then an "or" line above the form.
+// Google and Facebook buttons for the sign-in and sign-up pages, each shown when it is set
+// up in Admin > Sign-in & services, then an "or" line above the form. On the sign-in page
+// the way this device signed in last time is marked "Last used".
 export default function SocialLogin({ mode = 'signin', onSuccess }) {
   const { t } = useLanguage();
   const options = useAuthOptions();
   const google = options?.google;
   const facebook = options?.facebook;
   if (!google && !facebook) return null;
+  const last = mode === 'signin' ? lastSignInMethod() : null;
   return (
-    <div className="space-y-3">
-      {google && <GoogleSignInButton mode={mode} onSuccess={onSuccess} divider={false} />}
-      {facebook && <FacebookLoginButton appId={facebook.appId} mode={mode} onSuccess={onSuccess} />}
-      <div className="flex items-center gap-3 pt-1 text-xs font-bold uppercase tracking-wider text-slate-400">
+    <div className="space-y-4">
+      <div className="mx-auto w-full max-w-[400px] space-y-3">
+        {google && <GoogleSignInButton mode={mode} onSuccess={onSuccess} divider={false} lastUsed={last === 'google'} />}
+        {facebook && <FacebookLoginButton appId={facebook.appId} mode={mode} onSuccess={onSuccess} lastUsed={last === 'facebook'} />}
+      </div>
+      <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-slate-400">
         <span className="h-px flex-1 bg-slate-200" />
         {t('auth.or')}
         <span className="h-px flex-1 bg-slate-200" />

@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import i18n, { currentLanguage } from './index';
-import { LANGUAGES, DEFAULT_LANGUAGE, languageInfo } from './languages';
+import { LANGUAGES, languageInfo, storeLanguages } from './languages';
 import { SITE } from '../config/site';
 
 function setMeta(attr, key, content) {
@@ -70,10 +70,14 @@ export function usePageMeta({ title = '', description = '', image = '' } = {}) {
   }, [title, description, image, lang]);
 }
 
-// Canonical + hreflang alternates for the current URL (rendered once in each layout)
-export function useAlternateLinks() {
+// Canonical + hreflang alternates for the current URL (rendered once in each layout), for
+// the languages the store offers. The address without ?lang= is the store's main language.
+// localization: settings.localization (Admin > Currency & language)
+export function useAlternateLinks(localization) {
   const { pathname, search } = useLocation();
   const lang = currentLanguage();
+  const { languages, main } = storeLanguages(localization);
+  const offered = languages.join(',');
   useEffect(() => {
     const base = SITE.url || window.location.origin;
     const params = new URLSearchParams(search);
@@ -84,10 +88,15 @@ export function useAlternateLinks() {
       const qs = p.toString();
       return `${base}${pathname}${qs ? `?${qs}` : ''}`;
     };
-    setLink('link[rel="canonical"]', { rel: 'canonical', href: urlFor(lang === DEFAULT_LANGUAGE ? '' : lang) });
-    LANGUAGES.forEach(({ code, hreflang }) => {
+    setLink('link[rel="canonical"]', { rel: 'canonical', href: urlFor(lang === main ? '' : lang) });
+    const shown = LANGUAGES.filter(({ code }) => offered.split(',').includes(code));
+    document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => {
+      const code = el.getAttribute('hreflang');
+      if (code !== 'x-default' && !shown.some((l) => l.hreflang === code)) el.remove();
+    });
+    shown.forEach(({ code, hreflang }) => {
       setLink(`link[rel="alternate"][hreflang="${hreflang}"]`, { rel: 'alternate', hreflang, href: urlFor(code) });
     });
     setLink('link[rel="alternate"][hreflang="x-default"]', { rel: 'alternate', hreflang: 'x-default', href: urlFor('') });
-  }, [pathname, search, lang]);
+  }, [pathname, search, lang, offered, main]);
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { Cloud, ImagePlus, Loader2, Trash2, UploadCloud } from 'lucide-react';
+import { Cloud, ImagePlus, Loader2, Server, Sparkles, Trash2, UploadCloud } from 'lucide-react';
 import ProductImage from '../ProductImage';
 import api, { getErrorMessage } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -14,11 +14,20 @@ export const ALLOWED_MEDIA_TYPES = [...ALLOWED_IMAGE_TYPES, ...ALLOWED_VIDEO_TYP
 export const MAX_IMAGE_MB = 10; // same limits as the API
 export const MAX_VIDEO_MB = 50;
 
-// Uploads one image or video file (POST /api/admin/uploads) and returns its stored path:
-// "uploads/abc.jpg" (backend disk) or a https://res.cloudinary.com/… URL (Cloudinary).
+const formatBytes = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+
+// "Optimized: 3.2 MB → 410 KB" for an upload the server made smaller ('' otherwise)
+export function savingsText(upload) {
+  if (!upload?.optimized || !upload.originalSize || upload.size >= upload.originalSize * 0.95) return '';
+  return t('image.optimizedSize', { from: formatBytes(upload.originalSize), to: formatBytes(upload.size) });
+}
+
+// Uploads one image or video file (POST /api/admin/uploads) and returns the server's answer:
+// { path: "uploads/abc.jpg", size, originalSize, width, height, optimized, … }. Photos are
+// optimized on the server (its extension can change, e.g. a PNG photo becomes a .jpg).
 // Throws an Error with a readable message.
 // allowVideo: false for single images (main product image, category image).
-export async function uploadMedia(file, { allowVideo = true } = {}) {
+export async function uploadMediaFile(file, { allowVideo = true } = {}) {
   // Some systems report .mov files with an empty type
   const type = file.type || (/\.mov$/i.test(file.name) ? 'video/quicktime' : '');
   const isVideo = ALLOWED_VIDEO_TYPES.includes(type);
@@ -32,15 +41,17 @@ export async function uploadMedia(file, { allowVideo = true } = {}) {
       headers: { 'Content-Type': type },
       timeout: isVideo ? 300000 : 60000,
     });
-    return res.data.path;
+    return res.data;
   } catch (err) {
     throw new Error(getErrorMessage(err));
   }
 }
 
+// The same, returning only the stored path
+export const uploadMedia = async (file, options) => (await uploadMediaFile(file, options)).path;
 export const uploadImage = (file) => uploadMedia(file, { allowVideo: false });
 
-// Where uploads are stored ("cloudinary" | "local"), asked once per page load
+// How uploads are stored: { storage: "local", optimize, maxImageSize }, asked once per page load
 let storageStatus = null;
 export function useUploadStorage() {
   const [status, setStatus] = useState(storageStatus);
@@ -48,8 +59,8 @@ export function useUploadStorage() {
     if (storageStatus) return undefined;
     let alive = true;
     api.get('/api/admin/uploads/status')
-      .then((res) => { storageStatus = res.data?.storage || 'local'; })
-      .catch(() => { storageStatus = 'local'; })
+      .then((res) => { storageStatus = { storage: res.data?.storage || 'local', optimize: res.data?.optimize === true, maxImageSize: res.data?.maxImageSize || 2000 }; })
+      .catch(() => { storageStatus = { storage: 'local', optimize: false, maxImageSize: 2000 }; })
       .finally(() => { if (alive) setStatus(storageStatus); });
     return () => { alive = false; };
   }, []);
@@ -57,12 +68,14 @@ export function useUploadStorage() {
 }
 
 export function StorageNote() {
-  const storage = useUploadStorage();
-  if (!storage) return null;
+  const status = useUploadStorage();
+  if (!status) return null;
+  const { storage, optimize, maxImageSize } = status;
+  const Icon = storage === 'cloudinary' ? Cloud : optimize ? Sparkles : Server;
   return (
     <p className="flex items-start gap-1.5 text-[11px] text-slate-400">
-      <Cloud className={`mt-px h-3.5 w-3.5 shrink-0 ${storage === 'cloudinary' ? 'text-sky-500' : ''}`} aria-hidden="true" />
-      {storage === 'cloudinary' ? t('image.storageCloud') : t('image.storageLocal')}
+      <Icon className={`mt-px h-3.5 w-3.5 shrink-0 ${storage === 'cloudinary' ? 'text-sky-500' : optimize ? 'text-emerald-500' : ''}`} aria-hidden="true" />
+      {storage === 'cloudinary' ? t('image.storageCloud') : optimize ? t('image.storageOptimized', { size: maxImageSize }) : t('image.storagePlain')}
     </p>
   );
 }
@@ -80,8 +93,10 @@ export default function ImageField({ value, onChange, label, error }) {
     if (!file) return;
     setUploading(true);
     try {
-      onChange(await uploadImage(file));
-      toast.success(t('image.uploaded'));
+      const upload = await uploadMediaFile(file, { allowVideo: false });
+      onChange(upload.path);
+      const saved = savingsText(upload);
+      toast.success(saved ? `${t('image.uploaded')} · ${saved}` : t('image.uploaded'));
     } catch (err) {
       toast.error(err.message);
     } finally {

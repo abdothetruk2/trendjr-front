@@ -4,7 +4,7 @@ import ProductImage from '../ProductImage';
 import { useToast } from '../../context/ToastContext';
 import VideoThumb from '../VideoThumb';
 import { getImageUrl, getVideoPoster, isExternalUrl, isVideoPath } from '../../utils/product';
-import { ALLOWED_MEDIA_TYPES, MAX_IMAGE_MB, MAX_VIDEO_MB, uploadMedia } from './ImageField';
+import { ALLOWED_MEDIA_TYPES, MAX_IMAGE_MB, MAX_VIDEO_MB, savingsText, uploadMediaFile } from './ImageField';
 import i18n from '../../i18n';
 
 const t = (key, options) => i18n.t(key, { ns: 'admin', ...options });
@@ -35,9 +35,13 @@ export default function GalleryField({ value, onChange, onMakeMain }) {
     const batch = files.slice(0, room);
     setUploading(batch.length);
     const paths = [];
+    let sent = 0; // photo bytes before and after the server optimized them
+    let stored = 0;
     for (const file of batch) {
       try {
-        paths.push(await uploadMedia(file));
+        const upload = await uploadMediaFile(file);
+        paths.push(upload.path);
+        if (upload.optimized) { sent += upload.originalSize; stored += upload.size; }
       } catch (err) {
         toast.error(err.message);
       }
@@ -45,7 +49,8 @@ export default function GalleryField({ value, onChange, onMakeMain }) {
     }
     if (paths.length) {
       add(paths);
-      toast.success(t('gallery.uploaded', { count: paths.length }));
+      const saved = savingsText({ optimized: sent > 0, originalSize: sent, size: stored });
+      toast.success(saved ? `${t('gallery.uploaded', { count: paths.length })} · ${saved}` : t('gallery.uploaded', { count: paths.length }));
     }
     if (inputRef.current) inputRef.current.value = '';
   }

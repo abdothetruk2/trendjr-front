@@ -5,7 +5,8 @@
 // Only the active language's files are downloaded (each JSON is its own chunk).
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { DEFAULT_LANGUAGE, LANGUAGE_CODES, detectLanguage, languageInfo, saveLanguage } from './languages';
+import { DEFAULT_LANGUAGE, LANGUAGE_CODES, detectLanguage, languageInfo } from './languages';
+import { preloadSettings, storeLocalization } from '../settings/cache';
 import { applyTextOverrides } from './overrides';
 
 // import.meta.glob (not a template-literal import): each file stays its own lazy
@@ -29,13 +30,13 @@ const lazyJson = {
   },
 };
 
-// <html lang dir>, the saved choice and the Arabic web font
+// <html lang dir> and the Arabic web font. (Only a language the visitor picks is saved:
+// useLanguage().setLanguage.)
 export function applyDocumentLanguage(code) {
   const info = languageInfo(code);
   const html = document.documentElement;
   html.lang = info.code;
   html.dir = info.dir;
-  saveLanguage(info.code);
   if (info.code === 'ar' && !document.getElementById('font-ar')) {
     const link = document.createElement('link');
     link.id = 'font-ar';
@@ -55,11 +56,13 @@ export async function loadBuiltInTexts(language, namespace = 'common') {
   return load ? (await load()).default : {};
 }
 
-export const i18nReady = i18n
+// Starts once the store's languages are known (from the last visit: at once), so the first
+// language file downloaded is the right one
+export const i18nReady = preloadSettings().then(() => i18n
   .use(lazyJson)
   .use(initReactI18next)
   .init({
-    lng: detectLanguage(),
+    lng: detectLanguage(storeLocalization()),
     fallbackLng: DEFAULT_LANGUAGE,
     supportedLngs: LANGUAGE_CODES,
     nonExplicitSupportedLngs: false,
@@ -70,9 +73,9 @@ export const i18nReady = i18n
     interpolation: { escapeValue: false }, // React escapes already
     returnNull: false,
     react: { useSuspense: true, bindI18nStore: 'added' },
-  });
+  }));
 
-// The active language code ('en' | 'de' | 'ar')
+// The active language code ('en' | 'de' | 'ar' | 'fr' | 'es')
 export const currentLanguage = () => {
   const code = i18n.resolvedLanguage || i18n.language || DEFAULT_LANGUAGE;
   return LANGUAGE_CODES.includes(code) ? code : DEFAULT_LANGUAGE;

@@ -28,7 +28,8 @@
    "import": "Import",
    "media": "Media",
    "plugins": "Plugins",
-   "integrations": "Sign-in & services"
+   "integrations": "Sign-in & services",
+   "localization": "Currency & language"
   }
  },
  "confirm": {
@@ -87,7 +88,9 @@
   "urlPlaceholder": "https://… or media/photo.jpg",
   "remove": "Remove image",
   "storageCloud": "Uploads are stored on Cloudinary (free image & video cloud).",
-  "storageLocal": "Uploads are stored on the backend server. Add CLOUDINARY_URL to the backend .env to use the free Cloudinary cloud."
+  "optimizedSize": "optimized {{from}} → {{to}}",
+  "storageOptimized": "Stored on this server. Photos are optimized automatically: at most {{size}} px, smaller files, no camera or location data.",
+  "storagePlain": "Stored on this server as uploaded (the server can't optimize images right now)."
  },
  "gallery": {
   "roomLeft_one": "Only {{count}} more photo can be added (max {{max}}).",
@@ -396,7 +399,15 @@
   "noAddress": "No address given",
   "customerNote": "Customer note",
   "cancelledAt": "Cancelled {{date}}",
-  "customerCurrency": "Customer paid in {{code}}"
+  "customerCurrency": "Customer paid in {{code}}",
+  "gift": {
+   "contains": "Contains gifts",
+   "banner": "This order contains gifts. Check the gift wrapping and messages below.",
+   "wrapYes": "Gift wrapping requested",
+   "wrapNo": "No gift wrapping",
+   "message": "Gift message",
+   "noMessage": "No gift message"
+  }
  },
  "customers": {
   "unnamed": "Unnamed account",
@@ -809,7 +820,7 @@
   "filesTitle_one": "{{count}} file · {{size}}",
   "filesTitle_other": "{{count}} files · {{size}}",
   "storageCloud": "Stored on Cloudinary.",
-  "storageLocal": "Stored on the backend server (uploads/ folder).",
+  "storageLocal": "Stored on this server. Photos are optimized when uploaded and get small WebP copies for the store.",
   "search": "Search files",
   "filter": "Show",
   "filters": {
@@ -867,7 +878,21 @@
   "deleteSelectedText_one": "{{count}} file will be deleted for good.",
   "deleteSelectedText_other": "{{count}} files will be deleted for good.",
   "deleteSelectedUsed": "{{count}} files will be deleted for good; {{used}} of them are still used and will stop loading there.",
-  "selectFile": "Select {{name}}"
+  "selectFile": "Select {{name}}",
+  "cloudinary": {
+   "title_one": "{{count}} image is still on Cloudinary",
+   "title_other": "{{count}} images are still on Cloudinary",
+   "text": "Move them to this server: each one is downloaded, optimized and stored here, and every product, category and store image that uses it switches to the new file. The files on Cloudinary are left untouched.",
+   "start": "Move to this server",
+   "retry": "Try the rest again",
+   "stop": "Stop",
+   "progress": "{{moved}} moved · {{left}} left",
+   "failed_one": "{{count}} failed",
+   "failed_other": "{{count}} failed",
+   "done_one": "{{count}} image moved to this server",
+   "done_other": "{{count}} images moved to this server",
+   "allMoved": "All images are on this server now"
+  }
  },
  "plugins": {
   "intro": "Turn features on and off without changing code. Developers can add their own plugins in Node.js or React.",
@@ -935,7 +960,8 @@
    "seo": "Search engines & sharing",
    "advanced": "Advanced",
    "auth": "Sign-in",
-   "authText": "How customers sign in and create accounts."
+   "authText": "How customers sign in and create accounts.",
+   "advancedText": "Maintenance mode. The store's languages and currencies are set on the Currency & language page."
   },
   "options": {
    "default": "Default",
@@ -1203,6 +1229,59 @@
    "usage": "Characters this month",
    "saveToUse": "Save to start using this key.",
    "current": "Translations now use: {{provider}}"
+  },
+  "preview": {
+   "title": "Preview of the sign-in page",
+   "text": "The buttons shoppers see with these settings once they are saved. Google draws its own button, in the shopper's language.",
+   "none": "No sign-in buttons: turn one on and fill in its details above."
   }
+ },
+ "localization": {
+  "intro": "The language and currency new visitors see first, and the ones shoppers can switch to.",
+  "loading": "Loading language and currency settings",
+  "saved": "Saved. The store uses these settings now.",
+  "openStore": "Open the store",
+  "languageTitle": "Language",
+  "languageText": "Store pages appear in this language. Product texts fall back to English where a translation is missing.",
+  "mainLanguage": "Main language",
+  "mainLanguageHint": "What new visitors see first.",
+  "languages": "Languages shoppers can pick",
+  "languagesHint": "Shown in the store's language menu. The dashboard keeps all of them.",
+  "alwaysOnLanguage": "The main language is always offered",
+  "detect": "Use the visitor's browser language",
+  "detectHint": "New visitors get their browser's language when the store offers it, everyone else the main language. A language a visitor picks is kept.",
+  "currencyTitle": "Currency",
+  "currencyText": "Prices are entered and stored in {{base}}. Shoppers see them converted with daily exchange rates.",
+  "mainCurrency": "Main currency",
+  "mainCurrencyHint": "Prices show in it until a shopper picks another currency.",
+  "currencies": "Currencies shoppers can pick",
+  "currenciesHint": "Shown in the store's currency menu. A currency without an exchange rate is left out until it has one.",
+  "alwaysOnCurrency": "The main currency is always offered",
+  "all": "All",
+  "onlyMain": "Only the main one",
+  "rate": "1 {{base}} = {{value}}",
+  "baseCurrency": "Prices are stored in this currency",
+  "noRate": "No exchange rate right now",
+  "noRateMain": "There is no exchange rate for {{code}} right now, so prices show in {{base}} until there is one.",
+  "refreshRates": "Update rates",
+  "ratesRefreshed": "Exchange rates updated",
+  "ratesUpdated": "Exchange rates last updated {{time}}.",
+  "ratesUnknown": "Exchange rates are not loaded yet.",
+  "preview": "What new visitors see",
+  "previewText": "Before they pick a language or currency themselves.",
+  "samplePrice": "A product priced at {{price}}.",
+  "languageMenu_one": "Language menu ({{count}} language)",
+  "languageMenu_other": "Language menu ({{count}} languages)",
+  "currencyMenu_one": "Currency menu ({{count}} currency)",
+  "currencyMenu_other": "Currency menu ({{count}} currencies)",
+  "menuHidden": "Hidden: there is only one to choose from.",
+  "visitorChoice": "Shoppers who picked a language or currency themselves keep it. With browser detection on, new visitors can get their browser's language instead.",
+  "quickTitle": "Store language & currency",
+  "quickText": "Shoppers can pick {{languages}} and {{currencies}}.",
+  "languagesCount_one": "{{count}} language",
+  "languagesCount_other": "{{count}} languages",
+  "currenciesCount_one": "{{count}} currency",
+  "currenciesCount_other": "{{count}} currencies",
+  "moreOptions": "More options"
  }
 }

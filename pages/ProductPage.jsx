@@ -42,6 +42,8 @@ import {
 } from "../src/utils/product";
 import { useCart } from "../src/context/CartContext";
 import { useWishlist } from "../src/context/WishlistContext";
+import GiftOptions from "../src/components/GiftOptions";
+import { NOT_A_GIFT } from "../src/utils/gift";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta, toMetaDescription } from "../src/i18n/seo";
 import { currentLocale } from "../src/i18n";
@@ -424,6 +426,7 @@ function BuyBox({ product, view, saved, onToggleSaved }) {
   const { title, price, inStock } = view;
   const opts = useSiteSettings().settings.product;
   const [quantity, setQuantity] = useState(1);
+  const [gift, setGift] = useState(NOT_A_GIFT); // { isGift, giftWrap, giftMessage }, for every product
   const { addItem } = useCart();
   const navigate = useNavigate();
   const maxQuantity = Math.max(1, view.maxQuantity);
@@ -478,13 +481,18 @@ function BuyBox({ product, view, saved, onToggleSaved }) {
             </p>
           )}
 
+          <fieldset disabled={!inStock} className="disabled:opacity-60">
+            <legend className="sr-only">{t("gift.options")}</legend>
+            <GiftOptions value={gift} onChange={setGift} />
+          </fieldset>
+
           <div className="grid gap-2.5">
-            <button type="button" onClick={() => addItem(product, quantity)} disabled={!inStock} className="btn-primary rounded-2xl py-3.5 text-base">
+            <button type="button" onClick={() => addItem(product, quantity, gift)} disabled={!inStock} className="btn-primary rounded-2xl py-3.5 text-base">
               <ShoppingBag size={19} aria-hidden="true" /> {inStock ? t("product.addToCart") : t("product.outOfStock")}
             </button>
             <button
               type="button"
-              onClick={() => { if (addItem(product, quantity)) navigate("/cart"); }}
+              onClick={() => { if (addItem(product, quantity, gift)) navigate("/cart"); }}
               disabled={!inStock}
               className="btn-secondary rounded-2xl py-3.5 text-base"
             >

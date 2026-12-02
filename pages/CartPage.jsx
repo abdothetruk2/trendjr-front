@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ShoppingBag, Trash2, ArrowRight, ShieldCheck, Truck, Minus, Plus, AlertTriangle, RefreshCw } from "lucide-react";
 import { useCart } from "../src/context/CartContext";
 import ProductImage from "../src/components/ProductImage";
+import { CartGiftOptions, GiftSummary } from "../src/components/GiftLine";
 import { formatMoney, formatPrice, getText, productPath } from "../src/utils/product";
 import { convertLines, convertPrice, displayCurrency } from "../src/currency";
 import useLanguage from "../src/i18n/useLanguage";
@@ -57,7 +58,7 @@ export default function CartPage() {
                   <p className="flex-1">
                     {t("cartPage.blocked", { count: blocked.length })}
                   </p>
-                  <button type="button" onClick={() => blocked.forEach((item) => removeItem(item.id))} className="shrink-0 font-bold underline">
+                  <button type="button" onClick={() => blocked.forEach((item) => removeItem(item.key))} className="shrink-0 font-bold underline">
                     {t("cartPage.remove")}
                   </button>
                 </div>
@@ -68,7 +69,7 @@ export default function CartPage() {
                 const problem = item.unavailable ? t("cartPage.unavailable") : item.soldOut ? t("product.soldOut") : null;
                 const title = itemTitle(item);
                 return (
-                  <article key={item.id} className={`card flex gap-4 p-4 ${problem ? "opacity-70" : ""}`}>
+                  <article key={item.key} className={`card flex gap-4 p-4 ${problem ? "opacity-70" : ""}`}>
                     <Link to={url} className="shrink-0" tabIndex={-1} aria-hidden="true">
                       <ProductImage src={item.image} fallbackSrc={item.imageFallback} alt={title} fit="contain" className="h-24 w-24 rounded-2xl sm:h-28 sm:w-28" />
                     </Link>
@@ -90,18 +91,19 @@ export default function CartPage() {
                             <p className="mt-1 text-xs font-semibold text-amber-700">{t("product.onlyLeft", { count: max })}</p>
                           )}
                         </div>
-                        <button type="button" onClick={() => removeItem(item.id)} className="btn-delete shrink-0 p-1.5" aria-label={t("cartPage.removeNamed", { name: title })}>
+                        <button type="button" onClick={() => removeItem(item.key)} className="btn-delete shrink-0 p-1.5" aria-label={t("cartPage.removeNamed", { name: title })}>
                           <Trash2 size={18} />
                         </button>
                       </div>
+                      {problem ? <GiftSummary item={item} compact className="" /> : <CartGiftOptions item={item} name={title} className="" />}
                       {!problem && (
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="inline-flex items-center overflow-hidden rounded-xl border border-slate-200 bg-white">
-                            <button type="button" onClick={() => setQuantity(item.id, item.quantity - 1)} disabled={item.quantity <= 1} className="px-3 py-2 text-slate-500 hover:text-primary-500 disabled:opacity-40" aria-label={t("cartPage.decreaseNamed", { name: title })}>
+                            <button type="button" onClick={() => setQuantity(item.key, item.quantity - 1)} disabled={item.quantity <= 1} className="px-3 py-2 text-slate-500 hover:text-primary-500 disabled:opacity-40" aria-label={t("cartPage.decreaseNamed", { name: title })}>
                               <Minus size={14} />
                             </button>
                             <span className="min-w-10 border-x border-slate-200 px-3 py-2 text-center text-sm font-bold text-secondary" aria-live="polite">{item.quantity}</span>
-                            <button type="button" onClick={() => setQuantity(item.id, item.quantity + 1)} disabled={item.quantity >= max} className="px-3 py-2 text-slate-500 hover:text-primary-500 disabled:opacity-40" aria-label={t("cartPage.increaseNamed", { name: title })}>
+                            <button type="button" onClick={() => setQuantity(item.key, item.quantity + 1)} disabled={item.quantity >= max} className="px-3 py-2 text-slate-500 hover:text-primary-500 disabled:opacity-40" aria-label={t("cartPage.increaseNamed", { name: title })}>
                               <Plus size={14} />
                             </button>
                           </div>

@@ -331,7 +331,10 @@
   "googleUnavailable": "Google-Anmeldung konnte nicht geladen werden. Prüfen Sie die Verbindung oder nutzen Sie Ihren Benutzernamen.",
   "facebookSignin": "Mit Facebook fortfahren",
   "facebookSignup": "Mit Facebook registrieren",
-  "facebookUnavailable": "Facebook-Anmeldung konnte nicht geladen werden. Prüfen Sie Verbindung oder Werbeblocker, oder nutzen Sie Ihren Benutzernamen."
+  "facebookUnavailable": "Facebook-Anmeldung konnte nicht geladen werden. Prüfen Sie Verbindung oder Werbeblocker, oder nutzen Sie Ihren Benutzernamen.",
+  "googleSignin": "Mit Google fortfahren",
+  "googleSignup": "Mit Google registrieren",
+  "lastUsed": "Zuletzt verwendet"
  },
  "deals": {
   "flashTitle": "Blitzangebote",
@@ -351,6 +354,23 @@
   "maxReached": "Du hast bereits die maximal verfügbare Menge ({{count}})",
   "added": "In den Warenkorb gelegt",
   "viewCart": "Zum Warenkorb"
+ },
+ "gift": {
+  "toggle": "Als Geschenk bestellen",
+  "toggleHint": "Optional mit Geschenkverpackung und persönlicher Nachricht",
+  "wrap": "Geschenkverpackung hinzufügen",
+  "messageLabel": "Geschenknachricht",
+  "messagePlaceholder": "Persönliche Geschenknachricht (optional, max. 200 Zeichen)",
+  "counter": "{{count}} von {{max}} Zeichen verwendet",
+  "badge": "Geschenk",
+  "wrapped": "Mit Geschenkverpackung",
+  "noMessage": "Ohne Geschenknachricht",
+  "edit": "Bearbeiten",
+  "editNamed": "Geschenkoptionen für {{name}} bearbeiten",
+  "makeGift": "Als Geschenk senden",
+  "makeGiftNamed": "{{name}} als Geschenk senden",
+  "options": "Geschenkoptionen",
+  "addedToCart": "Als Geschenk in den Warenkorb gelegt"
  },
  "account": {
   "emailInvalid": "Gib eine gültige E-Mail-Adresse ein.",

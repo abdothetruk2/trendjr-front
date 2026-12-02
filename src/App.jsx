@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect } from 'react';
+import React, { lazy, Suspense, useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, Link, useLocation, useParams } from 'react-router-dom';
 
 import Header from './components/Header';
@@ -13,6 +13,8 @@ import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { ToastProvider } from './context/ToastContext';
 import { useTranslation } from 'react-i18next';
+import i18n from './i18n';
+import { detectLanguage } from './i18n/languages';
 import { useAlternateLinks } from './i18n/seo';
 import { SiteSettingsProvider, useSiteSettings } from './settings/SiteSettingsContext';
 import MaintenancePage, { MaintenanceNotice } from './components/MaintenancePage';
@@ -80,6 +82,7 @@ const AdminImportPage = lazyPage(() => import('../pages/admin/AdminImportPage'))
 const AdminMediaPage = lazyPage(() => import('../pages/admin/AdminMediaPage'));
 const AdminPluginsPage = lazyPage(() => import('../pages/admin/AdminPluginsPage'));
 const AdminIntegrationsPage = lazyPage(() => import('../pages/admin/AdminIntegrationsPage'));
+const AdminLocalizationPage = lazyPage(() => import('../pages/admin/AdminLocalizationPage'));
 
 // Once the first page is up, fetch the pages people open most, so going there is instant
 function usePreloadCommonPages() {
@@ -120,24 +123,31 @@ function ScrollToTop() {
   return null;
 }
 
-// Header, footer and phone navigation around every store page
-// Shoppers only get the languages turned on in Admin > Appearance > Advanced
+// Shoppers only get the languages turned on in Admin > Currency & language. A visitor who
+// hasn't picked one follows the store's main language (or their browser's, when detection is
+// on), also after it was changed in the dashboard. (Same rules as at start-up: detectLanguage.)
 function useLanguageGuard() {
   const { settings } = useSiteSettings();
-  const { lang, setLanguage } = useLanguage();
-  const { languages, defaultLanguage } = settings.advanced;
+  const { lang } = useLanguage();
+  const { languages, defaultLanguage, detectLanguage: detect } = settings.localization;
+  const tried = useRef(null);
+  const offered = (languages || []).join(',');
   useEffect(() => {
-    if (!languages?.length || languages.includes(lang)) return;
-    setLanguage(languages.includes(defaultLanguage) ? defaultLanguage : languages[0]);
-  }, [languages, defaultLanguage, lang, setLanguage]);
+    const wanted = detectLanguage({ languages: offered ? offered.split(',') : null, defaultLanguage, detectLanguage: detect });
+    if (wanted === lang) { tried.current = null; return; }
+    if (tried.current === wanted) return; // asked already (its texts may not load)
+    tried.current = wanted;
+    i18n.changeLanguage(wanted);
+  }, [offered, defaultLanguage, detect, lang]);
 }
 
+// Header, footer and phone navigation around every store page
 function StoreLayout() {
   const { pathname } = useLocation();
   const { settings } = useSiteSettings();
   const { user, checking: authLoading } = useAuth();
   usePreloadCommonPages();
-  useAlternateLinks();
+  useAlternateLinks(settings.localization);
   useLanguageGuard();
 
   // Maintenance mode: shoppers see a notice; admins (and the sign-in page) work as usual
@@ -277,6 +287,7 @@ export default function App() {
           <Route path="media" element={<AdminMediaPage />} />
           <Route path="plugins" element={<AdminPluginsPage />} />
           <Route path="integrations" element={<AdminIntegrationsPage />} />
+          <Route path="localization" element={<AdminLocalizationPage />} />
           <Route path="plugins/:name" element={<AdminPluginsPage />} />
           <Route path="*" element={<AdminNotFound />} />
         </Route>

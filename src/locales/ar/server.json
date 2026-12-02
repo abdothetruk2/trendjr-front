@@ -177,5 +177,14 @@
  "Enter a DeepL API key first": "أدخل مفتاح DeepL API أولاً",
  "This doesn't look like a DeepL API key": "هذا لا يبدو مفتاح DeepL API",
  "DeepL rejected the API key": "رفض DeepL مفتاح API",
- "The DeepL character limit for this month is used up": "تم استهلاك حد أحرف DeepL لهذا الشهر"
+ "The DeepL character limit for this month is used up": "تم استهلاك حد أحرف DeepL لهذا الشهر",
+ "The default language must be one of the enabled languages": "يجب أن تكون اللغة الافتراضية إحدى اللغات المفعّلة",
+ "The default currency must be one of the enabled currencies": "يجب أن تكون العملة الافتراضية إحدى العملات المفعّلة",
+ "The file no longer exists on Cloudinary": "الملف لم يعد موجودًا على Cloudinary",
+ "Cloudinary could not be reached": "تعذّر الوصول إلى Cloudinary",
+ "The file is too large": "الملف كبير جدًا",
+ "The file is not a JPEG, PNG, WebP or GIF image, or an MP4, WebM or MOV video": "الملف ليس صورة JPEG أو PNG أو WebP أو GIF، ولا فيديو MP4 أو WebM أو MOV",
+ "could not be moved": "تعذّر نقله",
+ "Gift message must be at most 200 characters": "يجب ألا تتجاوز رسالة الهدية 200 حرف.",
+ "Gift message must be text": "يجب أن تكون رسالة الهدية نصًا."
 }

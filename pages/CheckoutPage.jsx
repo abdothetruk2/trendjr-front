@@ -9,7 +9,9 @@ import { useAuth } from "../src/context/AuthContext";
 import { useCart } from "../src/context/CartContext";
 import { useToast } from "../src/context/ToastContext";
 import ProductImage from "../src/components/ProductImage";
+import { CartGiftOptions } from "../src/components/GiftLine";
 import { formatMoney, formatPrice, getImageUrl, getText, isExternalUrl } from "../src/utils/product";
+import { giftFields, lineKey } from "../src/utils/gift";
 import { BASE_CURRENCY, displayCurrency } from "../src/currency";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta } from "../src/i18n/seo";
@@ -87,7 +89,8 @@ export default function CheckoutPage() {
     return () => controller.abort();
   }, [refresh]);
 
-  const lines = useMemo(() => buyable.map((item) => ({ product: item.id, quantity: item.quantity })), [buyable]);
+  // A gift line also sends its gift options (isGift, giftWrap, giftMessage)
+  const lines = useMemo(() => buyable.map((item) => ({ product: item.id, quantity: item.quantity, ...giftFields(item) })), [buyable]);
   const linesKey = JSON.stringify(lines);
 
   // The server's price for this exact order (prices, stock, coupon, total)
@@ -189,13 +192,13 @@ export default function CheckoutPage() {
   // otherwise in the base currency
   const shown = quote?.display || null;
   const money = (key) => (shown ? formatMoney(shown[key], shown.code) : formatMoney(quote?.[key] ?? 0, BASE_CURRENCY));
-  const lineMoney = (item, key) => {
-    const converted = shown?.items?.find((line) => String(line.product) === String(item.product));
-    return converted ? formatMoney(converted[key], shown.code) : formatMoney(item[key], BASE_CURRENCY);
+  // The server's line for each cart line (the same product as a gift and not as a gift
+  // are two lines): matched by product and gift options. display.items has the same order.
+  const quoteLines = new Map((quote?.items || []).map((line, index) => [lineKey(line.product, line), { line, index }]));
+  const lineMoney = ({ line, index }, key) => {
+    const converted = shown?.items?.[index];
+    return converted ? formatMoney(converted[key], shown.code) : formatMoney(line[key], BASE_CURRENCY);
   };
-  const summaryItems = quote?.items ?? buyable.map((item) => ({
-    product: item.id, name: item.title, image: null, price: item.price, quantity: item.quantity, subtotal: item.price * item.quantity,
-  }));
 
   if (items.length === 0) {
     return (
@@ -311,19 +314,27 @@ export default function CheckoutPage() {
             <h2 id="checkout-summary" className="text-lg font-black text-secondary">{t("checkout.yourOrder")}</h2>
 
             <ul className="mt-5 max-h-80 space-y-3 overflow-y-auto pe-1">
-              {summaryItems.map((item) => {
-                const cartItem = buyable.find((i) => String(i.id) === String(item.product));
-                const image = item.image ? getImageUrl(item.image) : cartItem?.image;
-                const fallback = item.image && isExternalUrl(item.image) ? item.image : cartItem?.imageFallback;
+              {buyable.map((cartItem) => {
+                const found = quoteLines.get(cartItem.key); // undefined until the quote for this cart is in
+                const line = found?.line;
+                const image = line?.image ? getImageUrl(line.image) : cartItem.image;
+                const fallback = line?.image && isExternalUrl(line.image) ? line.image : cartItem.imageFallback;
+                const name = getText(cartItem.name) || getText(line?.name) || cartItem.title;
                 return (
-                  <li key={item.product} className="flex gap-3">
+                  <li key={cartItem.key} className="flex gap-3">
                     <ProductImage src={image} fallbackSrc={fallback} alt="" fit="contain" className="h-16 w-16 shrink-0 rounded-xl" />
                     <div className="min-w-0 flex-1">
-                      <p className="line-clamp-2 text-sm font-bold text-secondary">{getText(cartItem?.name) || getText(item.name) || cartItem?.title}</p>
-                      <p className="mt-1 text-xs text-slate-400">{t("checkout.qty", { count: item.quantity, price: quote ? lineMoney(item, "price") : formatPrice(item.price) })}</p>
-                      {item.problem && <p className="mt-1 text-xs font-semibold text-rose-600">{translateServerMessage(item.problem)}</p>}
+                      <div className="flex gap-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="line-clamp-2 text-sm font-bold text-secondary">{name}</p>
+                          <p className="mt-1 text-xs text-slate-400">{t("checkout.qty", { count: line?.quantity ?? cartItem.quantity, price: found ? lineMoney(found, "price") : formatPrice(cartItem.price) })}</p>
+                          {line?.problem && <p className="mt-1 text-xs font-semibold text-rose-600">{translateServerMessage(line.problem)}</p>}
+                        </div>
+                        <strong className="text-sm tabular-nums text-secondary">{found ? lineMoney(found, "subtotal") : formatPrice(cartItem.price * cartItem.quantity)}</strong>
+                      </div>
+                      {/* Under the name and the price: the name column alone is too narrow for it */}
+                      <CartGiftOptions item={cartItem} name={name} compact />
                     </div>
-                    <strong className="text-sm tabular-nums text-secondary">{quote ? lineMoney(item, "subtotal") : formatPrice(item.subtotal)}</strong>
                   </li>
                 );
               })}

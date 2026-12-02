@@ -8,6 +8,9 @@
 //   4. read it in the component: const { settings } = useSiteSettings(); settings.<section>.<key>
 
 const LANGS = ['en', 'de', 'ar', 'fr', 'es'];
+// The display currencies the server supports (its SUPPORTED_CURRENCIES; the dashboard reads
+// the server's list from the admin settings answer)
+export const CURRENCIES = ['USD', 'EUR', 'GBP', 'EGP', 'SAR', 'AED', 'KWD', 'QAR', 'CHF', 'TRY', 'CAD', 'AUD', 'XOF', 'XAF'];
 
 const f = {
   color: (d) => ({ type: 'color', default: d }),
@@ -142,8 +145,15 @@ export const SCHEMA = {
   advanced: {
     maintenance: f.bool(false),
     maintenanceMessage: f.loc(300, true),
-    languages: f.multi(LANGS, LANGS),
+  },
+  // The store's main language and currency, and which ones shoppers can pick
+  // (Admin > Currency & language). Prices stay stored in USD.
+  localization: {
     defaultLanguage: f.oneOf(LANGS, 'en'),
+    languages: f.multi(LANGS, LANGS),
+    detectLanguage: f.bool(true),
+    defaultCurrency: f.oneOf(CURRENCIES, 'EUR'),
+    currencies: f.multi(CURRENCIES, CURRENCIES),
   },
 };
 
@@ -185,13 +195,13 @@ export const FORM = [
   ] },
   { key: 'texts', custom: true },
   { key: 'advanced', groups: [
-    { key: 'advanced', section: 'advanced', fields: ['maintenance', 'maintenanceMessage', 'languages', 'defaultLanguage'] },
+    { key: 'advanced', section: 'advanced', fields: ['maintenance', 'maintenanceMessage'] },
   ] },
   { key: 'customCode', custom: true },
 ];
 
-// Sections with their own dashboard page (Admin > Sign-in & services)
-export const SERVICE_SECTIONS = ['auth', 'integrations'];
+// Sections with their own dashboard page (Admin > Sign-in & services, Admin > Currency & language)
+export const SERVICE_SECTIONS = ['auth', 'integrations', 'localization'];
 
 // Every section the Appearance page edits and saves
 export const EDITABLE_SECTIONS = [...Object.keys(SCHEMA).filter((s) => !SERVICE_SECTIONS.includes(s)), 'banner', 'customCode', 'texts'];

@@ -28,7 +28,8 @@
    "import": "الاستيراد",
    "media": "الوسائط",
    "plugins": "الإضافات",
-   "integrations": "تسجيل الدخول والخدمات"
+   "integrations": "تسجيل الدخول والخدمات",
+   "localization": "العملة واللغة"
   }
  },
  "confirm": {
@@ -91,7 +92,9 @@
   "urlPlaceholder": "https://… أو media/photo.jpg",
   "remove": "إزالة الصورة",
   "storageCloud": "تُحفظ الملفات المرفوعة على Cloudinary (سحابة مجانية للصور والفيديو).",
-  "storageLocal": "تُحفظ الملفات المرفوعة على خادم الواجهة الخلفية. أضف CLOUDINARY_URL إلى ملف ‎.env في الواجهة الخلفية لاستخدام سحابة Cloudinary المجانية."
+  "optimizedSize": "تم التحسين {{from}} ← {{to}}",
+  "storageOptimized": "محفوظة على هذا الخادم. تُحسَّن الصور تلقائيًا: {{size}} بكسل كحد أقصى، وملفات أصغر، وبدون بيانات الكاميرا أو الموقع.",
+  "storagePlain": "محفوظة على هذا الخادم كما رُفعت (لا يستطيع الخادم تحسين الصور حاليًا)."
  },
  "gallery": {
   "roomLeft_zero": "لا يمكن إضافة صور أخرى (الحد الأقصى {{max}}).",
@@ -480,7 +483,15 @@
   "noAddress": "لا يوجد عنوان",
   "customerNote": "ملاحظة العميل",
   "cancelledAt": "أُلغي {{date}}",
-  "customerCurrency": "دفع العميل بعملة {{code}}"
+  "customerCurrency": "دفع العميل بعملة {{code}}",
+  "gift": {
+   "contains": "يحتوي على هدايا",
+   "banner": "هذا الطلب يحتوي على هدايا. يُرجى مراجعة تغليف الهدايا والرسائل أدناه.",
+   "wrapYes": "مطلوب تغليف هدايا",
+   "wrapNo": "بدون تغليف هدايا",
+   "message": "رسالة الهدية",
+   "noMessage": "لا توجد رسالة هدية"
+  }
  },
  "customers": {
   "unnamed": "حساب بدون اسم",
@@ -906,7 +917,7 @@
   "loading": "جارٍ تحميل الملفات",
   "filesTitle": "الملفات: {{count}} · {{size}}",
   "storageCloud": "محفوظة على Cloudinary.",
-  "storageLocal": "محفوظة على خادم الواجهة الخلفية (مجلد uploads/).",
+  "storageLocal": "محفوظة على هذا الخادم. تُحسَّن الصور عند رفعها وتحصل على نسخ WebP صغيرة للمتجر.",
   "search": "البحث في الملفات",
   "filter": "عرض",
   "filters": {
@@ -952,7 +963,33 @@
   "deleteSelectedTitle": "حذف الملفات المحددة؟",
   "deleteSelectedText": "عدد الملفات التي ستُحذف نهائيًا: {{count}}.",
   "deleteSelectedUsed": "سيُحذف {{count}} ملفات نهائيًا، منها {{used}} ما زالت مستخدمة وستتوقف عن الظهور.",
-  "selectFile": "تحديد {{name}}"
+  "selectFile": "تحديد {{name}}",
+  "cloudinary": {
+   "title_zero": "لا توجد صور على Cloudinary",
+   "title_one": "ما زالت صورة واحدة على Cloudinary",
+   "title_two": "ما زالت صورتان على Cloudinary",
+   "title_few": "ما زالت {{count}} صور على Cloudinary",
+   "title_many": "ما زالت {{count}} صورة على Cloudinary",
+   "title_other": "ما زالت {{count}} صورة على Cloudinary",
+   "text": "انقلها إلى هذا الخادم: تُنزَّل كل صورة وتُحسَّن وتُحفظ هنا، وتنتقل كل المنتجات والأقسام وصور المتجر التي تستخدمها إلى الملف الجديد. تبقى الملفات على Cloudinary كما هي.",
+   "start": "النقل إلى هذا الخادم",
+   "retry": "إعادة محاولة الباقي",
+   "stop": "إيقاف",
+   "progress": "تم نقل {{moved}} · المتبقي {{left}}",
+   "failed_zero": "لا إخفاقات",
+   "failed_one": "إخفاق واحد",
+   "failed_two": "إخفاقان",
+   "failed_few": "{{count}} إخفاقات",
+   "failed_many": "{{count}} إخفاقًا",
+   "failed_other": "{{count}} إخفاق",
+   "done_zero": "لم تُنقل أي صورة",
+   "done_one": "تم نقل صورة واحدة إلى هذا الخادم",
+   "done_two": "تم نقل صورتين إلى هذا الخادم",
+   "done_few": "تم نقل {{count}} صور إلى هذا الخادم",
+   "done_many": "تم نقل {{count}} صورة إلى هذا الخادم",
+   "done_other": "تم نقل {{count}} صورة إلى هذا الخادم",
+   "allMoved": "كل الصور على هذا الخادم الآن"
+  }
  },
  "plugins": {
   "intro": "شغّل الميزات وأوقفها دون تعديل الكود. يمكن للمطورين إضافة إضافاتهم بـ Node.js أو React.",
@@ -1019,7 +1056,8 @@
    "seo": "محركات البحث والمشاركة",
    "advanced": "متقدم",
    "auth": "تسجيل الدخول",
-   "authText": "كيف يسجّل العملاء الدخول وينشئون الحسابات."
+   "authText": "كيف يسجّل العملاء الدخول وينشئون الحسابات.",
+   "advancedText": "وضع الصيانة. تُضبط لغات المتجر وعملاته من صفحة «العملة واللغة»."
   },
   "options": {
    "default": "افتراضي",
@@ -1277,6 +1315,75 @@
    "usage": "الأحرف هذا الشهر",
    "saveToUse": "احفظ لبدء استخدام هذا المفتاح.",
    "current": "الترجمة تستخدم الآن: {{provider}}"
+  },
+  "preview": {
+   "title": "معاينة صفحة تسجيل الدخول",
+   "text": "الأزرار التي يراها العملاء بهذه الإعدادات بعد حفظها. ترسم Google زرّها بنفسها بلغة العميل.",
+   "none": "لا توجد أزرار تسجيل دخول: فعّل أحدها واملأ بياناته في الأعلى."
   }
+ },
+ "localization": {
+  "intro": "اللغة والعملة اللتان يراهما الزوار الجدد أولًا، وما يمكن للعملاء التبديل إليه.",
+  "loading": "جارٍ تحميل إعدادات اللغة والعملة",
+  "saved": "تم الحفظ. يستخدم المتجر هذه الإعدادات الآن.",
+  "openStore": "فتح المتجر",
+  "languageTitle": "اللغة",
+  "languageText": "تظهر صفحات المتجر بهذه اللغة. تظهر نصوص المنتجات بالإنجليزية عند غياب الترجمة.",
+  "mainLanguage": "اللغة الرئيسية",
+  "mainLanguageHint": "ما يراه الزوار الجدد أولًا.",
+  "languages": "اللغات التي يمكن للعملاء اختيارها",
+  "languagesHint": "تظهر في قائمة اللغات في المتجر. تحتفظ لوحة التحكم بكل اللغات.",
+  "alwaysOnLanguage": "اللغة الرئيسية متاحة دائمًا",
+  "detect": "استخدام لغة متصفح الزائر",
+  "detectHint": "يحصل الزوار الجدد على لغة متصفحهم إن كان المتجر يوفرها، وغيرهم على اللغة الرئيسية. تبقى اللغة التي يختارها الزائر بنفسه.",
+  "currencyTitle": "العملة",
+  "currencyText": "تُدخل الأسعار وتُحفظ بعملة {{base}}. يراها العملاء محوَّلة بأسعار صرف يومية.",
+  "mainCurrency": "العملة الرئيسية",
+  "mainCurrencyHint": "تظهر الأسعار بها حتى يختار العميل عملة أخرى.",
+  "currencies": "العملات التي يمكن للعملاء اختيارها",
+  "currenciesHint": "تظهر في قائمة العملات في المتجر. تُستبعد العملة التي ليس لها سعر صرف حتى يتوفر.",
+  "alwaysOnCurrency": "العملة الرئيسية متاحة دائمًا",
+  "all": "الكل",
+  "onlyMain": "الرئيسية فقط",
+  "rate": "1 {{base}} = {{value}}",
+  "baseCurrency": "تُحفظ الأسعار بهذه العملة",
+  "noRate": "لا يوجد سعر صرف حاليًا",
+  "noRateMain": "لا يوجد سعر صرف لعملة {{code}} حاليًا، لذا تظهر الأسعار بعملة {{base}} حتى يتوفر.",
+  "refreshRates": "تحديث الأسعار",
+  "ratesRefreshed": "تم تحديث أسعار الصرف",
+  "ratesUpdated": "آخر تحديث لأسعار الصرف: {{time}}.",
+  "ratesUnknown": "لم تُحمَّل أسعار الصرف بعد.",
+  "preview": "ما يراه الزوار الجدد",
+  "previewText": "قبل أن يختاروا لغة أو عملة بأنفسهم.",
+  "samplePrice": "منتج سعره {{price}}.",
+  "languageMenu_zero": "قائمة اللغات (لا لغات)",
+  "languageMenu_one": "قائمة اللغات (لغة واحدة)",
+  "languageMenu_two": "قائمة اللغات (لغتان)",
+  "languageMenu_few": "قائمة اللغات ({{count}} لغات)",
+  "languageMenu_many": "قائمة اللغات ({{count}} لغة)",
+  "languageMenu_other": "قائمة اللغات ({{count}} لغة)",
+  "currencyMenu_zero": "قائمة العملات (لا عملات)",
+  "currencyMenu_one": "قائمة العملات (عملة واحدة)",
+  "currencyMenu_two": "قائمة العملات (عملتان)",
+  "currencyMenu_few": "قائمة العملات ({{count}} عملات)",
+  "currencyMenu_many": "قائمة العملات ({{count}} عملة)",
+  "currencyMenu_other": "قائمة العملات ({{count}} عملة)",
+  "menuHidden": "مخفية: يوجد خيار واحد فقط.",
+  "visitorChoice": "يحتفظ العملاء الذين اختاروا لغة أو عملة بأنفسهم باختيارهم. عند تفعيل اكتشاف المتصفح قد يحصل الزوار الجدد على لغة متصفحهم بدلًا من ذلك.",
+  "quickTitle": "لغة المتجر وعملته",
+  "quickText": "يمكن للعملاء الاختيار بين {{languages}} و{{currencies}}.",
+  "languagesCount_zero": "لا لغات",
+  "languagesCount_one": "لغة واحدة",
+  "languagesCount_two": "لغتين",
+  "languagesCount_few": "{{count}} لغات",
+  "languagesCount_many": "{{count}} لغة",
+  "languagesCount_other": "{{count}} لغة",
+  "currenciesCount_zero": "لا عملات",
+  "currenciesCount_one": "عملة واحدة",
+  "currenciesCount_two": "عملتين",
+  "currenciesCount_few": "{{count}} عملات",
+  "currenciesCount_many": "{{count}} عملة",
+  "currenciesCount_other": "{{count}} عملة",
+  "moreOptions": "خيارات أكثر"
  }
 }

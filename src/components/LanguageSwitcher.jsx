@@ -64,8 +64,8 @@ export default function LanguageSwitcher({ variant = 'header', className = '' })
   const { t, lang, languages: allLanguages, setLanguage } = useLanguage();
   const { settings } = useSiteSettings();
   const { pathname } = useLocation();
-  // Shoppers see the languages turned on in Admin > Appearance > Advanced; admins see all
-  const enabled = settings.advanced.languages || [];
+  // Shoppers see the languages turned on in Admin > Currency & language; admins see all
+  const enabled = settings.localization.languages || [];
   const languages = pathname.startsWith('/admin') || !enabled.length ? allLanguages : allLanguages.filter((l) => enabled.includes(l.code));
   const [open, setOpen] = useState(false);
   const wrapper = useRef(null);
