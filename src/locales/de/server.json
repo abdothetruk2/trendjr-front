@@ -121,5 +121,25 @@
   "maxFields_other": "Höchstens {{count}} Felder auf einmal",
   "outOfStock": "{{name}} ist ausverkauft"
  },
- "Exchange rates are not available right now": "Wechselkurse sind gerade nicht verfügbar"
+ "Exchange rates are not available right now": "Wechselkurse sind gerade nicht verfügbar",
+ "Google sign-in is turned off": "Die Google-Anmeldung ist deaktiviert",
+ "Google sign-in is not set up": "Die Google-Anmeldung ist nicht eingerichtet",
+ "Your Google email address is not verified": "Ihre Google-E-Mail-Adresse ist nicht bestätigt",
+ "New accounts are not accepted right now": "Derzeit werden keine neuen Konten angenommen",
+ "Invalid Google credential": "Google-Anmeldung fehlgeschlagen. Bitte erneut versuchen.",
+ "Invalid or expired Google credential": "Google-Anmeldung abgelaufen. Bitte erneut versuchen.",
+ "Could not reach Google. Please try again.": "Google ist nicht erreichbar. Bitte erneut versuchen.",
+ "Too many sign-in attempts. Please try again later.": "Zu viele Anmeldeversuche. Bitte später erneut versuchen.",
+ "Enter the Google client ID to turn on Google sign-in": "Geben Sie die Google-Client-ID ein, um die Google-Anmeldung zu aktivieren",
+ "Facebook sign-in is turned off": "Die Facebook-Anmeldung ist deaktiviert",
+ "Facebook sign-in is not set up": "Die Facebook-Anmeldung ist nicht eingerichtet",
+ "Invalid Facebook login": "Facebook-Anmeldung fehlgeschlagen. Bitte erneut versuchen.",
+ "Invalid or expired Facebook login": "Facebook-Anmeldung abgelaufen. Bitte erneut versuchen.",
+ "Could not reach Facebook. Please try again.": "Facebook ist nicht erreichbar. Bitte erneut versuchen.",
+ "Your account doesn't share an email address. Please sign up with your email instead.": "Ihr Konto gibt keine E-Mail-Adresse frei. Bitte registrieren Sie sich mit Ihrer E-Mail.",
+ "Enter the Facebook App ID and App Secret to turn on Facebook sign-in": "Geben Sie Facebook-App-ID und App-Geheimcode ein, um die Facebook-Anmeldung zu aktivieren",
+ "Enter a DeepL API key first": "Geben Sie zuerst einen DeepL-API-Schlüssel ein",
+ "This doesn't look like a DeepL API key": "Das sieht nicht wie ein DeepL-API-Schlüssel aus",
+ "DeepL rejected the API key": "DeepL hat den API-Schlüssel abgelehnt",
+ "The DeepL character limit for this month is used up": "Das DeepL-Zeichenlimit für diesen Monat ist aufgebraucht"
 }

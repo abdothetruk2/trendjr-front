@@ -5,21 +5,23 @@
 //
 // Which currency a visitor sees (first match wins):
 //   1. a currency they picked themselves (saved, never replaced automatically)
-//   2. a currency saved on an earlier visit
-//   3. the currency of their country (GET /api/currency/detect, IP based)
-//   4. the default (USD)
+//   2. the store's starting currency: EUR (VITE_DEFAULT_CURRENCY in .env changes it),
+//      for every visitor, whatever their country
+//   3. USD (the base currency) while there is no exchange rate for it
 import { useSyncExternalStore } from 'react';
 // Same backend address as services/api.js (not imported from there, to keep the
 // api -> messages -> prices -> currency imports free of cycles)
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '');
 
 export const BASE_CURRENCY = 'USD';
+// What every visitor starts with (prices are still stored in BASE_CURRENCY)
+export const DEFAULT_CURRENCY = String(import.meta.env.VITE_DEFAULT_CURRENCY || 'EUR').toUpperCase();
 const PREF_KEY = 'trendjr_currency'; // { code, manual }
 const RATES_KEY = 'trendjr_rates'; // { base, rates, currencies, updatedAt, savedAt }
 const RATES_MAX_AGE = 6 * 60 * 60 * 1000;
 
 let state = {
-  code: BASE_CURRENCY,
+  code: DEFAULT_CURRENCY,
   manual: false,
   rates: { [BASE_CURRENCY]: 1 },
   currencies: [{ code: BASE_CURRENCY, decimals: 2 }],
@@ -75,7 +77,14 @@ export async function initCurrency() {
   const cached = readJson(RATES_KEY);
   if (cached?.rates) applyRates(cached);
   const pref = readJson(PREF_KEY);
-  if (pref?.code) set({ code: String(pref.code).toUpperCase(), manual: Boolean(pref.manual) });
+  if (pref?.code && pref.manual) {
+    set({ code: String(pref.code).toUpperCase(), manual: true });
+  } else {
+    // No own choice: the store's starting currency (also replaces a currency that was
+    // detected from the country on an earlier visit)
+    set({ code: DEFAULT_CURRENCY, manual: false });
+    writeJson(PREF_KEY, { code: DEFAULT_CURRENCY, manual: false });
+  }
 
   const waits = [];
   const ratesFresh = cached?.savedAt && Date.now() - cached.savedAt < RATES_MAX_AGE;
@@ -83,19 +92,6 @@ export async function initCurrency() {
   if (!cached?.rates) waits.push(loadRates(2500));
   else if (!ratesFresh) loadRates(8000);
 
-  if (!pref?.code) {
-    // First visit: currency of the visitor's country (looked up by the backend)
-    waits.push(getJson('/api/currency/detect', 2500)
-      .then((data) => {
-        const code = String(data?.currency || BASE_CURRENCY).toUpperCase();
-        // A manual choice made meanwhile always wins
-        if (!readJson(PREF_KEY)?.manual) {
-          set({ code, manual: false });
-          writeJson(PREF_KEY, { code, manual: false, country: data?.country || null });
-        }
-      })
-      .catch(() => writeJson(PREF_KEY, { code: BASE_CURRENCY, manual: false })));
-  }
   await Promise.allSettled(waits);
 }
 

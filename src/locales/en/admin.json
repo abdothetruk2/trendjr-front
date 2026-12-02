@@ -27,7 +27,8 @@
    "appearance": "Appearance",
    "import": "Import",
    "media": "Media",
-   "plugins": "Plugins"
+   "plugins": "Plugins",
+   "integrations": "Sign-in & services"
   }
  },
  "confirm": {
@@ -137,7 +138,7 @@
   "autoFailed": "Auto-translate failed: {{message}}",
   "provider": {
    "claude": "Claude AI",
-   "deepl": "DeepL (free plan)",
+   "deepl": "DeepL",
    "mymemory": "Free translation (MyMemory)",
    "libretranslate": "LibreTranslate (free)"
   }
@@ -559,7 +560,8 @@
    "products": "Products",
    "footer": "Footer",
    "info": "Store info",
-   "advanced": "Advanced"
+   "advanced": "Advanced",
+   "texts": "Texts"
   },
   "preview": "Live preview",
   "previewText": "Unsaved changes are only visible here.",
@@ -568,7 +570,12 @@
    "home": "Homepage",
    "shop": "Shop",
    "offers": "Offers",
-   "cart": "Cart"
+   "cart": "Cart",
+   "about": "About",
+   "faq": "FAQ",
+   "contact": "Contact",
+   "login": "Sign in",
+   "register": "Sign up"
   },
   "device": "Screen size",
   "devices": {
@@ -926,7 +933,9 @@
    "store": "Store details",
    "storeText": "Used in the header, footer, contact page and emails. Empty = the values from the build settings.",
    "seo": "Search engines & sharing",
-   "advanced": "Advanced"
+   "advanced": "Advanced",
+   "auth": "Sign-in",
+   "authText": "How customers sign in and create accounts."
   },
   "options": {
    "default": "Default",
@@ -1070,7 +1079,22 @@
    "languagesHint": "Languages shoppers can choose. The dashboard keeps all of them.",
    "defaultLanguage": "Default language",
    "defaultLanguageHint": "Used when a visitor's language is turned off."
-  }
+  },
+  "auth": {
+   "googleLogin": "Sign in with Google",
+   "googleLoginHint": "Shows a Google button on the sign-in and sign-up pages. Needs a client ID.",
+   "googleClientId": "Google client ID",
+   "googleClientIdHint": "Google Cloud Console › APIs & Services › Credentials › OAuth client ID (Web application). Add your store address under \"Authorized JavaScript origins\". Looks like 1234-abc.apps.googleusercontent.com",
+   "allowRegistration": "Allow new accounts",
+   "allowRegistrationHint": "Off: only existing customers can sign in (also with Google).",
+   "facebookLogin": "Continue with Facebook",
+   "facebookLoginHint": "Shows a Facebook button on the sign-in and sign-up pages. Needs the App ID and App Secret.",
+   "facebookAppId": "Facebook App ID",
+   "facebookAppIdHint": "developers.facebook.com › My Apps › your app › App settings › Basic. Add the \"Facebook Login\" product and your store address under \"Valid OAuth Redirect URIs\" / \"App Domains\".",
+   "facebookAppSecret": "Facebook App Secret",
+   "facebookAppSecretHint": "Same page, \"App secret\" (click Show). Stays on the server and is never shown to visitors. Dots = saved; type a new one to replace it."
+  },
+  "pluginSection": "Plugin"
  },
  "bulk": {
   "exportExcel": "Export Excel",
@@ -1121,6 +1145,64 @@
    "setStock": "Stock",
    "priceChange": "Percent (negative = cheaper)",
    "saleStart": "Percent off"
+  }
+ },
+ "texts": {
+  "title": "Store texts",
+  "intro": "Change any text of the store: pages, buttons, messages. Leave a box empty to keep the built-in text. The preview shows your changes right away.",
+  "group": "Part of the store",
+  "allGroups": "All",
+  "search": "Search texts…",
+  "onlyChanged": "Only changed texts ({{count}})",
+  "resetAll": "Reset this language",
+  "placeholderHint": "Keep parts like {{name}} and <link>…</link> in your text: the store fills them in.",
+  "results": "{{count}} texts",
+  "none": "No text matches.",
+  "reset": "Built-in text",
+  "keepTokens": "Missing: {{tokens}}",
+  "more": "Show more ({{count}} left)"
+ },
+ "integrations": {
+  "intro": "Google and Facebook sign-in for customers, and DeepL for translating products. Changes apply as soon as you save.",
+  "loading": "Loading",
+  "saved": "Saved",
+  "openLogin": "Open sign-in page",
+  "copy": "Copy",
+  "howTo": "How to set it up",
+  "secretHint": "Kept on the server, never shown to visitors. Dots = saved; type a new one to replace it.",
+  "status": {
+   "on": "On",
+   "off": "Off",
+   "setup": "Needs setup"
+  },
+  "google": {
+   "title": "Sign in with Google",
+   "text": "A Google button on the sign-in and sign-up pages.",
+   "toggle": "Show the Google button",
+   "step1": "Open",
+   "step2": "Create credentials › OAuth client ID › Web application.",
+   "step3": "Under \"Authorized JavaScript origins\" add:",
+   "step4": "Copy the client ID here, turn the button on and save."
+  },
+  "facebook": {
+   "title": "Continue with Facebook",
+   "text": "A Facebook button on the sign-in and sign-up pages.",
+   "toggle": "Show the Facebook button",
+   "step1": "Create an app (type \"Consumer\" / \"Authenticate users\") on",
+   "step2": "Add the product \"Facebook Login\" and ask for the email permission.",
+   "step3": "App settings › Basic › \"App domains\" — add:",
+   "step4": "Copy the App ID and App Secret here, switch the app to \"Live\", turn the button on and save."
+  },
+  "deepl": {
+   "title": "DeepL translation",
+   "text": "Used by \"Translate missing\" in products and categories. Without a key, the next service is used.",
+   "key": "DeepL API key",
+   "fromEnv": "A key from the server (.env) is in use. Type one here to replace it.",
+   "test": "Test",
+   "works": "The key works (DeepL API {{plan}}).",
+   "usage": "Characters this month",
+   "saveToUse": "Save to start using this key.",
+   "current": "Translations now use: {{provider}}"
   }
  }
 }

@@ -12,6 +12,7 @@ import { formatDateTime } from "../src/utils/format";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta } from "../src/i18n/seo";
 import { statusLabel } from "../src/components/StatusBadge";
+import { PluginSlot } from "../src/plugins";
 
 const STEPS = ["pending", "confirmed", "processing", "shipped", "delivered"].map((status) => ({ status }));
 const CANCELLABLE = ["pending", "confirmed"];
@@ -203,6 +204,7 @@ export default function OrderDetailPage() {
             </div>
           )}
         </div>
+        <PluginSlot name="order.detail" order={order} />
       </div>
     </main>
   );

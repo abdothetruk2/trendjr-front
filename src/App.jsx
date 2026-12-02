@@ -79,6 +79,7 @@ const AdminAppearancePage = lazyPage(() => import('../pages/admin/AdminAppearanc
 const AdminImportPage = lazyPage(() => import('../pages/admin/AdminImportPage'));
 const AdminMediaPage = lazyPage(() => import('../pages/admin/AdminMediaPage'));
 const AdminPluginsPage = lazyPage(() => import('../pages/admin/AdminPluginsPage'));
+const AdminIntegrationsPage = lazyPage(() => import('../pages/admin/AdminIntegrationsPage'));
 
 // Once the first page is up, fetch the pages people open most, so going there is instant
 function usePreloadCommonPages() {
@@ -275,6 +276,7 @@ export default function App() {
           <Route path="import" element={<AdminImportPage />} />
           <Route path="media" element={<AdminMediaPage />} />
           <Route path="plugins" element={<AdminPluginsPage />} />
+          <Route path="integrations" element={<AdminIntegrationsPage />} />
           <Route path="plugins/:name" element={<AdminPluginsPage />} />
           <Route path="*" element={<AdminNotFound />} />
         </Route>

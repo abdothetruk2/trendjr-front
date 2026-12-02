@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Trans } from "react-i18next";
 import { CircleHelp, Truck, CreditCard, RotateCcw, PackageCheck } from "lucide-react";
 import useLanguage from "../src/i18n/useLanguage";
@@ -41,7 +42,14 @@ function Section({ id, icon: Icon, title, children }) {
 
 export default function FAQPage() {
   const { t } = useLanguage();
+  const { hash } = useLocation();
   usePageMeta({ title: t("faq.title"), description: t("faq.text") });
+  // /faq#shipping etc.: open at that section (e.g. from the homepage banner buttons)
+  useEffect(() => {
+    if (!hash) return undefined;
+    const timer = setTimeout(() => document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    return () => clearTimeout(timer);
+  }, [hash]);
   return (
     <main className="min-h-screen bg-surface py-8">
       <div className="container-page">

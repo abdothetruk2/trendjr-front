@@ -6,6 +6,7 @@ import useLanguage from '../../i18n/useLanguage';
 import { LANGUAGES } from '../../i18n/languages';
 import { SCHEMA } from '../../settings/schema';
 import { FONT_CHOICES } from '../../settings/theme';
+import { PLUGIN_SECTIONS, withPluginSections } from '../../plugins';
 
 // Generic controls for store options (Admin > Appearance). Every field of a group is
 // drawn from its type in src/settings/schema.js; labels come from admin.json
@@ -136,7 +137,12 @@ function LinksEditor({ label, hint, value, onChange, max, lang }) {
 // [{ id, enabled }] in display order
 function SectionsEditor({ label, hint, value, onChange, section }) {
   const { t } = useLanguage('admin');
-  const list = value || [];
+  // The homepage list also holds the sections of React plugins ("plugin:<name>:<key>")
+  const list = section === 'home' ? withPluginSections(value) : value || [];
+  const sectionName = (id) => {
+    const plugin = PLUGIN_SECTIONS.find((p) => p.id === id);
+    return plugin ? plugin.title : t(`builder.${section}.sectionNames.${id}`);
+  };
   const move = (i, step) => {
     const next = [...list];
     const [item] = next.splice(i, 1);
@@ -151,7 +157,10 @@ function SectionsEditor({ label, hint, value, onChange, section }) {
         {list.map((item, i) => (
           <li key={item.id} className={`flex items-center gap-2 rounded-xl border px-3 py-2 ${item.enabled ? 'border-slate-200 bg-white' : 'border-dashed border-slate-200 bg-slate-50 text-slate-400'}`}>
             <span className="w-5 text-xs font-bold text-slate-400">{i + 1}</span>
-            <span className="flex-1 text-sm font-bold">{t(`builder.${section}.sectionNames.${item.id}`)}</span>
+            <span className="flex-1 text-sm font-bold">
+              {sectionName(item.id)}
+              {item.id.startsWith('plugin:') && <span className="ms-2 rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-extrabold text-sky-700">{t('builder.pluginSection')}</span>}
+            </span>
             <button type="button" onClick={() => onChange(list.map((x, j) => (j === i ? { ...x, enabled: !x.enabled } : x)))} aria-pressed={item.enabled} className={`grid h-8 w-8 place-items-center rounded-lg ${item.enabled ? 'text-primary-600 hover:bg-primary-50' : 'text-slate-400 hover:bg-slate-100'}`} title={item.enabled ? t('builder.hideSection') : t('builder.showSection')}>
               {item.enabled ? <Eye className="h-4 w-4" aria-hidden="true" /> : <EyeOff className="h-4 w-4" aria-hidden="true" />}
               <span className="sr-only">{item.enabled ? t('builder.hideSection') : t('builder.showSection')}</span>
@@ -246,6 +255,23 @@ export function SettingControl({ section, name, spec, value, onChange, lang }) {
       return <div className="sm:col-span-2"><LinksEditor label={label} hint={hint} value={value} onChange={onChange} max={spec.max} lang={lang} /></div>;
     case 'sections':
       return <div className="sm:col-span-2"><SectionsEditor label={label} hint={hint} value={value} onChange={onChange} section={section} /></div>;
+    case 'secret':
+      // The server sends "••••••" for a saved secret and keeps it while that is sent back
+      return (
+        <Field label={label} hint={hint}>
+          <input
+            type="password"
+            value={value || ''}
+            onFocus={(e) => { if (/^•+$/.test(e.target.value)) e.target.select(); }}
+            onChange={(e) => onChange(e.target.value.trim())}
+            autoComplete="new-password"
+            spellCheck={false}
+            maxLength={200}
+            dir="ltr"
+            className="input font-mono"
+          />
+        </Field>
+      );
     case 'multi':
       return <div className="sm:col-span-2"><MultiChips label={label} hint={hint} value={value} options={spec.options} onChange={onChange} /></div>;
     default: {

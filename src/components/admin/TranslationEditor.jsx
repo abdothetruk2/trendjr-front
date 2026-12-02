@@ -36,6 +36,10 @@ const AUTO_KEY = 'trendjr_autotranslate'; // "off" when the admin turned auto-tr
 
 // Is translation available on the server, and which service? (asked once per page load)
 let aiStatus = null;
+// After the translation key changes (Admin > Sign-in & services)
+export function resetTranslationStatus() {
+  aiStatus = null;
+}
 function useAiStatus() {
   const [status, setStatus] = useState(aiStatus);
   useEffect(() => {

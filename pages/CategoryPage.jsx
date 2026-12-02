@@ -6,6 +6,7 @@ import ProductGrid from "../src/components/ProductGrid";
 import { getCategoryLabel, getText } from "../src/utils/product";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta, toMetaDescription } from "../src/i18n/seo";
+import { PluginSlot } from "../src/plugins";
 
 const categoryHref = (slug) => (slug === "all" ? "/shop" : `/category/${encodeURIComponent(slug)}`);
 
@@ -70,6 +71,7 @@ export default function CategoryPage() {
             {t("categoryPage.browseAll")} <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
+        <PluginSlot name="category.top" category={category} />
         <div className="mt-4 grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
           <CategorySidebar active={category.slug} hrefFor={categoryHref} />
           <ProductGrid id="category-products" category={category.slug} embedded />

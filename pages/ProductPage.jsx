@@ -220,6 +220,7 @@ function ProductDetails({ product }) {
         </div>
 
         <ProductDetailsTabs paragraphs={showDescriptionTab ? paragraphs : []} details={details} />
+        <PluginSlot name="product.bottom" product={product} />
         {opts.pageShowRelated && <RelatedProducts product={product} categorySlug={category.slug} />}
       </div>
     </main>

@@ -15,6 +15,7 @@ import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta } from "../src/i18n/seo";
 import { translateServerMessage } from "../src/i18n/serverMessages";
 import i18n from "../src/i18n";
+import { PluginSlot } from "../src/plugins";
 
 const PHONE_PATTERN = /^[+\d][\d\s()./-]{3,29}$/;
 const COUNTRY_SUGGESTIONS = ["DE", "AT", "CH", "NL", "BE", "FR", "IT", "ES", "EG"]; // shown in the visitor's language
@@ -403,6 +404,7 @@ export default function CheckoutPage() {
               </div>
             )}
 
+            <PluginSlot name="checkout.summary" items={buyable} lines={lines} quote={quote} />
             <button type="submit" disabled={placing || quoting || !quote?.ok || lines.length === 0} className="btn-primary mt-6 w-full py-3.5">
               {placing ? <><Loader2 size={17} className="animate-spin" aria-hidden="true" /> {t("checkout.placing")}</> : <>{t("checkout.place", { total: money("total") })} <ChevronRight size={17} aria-hidden="true" /></>}
             </button>

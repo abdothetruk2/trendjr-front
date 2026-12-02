@@ -157,5 +157,25 @@
   "maxFields_other": "{{count}} حقول كحد أقصى في المرة الواحدة",
   "outOfStock": "نفدت كمية {{name}}"
  },
- "Exchange rates are not available right now": "أسعار الصرف غير متاحة حالياً"
+ "Exchange rates are not available right now": "أسعار الصرف غير متاحة حالياً",
+ "Google sign-in is turned off": "تسجيل الدخول عبر Google متوقف",
+ "Google sign-in is not set up": "تسجيل الدخول عبر Google غير مُعدّ",
+ "Your Google email address is not verified": "عنوان بريدك في Google غير موثّق",
+ "New accounts are not accepted right now": "لا يتم قبول حسابات جديدة حالياً",
+ "Invalid Google credential": "فشل تسجيل الدخول عبر Google. حاول مرة أخرى.",
+ "Invalid or expired Google credential": "انتهت صلاحية تسجيل الدخول عبر Google. حاول مرة أخرى.",
+ "Could not reach Google. Please try again.": "تعذّر الوصول إلى Google. حاول مرة أخرى.",
+ "Too many sign-in attempts. Please try again later.": "محاولات تسجيل دخول كثيرة. حاول لاحقاً.",
+ "Enter the Google client ID to turn on Google sign-in": "أدخل معرّف عميل Google لتفعيل تسجيل الدخول عبر Google",
+ "Facebook sign-in is turned off": "تسجيل الدخول عبر Facebook متوقف",
+ "Facebook sign-in is not set up": "تسجيل الدخول عبر Facebook غير مُعدّ",
+ "Invalid Facebook login": "فشل تسجيل الدخول عبر Facebook. حاول مرة أخرى.",
+ "Invalid or expired Facebook login": "انتهت صلاحية تسجيل الدخول عبر Facebook. حاول مرة أخرى.",
+ "Could not reach Facebook. Please try again.": "تعذّر الوصول إلى Facebook. حاول مرة أخرى.",
+ "Your account doesn't share an email address. Please sign up with your email instead.": "حسابك لا يشارك عنوان بريد إلكتروني. يرجى إنشاء حساب باستخدام بريدك الإلكتروني.",
+ "Enter the Facebook App ID and App Secret to turn on Facebook sign-in": "أدخل معرّف تطبيق Facebook والمفتاح السري لتفعيل تسجيل الدخول عبر Facebook",
+ "Enter a DeepL API key first": "أدخل مفتاح DeepL API أولاً",
+ "This doesn't look like a DeepL API key": "هذا لا يبدو مفتاح DeepL API",
+ "DeepL rejected the API key": "رفض DeepL مفتاح API",
+ "The DeepL character limit for this month is used up": "تم استهلاك حد أحرف DeepL لهذا الشهر"
 }

@@ -5,6 +5,9 @@ import { useAuth } from "../src/context/AuthContext";
 import { getErrorMessage } from "../src/services/api";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta } from "../src/i18n/seo";
+import { useAuthOptions } from "../src/components/GoogleSignInButton";
+import SocialLogin from "../src/components/SocialLogin";
+import { PluginSlot } from "../src/plugins";
 import i18n from "../src/i18n";
 
 const MIN_PASSWORD = 8; // same rule as the backend
@@ -29,6 +32,8 @@ export default function RegisterPage() {
   const [form, setForm] = useState({ username: "", email: "", phone: "", password: "", confirm: "", terms: false });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  const authOptions = useAuthOptions();
 
   if (user && !submitting) return <Navigate to={redirectTo} replace />;
 
@@ -85,7 +90,16 @@ export default function RegisterPage() {
           <h1 className="mt-2 text-3xl font-black text-secondary">{t("register.title")}</h1>
           <p className="mt-3 text-sm text-slate-500">{t("register.intro")}</p>
 
-          <form className="mt-7 space-y-4" onSubmit={handleSubmit} noValidate>
+          {authOptions?.allowRegistration === false ? (
+            <p className="mt-7 flex items-start gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800" role="status">
+              <AlertCircle size={17} className="mt-0.5 shrink-0" aria-hidden="true" /> {t("register.closed")}
+            </p>
+          ) : (
+          <>
+          <div className="mt-7">
+            <SocialLogin mode="signup" onSuccess={() => navigate(redirectTo, { replace: true })} />
+          </div>
+          <form className="mt-5 space-y-4" onSubmit={handleSubmit} noValidate>
             {error && (
               <div className="flex items-start gap-2 rounded-xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700" role="alert">
                 <AlertCircle size={17} className="mt-0.5 shrink-0" /> {error}
@@ -125,6 +139,9 @@ export default function RegisterPage() {
               {submitting ? <><Loader2 size={17} className="animate-spin" /> {t("register.creating")}</> : <>{t("footer.createAccount")} <ArrowRight size={17} /></>}
             </button>
           </form>
+          </>
+          )}
+          <PluginSlot name="register.after" />
 
           <p className="mt-6 text-center text-sm text-slate-500">
             {t("register.haveAccount")} <Link to="/login" state={location.state} className="font-extrabold text-primary-600">{t("nav.signIn")}</Link>

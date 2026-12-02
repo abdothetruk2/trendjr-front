@@ -136,6 +136,9 @@ export function AddressForm() {
 export function PasswordForm() {
   const { t } = useLanguage();
   const toast = useToast();
+  const { user, updateUser } = useAuth();
+  // Accounts made with Google start without a password: they set a first one
+  const firstPassword = user?.hasPassword === false;
   const empty = { currentPassword: '', newPassword: '', confirm: '' };
   const [form, setForm] = useState(empty);
   const [errors, setErrors] = useState({});
@@ -145,7 +148,7 @@ export function PasswordForm() {
   async function handleSubmit(e) {
     e.preventDefault();
     const found = {};
-    if (!form.currentPassword) found.currentPassword = t('account.currentRequired');
+    if (!form.currentPassword && !firstPassword) found.currentPassword = t('account.currentRequired');
     if (form.newPassword.length < MIN_PASSWORD) found.newPassword = t('account.minChars', { count: MIN_PASSWORD });
     else if (form.newPassword === form.currentPassword) found.newPassword = t('account.differentPassword');
     if (form.confirm !== form.newPassword) found.confirm = t('account.mismatch');
@@ -154,8 +157,9 @@ export function PasswordForm() {
 
     setSaving(true);
     try {
-      await api.post('/api/auth/resetPassword', { currentPassword: form.currentPassword, newPassword: form.newPassword });
+      await api.post('/api/auth/resetPassword', { currentPassword: firstPassword ? undefined : form.currentPassword, newPassword: form.newPassword });
       setForm(empty);
+      if (firstPassword) updateUser({ ...user, hasPassword: true });
       toast.success(t('account.passwordChanged'));
     } catch (err) {
       const message = getErrorMessage(err);
@@ -167,11 +171,13 @@ export function PasswordForm() {
   }
 
   return (
-    <Panel title={t('account.password')} description={t('account.passwordText')}>
+    <Panel title={t('account.password')} description={firstPassword ? t('account.firstPasswordText') : t('account.passwordText')}>
       <form onSubmit={handleSubmit} noValidate className="space-y-4 p-5">
-        <Field label={t('account.currentPassword')} required error={errors.currentPassword}>
-          <input type="password" autoComplete="current-password" value={form.currentPassword} onChange={set('currentPassword')} className="input" />
-        </Field>
+        {!firstPassword && (
+          <Field label={t('account.currentPassword')} required error={errors.currentPassword}>
+            <input type="password" autoComplete="current-password" value={form.currentPassword} onChange={set('currentPassword')} className="input" />
+          </Field>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t('account.newPassword')} required error={errors.newPassword} hint={t('account.minChars', { count: MIN_PASSWORD })}>
             <input type="password" autoComplete="new-password" value={form.newPassword} onChange={set('newPassword')} className="input" />

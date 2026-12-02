@@ -6,6 +6,7 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { DEFAULT_LANGUAGE, LANGUAGE_CODES, detectLanguage, languageInfo, saveLanguage } from './languages';
+import { applyTextOverrides } from './overrides';
 
 // import.meta.glob (not a template-literal import): each file stays its own lazy
 // chunk, and it works with any folder name (the dynamic-import helper breaks on
@@ -22,7 +23,8 @@ const lazyJson = {
       return;
     }
     load()
-      .then((module) => callback(null, module.default))
+      // Texts edited in Admin > Appearance > Texts replace the built-in ones
+      .then((module) => callback(null, applyTextOverrides(language, namespace, module.default)))
       .catch((error) => callback(error, null));
   },
 };
@@ -46,6 +48,12 @@ export function applyDocumentLanguage(code) {
 i18n.on('languageChanged', (code) => {
   if (typeof document !== 'undefined') applyDocumentLanguage(code);
 });
+
+// Raw built-in texts of a language file, e.g. loadBuiltInTexts('de') (dashboard text editor)
+export async function loadBuiltInTexts(language, namespace = 'common') {
+  const load = loaders[`../locales/${language}/${namespace}.json`];
+  return load ? (await load()).default : {};
+}
 
 export const i18nReady = i18n
   .use(lazyJson)

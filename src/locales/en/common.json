@@ -326,7 +326,12 @@
   "noAccess": "No access",
   "signedInAsNoAccess": "You're signed in as {{name}}, which doesn't have access to this page.",
   "backToStore": "Back to the store",
-  "otherAccount": "Use another account"
+  "otherAccount": "Use another account",
+  "or": "or",
+  "googleUnavailable": "Google sign-in could not load. Check your connection or use your username.",
+  "facebookSignin": "Continue with Facebook",
+  "facebookSignup": "Sign up with Facebook",
+  "facebookUnavailable": "Facebook sign-in could not load. Check your connection or ad blocker, or use your username."
  },
  "deals": {
   "flashTitle": "Flash Deals",
@@ -374,7 +379,8 @@
   "currentPassword": "Current password",
   "newPassword": "New password",
   "repeatPassword": "Repeat new password",
-  "changePassword": "Change password"
+  "changePassword": "Change password",
+  "firstPasswordText": "You sign in with Google. Set a password to also sign in with your username."
  },
  "address": {
   "fullName": "Full name",
@@ -721,7 +727,8 @@
   "confirmPlaceholder": "Repeat your password",
   "agree": "I agree to the Terms of Service and Privacy Policy.",
   "creating": "Creating account…",
-  "haveAccount": "Already have an account?"
+  "haveAccount": "Already have an account?",
+  "closed": "New accounts are not accepted right now. Existing customers can still sign in."
  },
  "wishlist": {
   "title": "My wishlist",

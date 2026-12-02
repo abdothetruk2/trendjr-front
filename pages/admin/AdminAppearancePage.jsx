@@ -2,8 +2,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   ArrowDown, ArrowUp, Code2, ExternalLink, Image as ImageIcon, Laptop, Loader2, Monitor, Palette, Plus,
   RotateCcw, RotateCw, Save, Smartphone, Tablet, Trash2, Type, Undo2, LayoutTemplate, ShoppingBag, PanelBottom,
-  Store, SlidersHorizontal,
+  Store, SlidersHorizontal, Languages,
 } from "lucide-react";
+import TextsEditor from "../../src/components/admin/TextsEditor";
 import { ColorField, RangeField, Segmented, SettingsGroup } from "../../src/components/admin/SettingsForm";
 import { EDITABLE_SECTIONS, FORM, SCHEMA } from "../../src/settings/schema";
 import api, { getErrorMessage } from "../../src/services/api";
@@ -20,7 +21,7 @@ import { PREVIEW_READY, postPreviewSettings, useSiteSettings } from "../../src/s
 const SECTIONS = EDITABLE_SECTIONS;
 const ICONS = {
   theme: Palette, branding: Type, banner: ImageIcon, layout: LayoutTemplate, products: ShoppingBag,
-  footer: PanelBottom, info: Store, advanced: SlidersHorizontal, customCode: Code2,
+  footer: PanelBottom, info: Store, advanced: SlidersHorizontal, customCode: Code2, texts: Languages,
 };
 const TABS = FORM.map((tab) => ({ ...tab, icon: ICONS[tab.key] || Palette }));
 // Which saved sections a tab changes (for "Reset to default")
@@ -31,7 +32,7 @@ const DEVICES = [
   { key: "tablet", icon: Tablet, width: 768 },
   { key: "phone", icon: Smartphone, width: 390 },
 ];
-const PAGES = ["/", "/shop", "/offers", "/cart"];
+const PAGES = ["/", "/shop", "/offers", "/cart", "/about", "/faq", "/contact", "/login", "/register"];
 const PRESETS = [
   { name: "Trend Jr", primary: "#4e0d6c", secondary: "#111a2e", accent: "#8ac926", background: "#f6f7fb" },
   { name: "Ocean", primary: "#0e6ba8", secondary: "#0a2540", accent: "#22d3ee", background: "#f3f8fc" },
@@ -153,6 +154,7 @@ export default function AdminAppearancePage() {
             {tab === "branding" && <BrandingEditor value={draft.branding} onChange={(patch) => update("branding", patch)} />}
             {tab === "banner" && <BannerEditor value={draft.banner} onChange={(patch) => update("banner", patch)} />}
             {tab === "customCode" && <CodeEditor value={draft.customCode} onChange={(patch) => update("customCode", patch)} />}
+            {tab === "texts" && <TextsEditor value={draft.texts} onChange={(patch) => update("texts", patch)} lang={lang} onLangChange={setLang} />}
             {(() => {
               const current = TABS.find((x) => x.key === tab);
               const groups = current?.groups || [];

@@ -130,5 +130,25 @@
   "maxFields_one": "{{count}} champ maximum à la fois",
   "maxFields_many": "{{count}} champs maximum à la fois",
   "maxFields_other": "{{count}} champs maximum à la fois"
- }
+ },
+ "Google sign-in is turned off": "La connexion Google est désactivée",
+ "Google sign-in is not set up": "La connexion Google n'est pas configurée",
+ "Your Google email address is not verified": "Votre adresse e-mail Google n'est pas vérifiée",
+ "New accounts are not accepted right now": "Les nouveaux comptes ne sont pas acceptés pour le moment",
+ "Invalid Google credential": "La connexion Google a échoué. Veuillez réessayer.",
+ "Invalid or expired Google credential": "La connexion Google a expiré. Veuillez réessayer.",
+ "Could not reach Google. Please try again.": "Impossible de joindre Google. Veuillez réessayer.",
+ "Too many sign-in attempts. Please try again later.": "Trop de tentatives de connexion. Réessayez plus tard.",
+ "Enter the Google client ID to turn on Google sign-in": "Saisissez l'ID client Google pour activer la connexion Google",
+ "Facebook sign-in is turned off": "La connexion Facebook est désactivée",
+ "Facebook sign-in is not set up": "La connexion Facebook n'est pas configurée",
+ "Invalid Facebook login": "La connexion Facebook a échoué. Veuillez réessayer.",
+ "Invalid or expired Facebook login": "La connexion Facebook a expiré. Veuillez réessayer.",
+ "Could not reach Facebook. Please try again.": "Impossible de joindre Facebook. Veuillez réessayer.",
+ "Your account doesn't share an email address. Please sign up with your email instead.": "Votre compte ne partage pas d'adresse e-mail. Inscrivez-vous plutôt avec votre e-mail.",
+ "Enter the Facebook App ID and App Secret to turn on Facebook sign-in": "Saisissez l'ID et la clé secrète de l'app Facebook pour activer la connexion Facebook",
+ "Enter a DeepL API key first": "Saisissez d'abord une clé API DeepL",
+ "This doesn't look like a DeepL API key": "Ceci ne ressemble pas à une clé API DeepL",
+ "DeepL rejected the API key": "DeepL a refusé la clé API",
+ "The DeepL character limit for this month is used up": "La limite de caractères DeepL de ce mois est atteinte"
 }

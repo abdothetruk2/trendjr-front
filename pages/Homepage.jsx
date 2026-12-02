@@ -7,7 +7,7 @@ import HeroBanner from '../src/components/HeroBanner';
 import FlashDeals from '../src/components/FlashDeals';
 import ProductGrid from '../src/components/ProductGrid';
 import TrustSection from '../src/components/TrustSection';
-import { PluginSlot } from '../src/plugins';
+import { PluginSlot, PluginSection, withPluginSections } from '../src/plugins';
 import { useSiteSettings } from '../src/settings/SiteSettingsContext';
 import Loader from '../src/components/Loader';
 import useApi from '../src/hooks/useApi';
@@ -28,7 +28,8 @@ export default function Homepage() {
     usePageMeta();
     const { settings } = useSiteSettings();
     const { header, home } = settings;
-    const sections = home.sections;
+    // Built-in sections + those of plugins (in the order chosen in the dashboard)
+    const sections = withPluginSections(home.sections, settings.plugins);
     // The product list feeds the first-load splash; without it, don't wait for it
     const hasProducts = sections.some((sec) => sec.id === 'products' && sec.enabled);
 
@@ -117,9 +118,10 @@ export default function Homepage() {
                         case 'trust':
                             return <TrustSection key="trust" />;
                         default:
-                            return null;
+                            return sec.id.startsWith('plugin:') ? <PluginSection key={sec.id} id={sec.id} /> : null;
                     }
                 })}
+                <PluginSlot name="home.end" />
             </main>
 
         </div>

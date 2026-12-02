@@ -27,7 +27,8 @@
    "appearance": "المظهر",
    "import": "الاستيراد",
    "media": "الوسائط",
-   "plugins": "الإضافات"
+   "plugins": "الإضافات",
+   "integrations": "تسجيل الدخول والخدمات"
   }
  },
  "confirm": {
@@ -165,7 +166,7 @@
   "autoFailed": "فشلت الترجمة التلقائية: {{message}}",
   "provider": {
    "claude": "Claude AI",
-   "deepl": "DeepL (الخطة المجانية)",
+   "deepl": "DeepL",
    "mymemory": "ترجمة مجانية (MyMemory)",
    "libretranslate": "LibreTranslate (مجاني)"
   }
@@ -671,7 +672,8 @@
    "products": "المنتجات",
    "footer": "التذييل",
    "info": "بيانات المتجر",
-   "advanced": "متقدم"
+   "advanced": "متقدم",
+   "texts": "النصوص"
   },
   "preview": "معاينة مباشرة",
   "previewText": "التغييرات غير المحفوظة تظهر هنا فقط.",
@@ -680,7 +682,12 @@
    "home": "الرئيسية",
    "shop": "المتجر",
    "offers": "العروض",
-   "cart": "السلة"
+   "cart": "السلة",
+   "about": "من نحن",
+   "faq": "الأسئلة الشائعة",
+   "contact": "اتصل بنا",
+   "login": "تسجيل الدخول",
+   "register": "إنشاء حساب"
   },
   "device": "حجم الشاشة",
   "devices": {
@@ -1010,7 +1017,9 @@
    "store": "بيانات المتجر",
    "storeText": "تُستخدم في الرأس والتذييل وصفحة التواصل والرسائل. فارغ = القيم من إعدادات البناء.",
    "seo": "محركات البحث والمشاركة",
-   "advanced": "متقدم"
+   "advanced": "متقدم",
+   "auth": "تسجيل الدخول",
+   "authText": "كيف يسجّل العملاء الدخول وينشئون الحسابات."
   },
   "options": {
    "default": "افتراضي",
@@ -1154,7 +1163,22 @@
    "languagesHint": "اللغات التي يمكن للعملاء اختيارها. تحتفظ لوحة التحكم بكل اللغات.",
    "defaultLanguage": "اللغة الافتراضية",
    "defaultLanguageHint": "تُستخدم عندما تكون لغة الزائر متوقفة."
-  }
+  },
+  "auth": {
+   "googleLogin": "تسجيل الدخول عبر Google",
+   "googleLoginHint": "يعرض زر Google في صفحتي تسجيل الدخول وإنشاء الحساب. يحتاج إلى معرّف العميل.",
+   "googleClientId": "معرّف عميل Google",
+   "googleClientIdHint": "Google Cloud Console › APIs & Services › Credentials › OAuth client ID (تطبيق ويب). أضف عنوان متجرك في \"Authorized JavaScript origins\". الشكل: 1234-abc.apps.googleusercontent.com",
+   "allowRegistration": "السماح بإنشاء حسابات جديدة",
+   "allowRegistrationHint": "عند الإيقاف: يمكن للعملاء الحاليين فقط تسجيل الدخول (وكذلك عبر Google).",
+   "facebookLogin": "المتابعة عبر Facebook",
+   "facebookLoginHint": "يعرض زر Facebook في صفحتي تسجيل الدخول وإنشاء الحساب. يحتاج إلى معرّف التطبيق والمفتاح السري.",
+   "facebookAppId": "معرّف تطبيق Facebook",
+   "facebookAppIdHint": "developers.facebook.com › My Apps › تطبيقك › App settings › Basic. أضف منتج \"Facebook Login\" وعنوان متجرك في \"App Domains\".",
+   "facebookAppSecret": "المفتاح السري لتطبيق Facebook",
+   "facebookAppSecretHint": "نفس الصفحة، \"App secret\". يبقى على الخادم ولا يظهر للزوار أبداً. النقاط = محفوظ؛ اكتب مفتاحاً جديداً لاستبداله."
+  },
+  "pluginSection": "إضافة"
  },
  "bulk": {
   "exportExcel": "تصدير Excel",
@@ -1195,6 +1219,64 @@
    "setStock": "المخزون",
    "priceChange": "النسبة (سالب = أرخص)",
    "saleStart": "نسبة الخصم"
+  }
+ },
+ "texts": {
+  "title": "نصوص المتجر",
+  "intro": "غيّر أي نص في المتجر: الصفحات والأزرار والرسائل. اترك الحقل فارغاً للإبقاء على النص الأصلي. تعرض المعاينة تغييراتك فوراً.",
+  "group": "قسم المتجر",
+  "allGroups": "الكل",
+  "search": "ابحث في النصوص…",
+  "onlyChanged": "النصوص المعدّلة فقط ({{count}})",
+  "resetAll": "إعادة ضبط هذه اللغة",
+  "placeholderHint": "احتفظ بأجزاء مثل {{name}} و <link>…</link> في النص: يملؤها المتجر تلقائياً.",
+  "results": "{{count}} نص",
+  "none": "لا يوجد نص مطابق.",
+  "reset": "النص الأصلي",
+  "keepTokens": "ناقص: {{tokens}}",
+  "more": "عرض المزيد (متبقٍ {{count}})"
+ },
+ "integrations": {
+  "intro": "تسجيل الدخول عبر Google وFacebook للعملاء، وDeepL لترجمة المنتجات. تُطبَّق التغييرات فور الحفظ.",
+  "loading": "جارٍ التحميل",
+  "saved": "تم الحفظ",
+  "openLogin": "فتح صفحة تسجيل الدخول",
+  "copy": "نسخ",
+  "howTo": "طريقة الإعداد",
+  "secretHint": "يبقى على الخادم ولا يظهر للزوار. النقاط = محفوظ؛ اكتب قيمة جديدة لاستبداله.",
+  "status": {
+   "on": "مفعّل",
+   "off": "متوقف",
+   "setup": "يحتاج إعداد"
+  },
+  "google": {
+   "title": "تسجيل الدخول عبر Google",
+   "text": "زر Google في صفحتي تسجيل الدخول وإنشاء الحساب.",
+   "toggle": "إظهار زر Google",
+   "step1": "افتح",
+   "step2": "Create credentials › OAuth client ID › Web application.",
+   "step3": "في \"Authorized JavaScript origins\" أضف:",
+   "step4": "انسخ معرّف العميل هنا، فعّل الزر واحفظ."
+  },
+  "facebook": {
+   "title": "المتابعة عبر Facebook",
+   "text": "زر Facebook في صفحتي تسجيل الدخول وإنشاء الحساب.",
+   "toggle": "إظهار زر Facebook",
+   "step1": "أنشئ تطبيقاً (نوع \"Authenticate users\") على",
+   "step2": "أضف منتج \"Facebook Login\" واطلب صلاحية البريد الإلكتروني.",
+   "step3": "App settings › Basic › \"App domains\" — أضف:",
+   "step4": "انسخ معرّف التطبيق والمفتاح السري هنا، حوّل التطبيق إلى \"Live\"، فعّل الزر واحفظ."
+  },
+  "deepl": {
+   "title": "الترجمة عبر DeepL",
+   "text": "يُستخدم في \"ترجمة الناقص\" للمنتجات والتصنيفات. بدون مفتاح تُستخدم الخدمة التالية.",
+   "key": "مفتاح DeepL API",
+   "fromEnv": "يُستخدم مفتاح من الخادم (.env). اكتب مفتاحاً هنا لاستبداله.",
+   "test": "اختبار",
+   "works": "المفتاح يعمل (DeepL API {{plan}}).",
+   "usage": "الأحرف هذا الشهر",
+   "saveToUse": "احفظ لبدء استخدام هذا المفتاح.",
+   "current": "الترجمة تستخدم الآن: {{provider}}"
   }
  }
 }

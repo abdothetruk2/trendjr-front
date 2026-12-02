@@ -20,6 +20,7 @@ const f = {
   image: () => ({ type: 'image', default: '' }),
   url: () => ({ type: 'url', default: '' }),
   email: () => ({ type: 'email', default: '' }),
+  secret: () => ({ type: 'secret', default: '' }), // stays on the server; shown masked
   font: (d) => ({ type: 'font', default: d }),
   links: (max) => ({ type: 'links', max, default: [] }),
   sections: (ids) => ({ type: 'sections', ids, default: ids.map((id) => ({ id, enabled: true })) }),
@@ -125,6 +126,19 @@ export const SCHEMA = {
     ogImage: f.image(),
     noindex: f.bool(false),
   },
+  // Sign-in options (Login / Register pages)
+  auth: {
+    googleLogin: f.bool(false),
+    googleClientId: f.text('', 200),
+    facebookLogin: f.bool(false),
+    facebookAppId: f.text('', 20),
+    facebookAppSecret: f.secret(),
+    allowRegistration: f.bool(true),
+  },
+  // Outside services (Admin > Sign-in & services)
+  integrations: {
+    deeplApiKey: f.secret(),
+  },
   advanced: {
     maintenance: f.bool(false),
     maintenanceMessage: f.loc(300, true),
@@ -139,6 +153,8 @@ export const DEFAULT_SETTINGS = {
   ...Object.fromEntries(Object.keys(SCHEMA).map((s) => [s, defaultsOf(s)])),
   banner: { mode: 'default', heightDesktop: 520, heightMobile: 420, autoplay: true, interval: 6, slides: [] },
   customCode: { enabled: true, css: '', head: '', body: '' },
+  // { [lang]: { 'about.title': '…' } }: replaces store texts (Admin > Appearance > Texts)
+  texts: {},
   plugins: {},
 };
 
@@ -167,11 +183,15 @@ export const FORM = [
     { key: 'store', section: 'store', fields: ['tagline', 'email', 'phone', 'whatsapp', 'address', 'mapUrl', 'promoCode'] },
     { key: 'seo', section: 'seo', fields: ['title', 'description', 'ogImage', 'noindex'] },
   ] },
+  { key: 'texts', custom: true },
   { key: 'advanced', groups: [
     { key: 'advanced', section: 'advanced', fields: ['maintenance', 'maintenanceMessage', 'languages', 'defaultLanguage'] },
   ] },
   { key: 'customCode', custom: true },
 ];
 
+// Sections with their own dashboard page (Admin > Sign-in & services)
+export const SERVICE_SECTIONS = ['auth', 'integrations'];
+
 // Every section the Appearance page edits and saves
-export const EDITABLE_SECTIONS = [...Object.keys(SCHEMA), 'banner', 'customCode'];
+export const EDITABLE_SECTIONS = [...Object.keys(SCHEMA).filter((s) => !SERVICE_SECTIONS.includes(s)), 'banner', 'customCode', 'texts'];

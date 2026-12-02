@@ -4,6 +4,7 @@ import { getImageUrl } from '../utils/product';
 import { applyCustomCode, applyFavicon, applyTheme, mergeSettings } from './theme';
 import { SITE } from '../config/site';
 import { setSeoDefaults } from '../i18n/seo';
+import { setTextOverrides } from '../i18n/overrides';
 
 // Store appearance and plugin switches from GET /api/settings (edited in Admin > Appearance
 // and Admin > Plugins). The last answer is kept in localStorage, so colors, fonts and the
@@ -38,8 +39,9 @@ export function isPreviewFrame() {
 
 const SiteSettingsContext = createContext(null);
 const initial = mergeSettings(readCache());
-// Before the first render: no flash of the default colors
+// Before the first render: no flash of the default colors or texts
 if (typeof document !== 'undefined') applyTheme(initial.theme);
+setTextOverrides(initial.texts);
 
 export function SiteSettingsProvider({ children }) {
   const preview = useMemo(isPreviewFrame, []);
@@ -76,6 +78,7 @@ export function SiteSettingsProvider({ children }) {
 
   useEffect(() => {
     applyTheme(settings.theme);
+    setTextOverrides(settings.texts);
     applyFavicon(settings.branding.favicon, getImageUrl);
     applyCustomCode(settings.customCode, { allowScripts: !preview });
     setSeoDefaults({ ...settings.seo, siteName: settings.branding.siteName, image: settings.seo.ogImage ? new URL(getImageUrl(settings.seo.ogImage), window.location.origin).href : '' });

@@ -326,7 +326,12 @@
   "noAccess": "Kein Zugriff",
   "signedInAsNoAccess": "Du bist als {{name}} angemeldet und hast keinen Zugriff auf diese Seite.",
   "backToStore": "Zurück zum Shop",
-  "otherAccount": "Anderes Konto verwenden"
+  "otherAccount": "Anderes Konto verwenden",
+  "or": "oder",
+  "googleUnavailable": "Google-Anmeldung konnte nicht geladen werden. Prüfen Sie die Verbindung oder nutzen Sie Ihren Benutzernamen.",
+  "facebookSignin": "Mit Facebook fortfahren",
+  "facebookSignup": "Mit Facebook registrieren",
+  "facebookUnavailable": "Facebook-Anmeldung konnte nicht geladen werden. Prüfen Sie Verbindung oder Werbeblocker, oder nutzen Sie Ihren Benutzernamen."
  },
  "deals": {
   "flashTitle": "Blitzangebote",
@@ -374,7 +379,8 @@
   "currentPassword": "Aktuelles Passwort",
   "newPassword": "Neues Passwort",
   "repeatPassword": "Neues Passwort wiederholen",
-  "changePassword": "Passwort ändern"
+  "changePassword": "Passwort ändern",
+  "firstPasswordText": "Sie melden sich mit Google an. Legen Sie ein Passwort fest, um sich auch mit Ihrem Benutzernamen anzumelden."
  },
  "address": {
   "fullName": "Vollständiger Name",
@@ -721,7 +727,8 @@
   "confirmPlaceholder": "Passwort wiederholen",
   "agree": "Ich akzeptiere die Nutzungsbedingungen und die Datenschutzerklärung.",
   "creating": "Konto wird erstellt…",
-  "haveAccount": "Du hast schon ein Konto?"
+  "haveAccount": "Du hast schon ein Konto?",
+  "closed": "Derzeit werden keine neuen Konten angenommen. Bestehende Kunden können sich weiterhin anmelden."
  },
  "wishlist": {
   "title": "Meine Wunschliste",

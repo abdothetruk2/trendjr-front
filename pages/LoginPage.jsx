@@ -5,6 +5,9 @@ import { useAuth } from "../src/context/AuthContext";
 import { getErrorMessage } from "../src/services/api";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta } from "../src/i18n/seo";
+import { useAuthOptions } from "../src/components/GoogleSignInButton";
+import SocialLogin from "../src/components/SocialLogin";
+import { PluginSlot } from "../src/plugins";
 
 export default function LoginPage() {
   const { user, login } = useAuth();
@@ -17,6 +20,7 @@ export default function LoginPage() {
   const [form, setForm] = useState({ username: "", password: "", remember: true });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const authOptions = useAuthOptions();
 
   if (user && !submitting) return <Navigate to={redirectTo} replace />;
 
@@ -56,7 +60,11 @@ export default function LoginPage() {
           <h1 className="mt-2 text-3xl font-black text-secondary">{t("login.title")}</h1>
           <p className="mt-3 text-sm text-slate-500">{t("login.intro")}</p>
 
-          <form className="mt-8 space-y-5" onSubmit={handleSubmit} noValidate>
+          <div className="mt-8">
+            <SocialLogin onSuccess={() => navigate(redirectTo, { replace: true })} />
+          </div>
+
+          <form className="mt-5 space-y-5" onSubmit={handleSubmit} noValidate>
             {error && (
               <div className="flex items-start gap-2 rounded-xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700" role="alert">
                 <AlertCircle size={17} className="mt-0.5 shrink-0" /> {error}
@@ -85,9 +93,12 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <p className="mt-7 text-center text-sm text-slate-500">
-            {t("login.noAccount")} <Link to="/register" state={location.state} className="font-extrabold text-primary-600">{t("login.createOne")}</Link>
-          </p>
+          {authOptions?.allowRegistration !== false && (
+            <p className="mt-7 text-center text-sm text-slate-500">
+              {t("login.noAccount")} <Link to="/register" state={location.state} className="font-extrabold text-primary-600">{t("login.createOne")}</Link>
+            </p>
+          )}
+          <PluginSlot name="login.after" />
           <p className="mt-8 text-center text-[11px] leading-5 text-slate-400">{t("login.terms")}</p>
         </div>
       </div>

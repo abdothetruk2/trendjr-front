@@ -6,6 +6,7 @@ import ProductGrid from "../src/components/ProductGrid";
 import { getCategoryLabel, getText } from "../src/utils/product";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta, toMetaDescription } from "../src/i18n/seo";
+import { PluginSlot } from "../src/plugins";
 
 const shopHref = (slug) => (slug === "all" ? "/shop" : `/shop?category=${encodeURIComponent(slug)}`);
 
@@ -45,6 +46,7 @@ export default function ShopPage() {
             {t("shop.text")}
           </p>
         </div>
+        <PluginSlot name="shop.top" category={category} />
         <div className="mt-4 grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
           <CategorySidebar active={category} hrefFor={shopHref} />
           <ProductGrid id="shop-products" category={category} embedded />

@@ -4,6 +4,7 @@ import { useAuth } from "../src/context/AuthContext";
 import { ProfileForm, AddressForm, PasswordForm } from "../src/components/account/AccountForms";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta } from "../src/i18n/seo";
+import { PluginSlot } from "../src/plugins";
 
 export default function ProfilePage() {
   const { user, logout } = useAuth();
@@ -58,6 +59,7 @@ export default function ProfilePage() {
             <ProfileForm title={t("profile.personal")} description={t("profile.personalText")} />
             <AddressForm />
             <PasswordForm />
+            <PluginSlot name="account.profile" user={user} />
           </div>
         </div>
       </div>

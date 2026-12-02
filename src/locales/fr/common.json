@@ -332,7 +332,12 @@
   "noAccess": "Accès refusé",
   "signedInAsNoAccess": "Vous êtes connecté(e) en tant que {{name}}, qui n'a pas accès à cette page.",
   "backToStore": "Retour à la boutique",
-  "otherAccount": "Utiliser un autre compte"
+  "otherAccount": "Utiliser un autre compte",
+  "or": "ou",
+  "googleUnavailable": "La connexion Google n'a pas pu se charger. Vérifiez votre connexion ou utilisez votre nom d'utilisateur.",
+  "facebookSignin": "Continuer avec Facebook",
+  "facebookSignup": "S'inscrire avec Facebook",
+  "facebookUnavailable": "La connexion Facebook n'a pas pu se charger. Vérifiez la connexion ou le bloqueur de pubs, ou utilisez votre nom d'utilisateur."
  },
  "deals": {
   "flashTitle": "Ventes flash",
@@ -381,7 +386,8 @@
   "newPassword": "Nouveau mot de passe",
   "repeatPassword": "Confirmer le nouveau mot de passe",
   "changePassword": "Changer le mot de passe",
-  "minChars_many": "Au moins {{count}} caractères."
+  "minChars_many": "Au moins {{count}} caractères.",
+  "firstPasswordText": "Vous vous connectez avec Google. Définissez un mot de passe pour aussi vous connecter avec votre nom d'utilisateur."
  },
  "address": {
   "fullName": "Nom complet",
@@ -736,7 +742,8 @@
   "creating": "Création du compte…",
   "haveAccount": "Vous avez déjà un compte ?",
   "passwordMin_many": "Le mot de passe doit contenir au moins {{count}} caractères.",
-  "passwordPlaceholder_many": "Au moins {{count}} caractères"
+  "passwordPlaceholder_many": "Au moins {{count}} caractères",
+  "closed": "Les nouveaux comptes ne sont pas acceptés pour le moment. Les clients existants peuvent toujours se connecter."
  },
  "wishlist": {
   "title": "Mes favoris",

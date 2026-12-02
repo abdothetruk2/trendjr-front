@@ -124,6 +124,7 @@ export default function Footer() {
 
   return (
     <footer className="bg-[var(--footer-bg,var(--color-secondary))] text-slate-300 mt-8 pb-20 sm:pb-0">
+      <PluginSlot name="footer.top" />
       <div className="container-page py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8">
         {/* Brand Column */}
         <div className="lg:col-span-4">

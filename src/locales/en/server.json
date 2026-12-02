@@ -121,5 +121,25 @@
   "maxFields_other": "At most {{count}} fields at once",
   "outOfStock": "{{name}} is out of stock"
  },
- "Exchange rates are not available right now": "Exchange rates are not available right now"
+ "Exchange rates are not available right now": "Exchange rates are not available right now",
+ "Google sign-in is turned off": "Google sign-in is turned off",
+ "Google sign-in is not set up": "Google sign-in is not set up",
+ "Your Google email address is not verified": "Your Google email address is not verified",
+ "New accounts are not accepted right now": "New accounts are not accepted right now",
+ "Invalid Google credential": "Google sign-in failed. Please try again.",
+ "Invalid or expired Google credential": "Google sign-in expired. Please try again.",
+ "Could not reach Google. Please try again.": "Could not reach Google. Please try again.",
+ "Too many sign-in attempts. Please try again later.": "Too many sign-in attempts. Please try again later.",
+ "Enter the Google client ID to turn on Google sign-in": "Enter the Google client ID to turn on Google sign-in",
+ "Facebook sign-in is turned off": "Facebook sign-in is turned off",
+ "Facebook sign-in is not set up": "Facebook sign-in is not set up",
+ "Invalid Facebook login": "Facebook sign-in failed. Please try again.",
+ "Invalid or expired Facebook login": "Facebook sign-in expired. Please try again.",
+ "Could not reach Facebook. Please try again.": "Could not reach Facebook. Please try again.",
+ "Your account doesn't share an email address. Please sign up with your email instead.": "Your account doesn't share an email address. Please sign up with your email instead.",
+ "Enter the Facebook App ID and App Secret to turn on Facebook sign-in": "Enter the Facebook App ID and App Secret to turn on Facebook sign-in",
+ "Enter a DeepL API key first": "Enter a DeepL API key first",
+ "This doesn't look like a DeepL API key": "This doesn't look like a DeepL API key",
+ "DeepL rejected the API key": "DeepL rejected the API key",
+ "The DeepL character limit for this month is used up": "The DeepL character limit for this month is used up"
 }

@@ -27,7 +27,8 @@
    "appearance": "Apparence",
    "import": "Importer",
    "media": "Médias",
-   "plugins": "Extensions"
+   "plugins": "Extensions",
+   "integrations": "Connexion et services"
   }
  },
  "confirm": {
@@ -144,7 +145,7 @@
   "autoFailed": "La traduction auto a échoué : {{message}}",
   "provider": {
    "claude": "Claude AI",
-   "deepl": "DeepL (offre gratuite)",
+   "deepl": "DeepL",
    "mymemory": "Traduction gratuite (MyMemory)",
    "libretranslate": "LibreTranslate (gratuit)"
   }
@@ -587,7 +588,8 @@
    "products": "Produits",
    "footer": "Pied de page",
    "info": "Infos boutique",
-   "advanced": "Avancé"
+   "advanced": "Avancé",
+   "texts": "Textes"
   },
   "preview": "Aperçu en direct",
   "previewText": "Les modifications non enregistrées ne sont visibles qu'ici.",
@@ -596,7 +598,12 @@
    "home": "Accueil",
    "shop": "Boutique",
    "offers": "Offres",
-   "cart": "Panier"
+   "cart": "Panier",
+   "about": "À propos",
+   "faq": "FAQ",
+   "contact": "Contact",
+   "login": "Connexion",
+   "register": "Inscription"
   },
   "device": "Taille d'écran",
   "devices": {
@@ -926,7 +933,9 @@
    "store": "Coordonnées",
    "storeText": "Utilisées dans l'en-tête, le pied de page, la page contact et les e-mails. Vide = valeurs de la configuration.",
    "seo": "Moteurs de recherche et partage",
-   "advanced": "Avancé"
+   "advanced": "Avancé",
+   "auth": "Connexion",
+   "authText": "Comment les clients se connectent et créent un compte."
   },
   "options": {
    "default": "Par défaut",
@@ -1070,7 +1079,22 @@
    "languagesHint": "Langues proposées aux clients. Le tableau de bord les garde toutes.",
    "defaultLanguage": "Langue par défaut",
    "defaultLanguageHint": "Utilisée quand la langue d'un visiteur est désactivée."
-  }
+  },
+  "auth": {
+   "googleLogin": "Connexion avec Google",
+   "googleLoginHint": "Affiche un bouton Google sur les pages de connexion et d'inscription. Nécessite un ID client.",
+   "googleClientId": "ID client Google",
+   "googleClientIdHint": "Google Cloud Console › API et services › Identifiants › ID client OAuth (application Web). Ajoutez l'adresse de la boutique dans « Origines JavaScript autorisées ». Format : 1234-abc.apps.googleusercontent.com",
+   "allowRegistration": "Autoriser les nouveaux comptes",
+   "allowRegistrationHint": "Désactivé : seuls les clients existants peuvent se connecter (aussi avec Google).",
+   "facebookLogin": "Continuer avec Facebook",
+   "facebookLoginHint": "Affiche un bouton Facebook sur les pages de connexion et d'inscription. Nécessite l'ID et la clé secrète de l'app.",
+   "facebookAppId": "ID de l'app Facebook",
+   "facebookAppIdHint": "developers.facebook.com › Mes apps › votre app › Paramètres › Général. Ajoutez le produit « Facebook Login » et l'adresse de la boutique dans « Domaines de l'app ».",
+   "facebookAppSecret": "Clé secrète de l'app Facebook",
+   "facebookAppSecretHint": "Même page, « Clé secrète ». Reste sur le serveur, jamais visible des visiteurs. Points = enregistrée ; tapez-en une nouvelle pour la remplacer."
+  },
+  "pluginSection": "Plugin"
  },
  "bulk": {
   "exportExcel": "Exporter Excel",
@@ -1111,6 +1135,64 @@
    "setStock": "Stock",
    "priceChange": "Pourcentage (négatif = moins cher)",
    "saleStart": "Pourcentage de remise"
+  }
+ },
+ "texts": {
+  "title": "Textes de la boutique",
+  "intro": "Modifiez n'importe quel texte de la boutique : pages, boutons, messages. Laissez un champ vide pour garder le texte d'origine. L'aperçu montre vos changements aussitôt.",
+  "group": "Partie de la boutique",
+  "allGroups": "Tout",
+  "search": "Rechercher un texte…",
+  "onlyChanged": "Textes modifiés uniquement ({{count}})",
+  "resetAll": "Réinitialiser cette langue",
+  "placeholderHint": "Gardez les parties comme {{name}} et <link>…</link> : la boutique les remplit.",
+  "results": "{{count}} textes",
+  "none": "Aucun texte trouvé.",
+  "reset": "Texte d'origine",
+  "keepTokens": "Manquant : {{tokens}}",
+  "more": "Afficher plus ({{count}} restants)"
+ },
+ "integrations": {
+  "intro": "Connexion Google et Facebook pour les clients, et DeepL pour traduire les produits. Les changements s'appliquent dès l'enregistrement.",
+  "loading": "Chargement",
+  "saved": "Enregistré",
+  "openLogin": "Ouvrir la page de connexion",
+  "copy": "Copier",
+  "howTo": "Configuration",
+  "secretHint": "Reste sur le serveur, jamais visible des visiteurs. Points = enregistré ; tapez une nouvelle valeur pour remplacer.",
+  "status": {
+   "on": "Activé",
+   "off": "Désactivé",
+   "setup": "À configurer"
+  },
+  "google": {
+   "title": "Connexion avec Google",
+   "text": "Un bouton Google sur les pages de connexion et d'inscription.",
+   "toggle": "Afficher le bouton Google",
+   "step1": "Ouvrez",
+   "step2": "Créer des identifiants › ID client OAuth › Application Web.",
+   "step3": "Dans « Origines JavaScript autorisées », ajoutez :",
+   "step4": "Collez l'ID client ici, activez le bouton et enregistrez."
+  },
+  "facebook": {
+   "title": "Continuer avec Facebook",
+   "text": "Un bouton Facebook sur les pages de connexion et d'inscription.",
+   "toggle": "Afficher le bouton Facebook",
+   "step1": "Créez une app (type « Authentifier les utilisateurs ») sur",
+   "step2": "Ajoutez le produit « Facebook Login » et demandez l'autorisation e-mail.",
+   "step3": "Paramètres › Général › « Domaines de l'app » — ajoutez :",
+   "step4": "Collez l'ID et la clé secrète ici, passez l'app en « Live », activez le bouton et enregistrez."
+  },
+  "deepl": {
+   "title": "Traduction DeepL",
+   "text": "Utilisé par « Traduire les manquants » dans les produits et catégories. Sans clé, le service suivant est utilisé.",
+   "key": "Clé API DeepL",
+   "fromEnv": "Une clé du serveur (.env) est utilisée. Saisissez-en une ici pour la remplacer.",
+   "test": "Tester",
+   "works": "La clé fonctionne (DeepL API {{plan}}).",
+   "usage": "Caractères ce mois-ci",
+   "saveToUse": "Enregistrez pour utiliser cette clé.",
+   "current": "Les traductions utilisent : {{provider}}"
   }
  }
 }

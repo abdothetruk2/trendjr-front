@@ -27,7 +27,8 @@
    "appearance": "Design",
    "import": "Import",
    "media": "Medien",
-   "plugins": "Plugins"
+   "plugins": "Plugins",
+   "integrations": "Anmeldung & Dienste"
   }
  },
  "confirm": {
@@ -137,7 +138,7 @@
   "autoFailed": "Automatische Übersetzung fehlgeschlagen: {{message}}",
   "provider": {
    "claude": "Claude AI",
-   "deepl": "DeepL (kostenloser Plan)",
+   "deepl": "DeepL",
    "mymemory": "Kostenlose Übersetzung (MyMemory)",
    "libretranslate": "LibreTranslate (kostenlos)"
   }
@@ -559,7 +560,8 @@
    "products": "Produkte",
    "footer": "Fußzeile",
    "info": "Shop-Infos",
-   "advanced": "Erweitert"
+   "advanced": "Erweitert",
+   "texts": "Texte"
   },
   "preview": "Live-Vorschau",
   "previewText": "Ungespeicherte Änderungen sind nur hier sichtbar.",
@@ -568,7 +570,12 @@
    "home": "Startseite",
    "shop": "Shop",
    "offers": "Angebote",
-   "cart": "Warenkorb"
+   "cart": "Warenkorb",
+   "about": "Über uns",
+   "faq": "FAQ",
+   "contact": "Kontakt",
+   "login": "Anmelden",
+   "register": "Registrieren"
   },
   "device": "Bildschirmgröße",
   "devices": {
@@ -898,7 +905,9 @@
    "store": "Shop-Daten",
    "storeText": "Für Kopf, Fußzeile, Kontaktseite und E-Mails. Leer = Werte aus den Build-Einstellungen.",
    "seo": "Suchmaschinen & Teilen",
-   "advanced": "Erweitert"
+   "advanced": "Erweitert",
+   "auth": "Anmeldung",
+   "authText": "Wie Kunden sich anmelden und Konten erstellen."
   },
   "options": {
    "default": "Standard",
@@ -1042,7 +1051,22 @@
    "languagesHint": "Sprachen, die Kunden wählen können. Das Dashboard behält alle.",
    "defaultLanguage": "Standardsprache",
    "defaultLanguageHint": "Wird genutzt, wenn die Sprache eines Besuchers ausgeschaltet ist."
-  }
+  },
+  "auth": {
+   "googleLogin": "Mit Google anmelden",
+   "googleLoginHint": "Zeigt eine Google-Schaltfläche auf den Anmelde- und Registrierungsseiten. Benötigt eine Client-ID.",
+   "googleClientId": "Google-Client-ID",
+   "googleClientIdHint": "Google Cloud Console › APIs & Dienste › Anmeldedaten › OAuth-Client-ID (Webanwendung). Shop-Adresse unter „Autorisierte JavaScript-Quellen“ eintragen. Format: 1234-abc.apps.googleusercontent.com",
+   "allowRegistration": "Neue Konten erlauben",
+   "allowRegistrationHint": "Aus: Nur bestehende Kunden können sich anmelden (auch mit Google).",
+   "facebookLogin": "Mit Facebook fortfahren",
+   "facebookLoginHint": "Zeigt eine Facebook-Schaltfläche auf den Anmelde- und Registrierungsseiten. Benötigt App-ID und App-Geheimcode.",
+   "facebookAppId": "Facebook-App-ID",
+   "facebookAppIdHint": "developers.facebook.com › Meine Apps › Ihre App › App-Einstellungen › Allgemeines. Produkt „Facebook Login“ hinzufügen und die Shop-Adresse unter „App-Domains“ eintragen.",
+   "facebookAppSecret": "Facebook-App-Geheimcode",
+   "facebookAppSecretHint": "Gleiche Seite, „App-Geheimcode“. Bleibt auf dem Server und wird Besuchern nie gezeigt. Punkte = gespeichert; zum Ersetzen neu eingeben."
+  },
+  "pluginSection": "Plugin"
  },
  "bulk": {
   "exportExcel": "Excel exportieren",
@@ -1083,6 +1107,64 @@
    "setStock": "Bestand",
    "priceChange": "Prozent (negativ = günstiger)",
    "saleStart": "Prozent Rabatt"
+  }
+ },
+ "texts": {
+  "title": "Shop-Texte",
+  "intro": "Ändern Sie jeden Text des Shops: Seiten, Schaltflächen, Meldungen. Ein leeres Feld behält den Standardtext. Die Vorschau zeigt Änderungen sofort.",
+  "group": "Bereich",
+  "allGroups": "Alle",
+  "search": "Texte suchen…",
+  "onlyChanged": "Nur geänderte Texte ({{count}})",
+  "resetAll": "Diese Sprache zurücksetzen",
+  "placeholderHint": "Teile wie {{name}} und <link>…</link> beibehalten: Der Shop füllt sie aus.",
+  "results": "{{count}} Texte",
+  "none": "Kein Text gefunden.",
+  "reset": "Standardtext",
+  "keepTokens": "Fehlt: {{tokens}}",
+  "more": "Mehr anzeigen (noch {{count}})"
+ },
+ "integrations": {
+  "intro": "Google- und Facebook-Anmeldung für Kunden und DeepL zum Übersetzen von Produkten. Änderungen gelten sofort nach dem Speichern.",
+  "loading": "Wird geladen",
+  "saved": "Gespeichert",
+  "openLogin": "Anmeldeseite öffnen",
+  "copy": "Kopieren",
+  "howTo": "So richten Sie es ein",
+  "secretHint": "Bleibt auf dem Server, nie für Besucher sichtbar. Punkte = gespeichert; zum Ersetzen neu eingeben.",
+  "status": {
+   "on": "An",
+   "off": "Aus",
+   "setup": "Einrichtung nötig"
+  },
+  "google": {
+   "title": "Mit Google anmelden",
+   "text": "Eine Google-Schaltfläche auf den Anmelde- und Registrierungsseiten.",
+   "toggle": "Google-Schaltfläche zeigen",
+   "step1": "Öffnen Sie",
+   "step2": "Anmeldedaten erstellen › OAuth-Client-ID › Webanwendung.",
+   "step3": "Unter „Autorisierte JavaScript-Quellen“ eintragen:",
+   "step4": "Client-ID hier einfügen, Schaltfläche aktivieren und speichern."
+  },
+  "facebook": {
+   "title": "Mit Facebook fortfahren",
+   "text": "Eine Facebook-Schaltfläche auf den Anmelde- und Registrierungsseiten.",
+   "toggle": "Facebook-Schaltfläche zeigen",
+   "step1": "Eine App (Typ „Nutzer authentifizieren“) erstellen auf",
+   "step2": "Produkt „Facebook Login“ hinzufügen und die E-Mail-Berechtigung anfordern.",
+   "step3": "App-Einstellungen › Allgemeines › „App-Domains“ — eintragen:",
+   "step4": "App-ID und App-Geheimcode hier einfügen, App auf „Live“ stellen, Schaltfläche aktivieren und speichern."
+  },
+  "deepl": {
+   "title": "DeepL-Übersetzung",
+   "text": "Wird von „Fehlende übersetzen“ bei Produkten und Kategorien genutzt. Ohne Schlüssel wird der nächste Dienst verwendet.",
+   "key": "DeepL-API-Schlüssel",
+   "fromEnv": "Ein Schlüssel vom Server (.env) wird genutzt. Hier einen eingeben, um ihn zu ersetzen.",
+   "test": "Testen",
+   "works": "Der Schlüssel funktioniert (DeepL API {{plan}}).",
+   "usage": "Zeichen in diesem Monat",
+   "saveToUse": "Speichern, um diesen Schlüssel zu nutzen.",
+   "current": "Übersetzungen nutzen jetzt: {{provider}}"
   }
  }
 }

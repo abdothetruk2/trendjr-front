@@ -7,6 +7,8 @@ import { useToast } from "../../src/context/ToastContext";
 import useLanguage from "../../src/i18n/useLanguage";
 import { FRONTEND_PLUGINS, SLOTS, isPluginEnabled, pluginConfig } from "../../src/plugins";
 import { useSiteSettings } from "../../src/settings/SiteSettingsContext";
+import ImageField from "../../src/components/admin/ImageField";
+import { LANGUAGES } from "../../src/i18n/languages";
 
 // Backend (Node.js) and frontend (React) plugins with the same name are one plugin.
 function mergePlugins(backend, saved) {
@@ -151,8 +153,13 @@ function PluginCard({ plugin, onSaved }) {
           className="grid gap-4 border-t border-slate-100 bg-slate-50/60 p-5 sm:grid-cols-2"
           onSubmit={(e) => { e.preventDefault(); save({ config }); }}
         >
-          {plugin.settings.map((field) => (
-            <SettingInput key={field.key} field={field} value={config[field.key]} onChange={(value) => setConfig((c) => ({ ...c, [field.key]: value }))} />
+          {plugin.settings.map((field, i) => (
+            <React.Fragment key={field.key}>
+              {field.group && field.group !== plugin.settings[i - 1]?.group && (
+                <h3 className="border-b border-slate-200 pb-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-500 sm:col-span-2">{field.group}</h3>
+              )}
+              <SettingInput field={field} value={config[field.key]} onChange={(value) => setConfig((c) => ({ ...c, [field.key]: value }))} />
+            </React.Fragment>
           ))}
           <div className="sm:col-span-2">
             <button type="submit" disabled={busy} className="btn-primary btn-sm"><Save className="h-4 w-4" aria-hidden="true" /> {t("plugins.saveSettings")}</button>
@@ -163,12 +170,49 @@ function PluginCard({ plugin, onSaved }) {
   );
 }
 
+// Text per language: { en, ar, … }
+function LocalizedInput({ field, value, onChange }) {
+  const [lang, setLang] = useState("en");
+  const current = value && typeof value === "object" ? value : { en: typeof value === "string" ? value : "" };
+  const Tag = field.multiline ? "textarea" : "input";
+  return (
+    <div className="sm:col-span-2">
+      <Field label={field.label} hint={field.help}>
+        <div className="mb-1.5 flex flex-wrap gap-1" role="group" aria-label={field.label}>
+          {LANGUAGES.map((l) => (
+            <button key={l.code} type="button" onClick={() => setLang(l.code)} aria-pressed={lang === l.code} className={`rounded-lg px-2 py-1 text-[11px] font-bold ${lang === l.code ? "bg-primary-50 text-primary-700" : "text-slate-500 hover:bg-slate-100"}`}>
+              {l.short}{current[l.code] ? "" : " ·"}
+            </button>
+          ))}
+        </div>
+        <Tag
+          value={current[lang] || ""}
+          onChange={(e) => onChange({ ...current, [lang]: e.target.value })}
+          rows={field.multiline ? 3 : undefined}
+          dir={lang === "ar" ? "rtl" : "ltr"}
+          placeholder={lang !== "en" ? current.en || "" : ""}
+          className="input"
+        />
+      </Field>
+    </div>
+  );
+}
+
 function SettingInput({ field, value, onChange }) {
   if (field.type === "boolean") {
     return <div className="sm:col-span-2"><Toggle checked={Boolean(value)} onChange={onChange} label={field.label} description={field.help} /></div>;
   }
+  if (field.type === "image") {
+    return <div className="sm:col-span-2"><ImageField label={field.label} value={value || ""} onChange={onChange} />{field.help && <p className="mt-1 text-[11px] text-slate-400">{field.help}</p>}</div>;
+  }
+  if (field.type === "localized") return <LocalizedInput field={field} value={value} onChange={onChange} />;
   let control;
-  if (field.type === "textarea") control = <textarea value={value ?? ""} onChange={(e) => onChange(e.target.value)} rows={4} className="input" />;
+  if (field.type === "list") {
+    // One item per line, saved as a list of texts
+    control = <textarea value={Array.isArray(value) ? value.join("\n") : value || ""} onChange={(e) => onChange(e.target.value.split("\n"))} onBlur={(e) => onChange(e.target.value.split("\n").map((x) => x.trim()).filter(Boolean))} rows={4} className="input" />;
+  } else if (field.type === "date") control = <input type="date" value={value || ""} onChange={(e) => onChange(e.target.value)} className="input" dir="ltr" />;
+  else if (field.type === "email") control = <input type="email" value={value || ""} onChange={(e) => onChange(e.target.value)} className="input" dir="ltr" autoComplete="off" />;
+  else if (field.type === "textarea") control = <textarea value={value ?? ""} onChange={(e) => onChange(e.target.value)} rows={4} className="input" />;
   else if (field.type === "select") {
     control = (
       <select value={value ?? ""} onChange={(e) => onChange(e.target.value)} className="input">

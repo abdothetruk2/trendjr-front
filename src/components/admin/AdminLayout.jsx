@@ -2,7 +2,7 @@ import React, { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Package, Boxes, FolderTree, ShoppingCart, Users, TicketPercent, Settings,
-  Menu, Store, LogOut, Loader2, Palette, FileSpreadsheet, Images, Puzzle,
+  Menu, Store, LogOut, Loader2, Palette, FileSpreadsheet, Images, Puzzle, KeyRound,
 } from 'lucide-react';
 import Drawer from '../Drawer';
 import BrandLogo from '../BrandLogo';
@@ -37,6 +37,7 @@ const SECTIONS = [
     items: [
       { to: '/admin/appearance', label: 'appearance', icon: Palette },
       { to: '/admin/plugins', label: 'plugins', icon: Puzzle },
+      { to: '/admin/integrations', label: 'integrations', icon: KeyRound },
     ],
   },
   { title: 'account', items: [{ to: '/admin/settings', label: 'settings', icon: Settings }] },

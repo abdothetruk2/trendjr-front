@@ -41,6 +41,23 @@ export function AuthProvider({ children }) {
         return res.data.user;
     }, []);
 
+    // "Sign in with Google": credential = the ID token from Google (GoogleSignInButton).
+    // Google sign-ins are remembered on this device like "Remember me".
+    const loginWithGoogle = useCallback(async (credential) => {
+        const res = await api.post('/api/auth/google', { credential });
+        saveToken(res.data.token, true);
+        setUser(res.data.user);
+        return res.data;
+    }, []);
+
+    // "Continue with Facebook": accessToken from the Facebook JS SDK (FacebookLoginButton)
+    const loginWithFacebook = useCallback(async (accessToken) => {
+        const res = await api.post('/api/auth/facebook', { accessToken });
+        saveToken(res.data.token, true);
+        setUser(res.data.user);
+        return res.data;
+    }, []);
+
     const register = useCallback(async ({ username, email, password, phone }) => {
         const res = await api.post('/api/auth/register', { username, email, password, phone: phone || undefined });
         saveToken(res.data.token, true);
@@ -63,7 +80,7 @@ export function AuthProvider({ children }) {
     const updateUser = useCallback((nextUser) => setUser(nextUser), []);
 
     return (
-        <AuthContext.Provider value={{ user, checking, login, register, logout, updateUser }}>
+        <AuthContext.Provider value={{ user, checking, login, loginWithGoogle, loginWithFacebook, register, logout, updateUser }}>
             {children}
         </AuthContext.Provider>
     );
