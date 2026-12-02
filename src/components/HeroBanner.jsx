@@ -6,23 +6,6 @@ import useLanguage from "../i18n/useLanguage";
 import { useSiteSettings, useStoreInfo } from "../settings/SiteSettingsContext";
 import { getImageUrl, getText } from "../utils/product";
 
-// Homepage banner. Admin > Appearance > Banner chooses: the built-in design ("default"),
-// your own slides ("custom") or none ("hidden"), and the height on phones / computers.
-export default function HeroBanner(props) {
-  const { settings } = useSiteSettings();
-  const banner = settings.banner;
-  const heights = {
-    "--hero-h-m": `${Number(banner.heightMobile) || 420}px`,
-    "--hero-h-d": `${Number(banner.heightDesktop) || 520}px`,
-  };
-  if (banner.mode === "hidden") return null;
-  const slides = (banner.slides || []).filter((slide) => slide.image);
-  if (banner.mode === "custom" && slides.length) {
-    return <SlideBanner slides={slides} autoplay={banner.autoplay} interval={banner.interval} style={heights} />;
-  }
-  return <DefaultBanner {...props} style={heights} />;
-}
-
 // The store's own banner picture (public/banner*.webp, 1744 × 504: the original picture
 // without its white strip). Under it, that strip as real buttons (address, shop, newest,
 // shipping, inspection) whose texts follow the visitor's language and can be changed in
@@ -59,7 +42,7 @@ function DefaultBanner({ onShopNow }) {
   const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500";
   return (
     <section
-      className="mx-auto w-full max-w-5xl overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-purple-900/10 sm:rounded-3xl"
+      className="mx-auto overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-purple-900/10 sm:rounded-3xl"
       aria-labelledby="hero-title"
     >
       <h1 id="hero-title" className="sr-only" dir={dir} lang={lang}>{t("hero.srTitle")}</h1>
@@ -249,4 +232,20 @@ function SlideBanner({ slides, autoplay, interval, style }) {
       )}
     </section>
   );
+}
+
+
+export default function HeroBanner(props) {
+  const { settings } = useSiteSettings();
+  const banner = settings.banner;
+  const heights = {
+    "--hero-h-m": `${Number(banner.heightMobile) || 420}px`,
+    "--hero-h-d": `${Number(banner.heightDesktop) || 520}px`,
+  };
+  if (banner.mode === "hidden") return null;
+  const slides = (banner.slides || []).filter((slide) => slide.image);
+  if (banner.mode === "custom" && slides.length) {
+    return <SlideBanner slides={slides} autoplay={banner.autoplay} interval={banner.interval} style={heights} />;
+  }
+  return <DefaultBanner {...props} style={heights} />;
 }

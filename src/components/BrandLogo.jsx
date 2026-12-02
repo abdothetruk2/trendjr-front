@@ -13,7 +13,7 @@ export default function BrandLogo({ size = 'md', subtitle = null, className = ''
   const custom = Boolean(logo);
   const height = Math.round((Number(logoHeight) || 40) * (size === 'sm' ? 0.85 : 1));
   const name = siteName?.trim();
-
+  
   return (
     <span className={`flex min-w-0 items-center gap-2 ${className}`}>
       {custom ? (
