@@ -8,7 +8,14 @@ import { usePageMeta } from "../src/i18n/seo";
 import { useAuthOptions } from "../src/components/GoogleSignInButton";
 import SocialLogin from "../src/components/SocialLogin";
 import { PluginSlot } from "../src/plugins";
+import { Trans } from "react-i18next";
 import i18n from "../src/i18n";
+
+// Terms and privacy policy, opened in a new tab so the form stays filled in
+const LEGAL_LINKS = {
+  terms: <Link to="/terms" target="_blank" className="font-bold text-primary-600 hover:underline" />,
+  privacy: <Link to="/privacy" target="_blank" className="font-bold text-primary-600 hover:underline" />,
+};
 
 const MIN_PASSWORD = 8; // same rule as the backend
 
@@ -133,7 +140,7 @@ export default function RegisterPage() {
               <input name="confirm" type="password" value={form.confirm} onChange={update} autoComplete="new-password" className="input mt-2" placeholder={t("register.confirmPlaceholder")} />
             </label>
             <label className="flex items-start gap-2 text-xs leading-5 text-slate-500">
-              <input name="terms" type="checkbox" checked={form.terms} onChange={update} className="mt-1 accent-primary" /> {t("register.agree")}
+              <input name="terms" type="checkbox" checked={form.terms} onChange={update} className="mt-1 accent-primary" /> <span><Trans i18nKey="register.agree" components={LEGAL_LINKS} /></span>
             </label>
             <button type="submit" disabled={submitting} className="btn-primary w-full py-3.5">
               {submitting ? <><Loader2 size={17} className="animate-spin" /> {t("register.creating")}</> : <>{t("footer.createAccount")} <ArrowRight size={17} /></>}

@@ -448,3 +448,17 @@ html[lang="ar"] body {
   direction: ltr;
   text-align: right;
 }
+
+/* Google AdSense: no ads on checkout, cart, account and legal pages, or for admins
+   (src/utils/adsense.js sets the class; the ad code stays loaded in the single-page app) */
+html.no-ads ins.adsbygoogle,
+html.no-ads .google-auto-placed {
+  display: none !important;
+}
+
+/* Printing a legal page or a receipt: only the page content */
+@media print {
+  header, footer, [data-print-hide] {
+    display: none !important;
+  }
+}

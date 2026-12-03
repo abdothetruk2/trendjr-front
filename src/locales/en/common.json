@@ -81,7 +81,15 @@
   "cod": "Cash on delivery",
   "freeShipping": "Free shipping",
   "followUs": "Follow us",
-  "links": "Links"
+  "links": "Links",
+  "withdraw": "Withdraw from contract",
+  "imprint": "Legal notice",
+  "privacy": "Privacy policy",
+  "terms": "Terms & conditions",
+  "withdrawalPolicy": "Withdrawal policy",
+  "cookieSettings": "Cookie settings",
+  "legal": "Legal",
+  "whatsapp": "Chat on WhatsApp"
  },
  "menu": {
   "shopAll": "Shop all products",
@@ -334,7 +342,9 @@
   "facebookUnavailable": "Facebook sign-in could not load. Check your connection or ad blocker, or use your username.",
   "googleSignin": "Continue with Google",
   "googleSignup": "Sign up with Google",
-  "lastUsed": "Last used"
+  "lastUsed": "Last used",
+  "clickAgain": "Connected. Click the button again to continue.",
+  "socialPrivacy": "These sign-in services are only contacted after you click their button. <privacy>Privacy policy</privacy>"
  },
  "deals": {
   "flashTitle": "Flash Deals",
@@ -506,7 +516,7 @@
    "title": "Payments",
    "methods": {
     "q": "Which payment methods are available?",
-    "a": "You pay in cash when your order is delivered (cash on delivery). Card payments are not available yet."
+    "a": "At checkout you see the payment methods we offer right now, for example cash on delivery, bank transfer, card, Apple Pay, Google Pay, PayPal, Klarna, SEPA Direct Debit, iDEAL or Bancontact. Online payments are made on the secure page of our payment provider (Stripe, PayPal or Mollie)."
    },
    "coupon": {
     "q": "Can I use a coupon code?",
@@ -514,18 +524,18 @@
    },
    "safe": {
     "q": "Is my information safe?",
-    "a": "The site uses an encrypted connection, and because you pay on delivery we never ask for your card details."
+    "a": "The site uses an encrypted connection. You enter card and bank details only on the payment provider's secure page: we never see or store them."
    }
   },
   "returns": {
    "title": "Returns & refunds",
    "request": {
     "q": "How do I request a return?",
-    "a": "<contact>Contact our support team</contact> with your order number and the reason for the return, and we'll explain the next steps."
+    "a": "Use <withdraw>Withdraw from contract</withdraw> (also at the bottom of every page): enter your order number, name and email and confirm. You can also <contact>contact our support team</contact>. Details are in our <policy>withdrawal policy</policy>."
    },
    "refund": {
     "q": "When will I receive my refund?",
-    "a": "Our support team confirms the timing once your return has been checked."
+    "a": "If you withdraw from the contract, we refund all payments we received from you, including standard delivery costs, within 14 days of receiving your withdrawal, using the same payment method. We may wait until the goods are back or you have shown that you sent them."
    }
   },
   "orders": {
@@ -627,7 +637,8 @@
   "moreQuestions": "More questions? See the <faq>FAQ</faq> or <contact>contact us</contact>.",
   "mayLike": "You may also like",
   "similar": "Similar products",
-  "viewAll": "View all"
+  "viewAll": "View all",
+  "shareFacebook": "Share on Facebook"
  },
  "cartPage": {
   "title": "Shopping cart",
@@ -708,7 +719,25 @@
   "placing": "Placing your order…",
   "place": "Place order · {{total}}",
   "payOnArrival": "You pay in cash when the order arrives",
-  "protection": "Buyer protection applies to eligible orders."
+  "protection": "Buyer protection applies to eligible orders.",
+  "chooseMethod": "Please choose a payment method.",
+  "loadingMethods": "Loading payment methods",
+  "noMethods": "No payment method is available right now. Please try again later or contact us.",
+  "vatIncluded": "incl. VAT",
+  "vatSmallBusiness": "No VAT is charged (small business, § 19 UStG).",
+  "deliveryTime": "Delivery time: {{min}}–{{max}} days",
+  "legalNotice": "By placing your order you accept our <terms>terms and conditions</terms>. Please note our <privacy>privacy policy</privacy> and <withdrawal>withdrawal policy</withdrawal>.",
+  "placeOrder": "Buy now",
+  "toPayment": "Opening the payment page…",
+  "after": {
+   "cash": "You pay in cash when the order arrives.",
+   "card": "You pay by card.",
+   "bankTransfer": "You'll see our bank details right after ordering.",
+   "stripe": "Next you pay on Stripe's secure payment page.",
+   "paypal": "Next you pay on PayPal's secure page.",
+   "mollie": "Next you pay on Mollie's secure payment page.",
+   "other": ""
+  }
  },
  "login": {
   "metaTitle": "Sign in",
@@ -726,14 +755,14 @@
   "signingIn": "Signing in…",
   "noAccount": "Don't have an account?",
   "createOne": "Create one",
-  "terms": "By continuing, you agree to our Terms of Service and Privacy Policy."
+  "terms": "Our <terms>terms and conditions</terms> apply. How we handle your data: <privacy>privacy policy</privacy>."
  },
  "register": {
   "title": "Create your account",
   "usernameRequired": "Please choose a username.",
   "passwordMin_one": "Password must be at least {{count}} character.",
   "passwordMin_other": "Password must be at least {{count}} characters.",
-  "acceptTerms": "Please accept the Terms of Service and Privacy Policy.",
+  "acceptTerms": "Please accept the terms and conditions.",
   "sideTitle": "Make room for great finds.",
   "sideText": "Create an account to save products, follow your orders, and enjoy a smoother shopping experience.",
   "sideFooter": "It only takes a moment to get started.",
@@ -745,7 +774,7 @@
   "passwordPlaceholder_other": "At least {{count}} characters",
   "confirm": "Confirm password",
   "confirmPlaceholder": "Repeat your password",
-  "agree": "I agree to the Terms of Service and Privacy Policy.",
+  "agree": "I accept the <terms>terms and conditions</terms>. I have read the <privacy>privacy policy</privacy>.",
   "creating": "Creating account…",
   "haveAccount": "Already have an account?",
   "closed": "New accounts are not accepted right now. Existing customers can still sign in."
@@ -812,7 +841,31 @@
   "payment": "Payment",
   "card": "Card",
   "note": "Your note",
-  "cancelHint": "You can cancel until the order is being prepared."
+  "cancelHint": "You can cancel until the order is being prepared.",
+  "payTitle": "Complete your payment",
+  "payText": "Your order is reserved until it is paid ({{method}}).",
+  "payBy": "Please pay by {{time}}; after that the order is cancelled automatically.",
+  "payNow": "Pay now",
+  "payWith": "Pay with {{method}}",
+  "bankTitle": "Please transfer the amount",
+  "bankText": "Transfer the total within {{days}} days. We ship your order as soon as the payment has arrived.",
+  "bankHolder": "Account holder",
+  "bankName": "Bank",
+  "bankAmount": "Amount",
+  "bankReference": "Payment reference",
+  "bankContact": "Please contact us for our bank details.",
+  "thanksBank": "Please transfer the amount using the bank details below. We ship as soon as the payment has arrived.",
+  "thanksOnline": "Your order is reserved. Please complete the payment.",
+  "thanksPaid": "Your payment has been received. We'll prepare your order now.",
+  "checkingPayment": "Checking your payment…",
+  "paidTitle": "Payment received",
+  "paidText": "Thank you! Your payment has been received and we'll prepare your order.",
+  "payCancelledTitle": "Payment cancelled",
+  "payFailedTitle": "The payment wasn't completed",
+  "payRetryText": "Your order is still reserved. You can pay now or choose another payment method below.",
+  "processing": "Your payment is being processed (with SEPA Direct Debit or bank transfer this can take a few days). We'll update your order as soon as it's confirmed.",
+  "withdrawalReceived": "Your withdrawal declaration for this order was received on {{date}}.",
+  "withdrawHint": "Changed your mind? As a consumer you can withdraw from the contract within 14 days of delivery."
  },
  "app": {
   "loadingPage": "Loading the page…",
@@ -830,5 +883,82 @@
   "staff": "Staff sign-in",
   "adminNote": "Maintenance mode is on: shoppers see the maintenance page.",
   "change": "Change"
+ },
+ "payment": {
+  "methods": {
+   "cash": "Cash on delivery",
+   "card": "Card",
+   "bankTransfer": "Bank transfer (prepayment)",
+   "stripe": "Card, Apple Pay, Google Pay & more",
+   "paypal": "PayPal",
+   "mollie": "iDEAL, Bancontact, Klarna & more",
+   "other": "Other"
+  },
+  "hints": {
+   "cash": "Pay in cash when your order arrives.",
+   "card": "Card payment.",
+   "bankTransfer": "Transfer the amount after ordering; we ship as soon as it has arrived.",
+   "stripe": "Credit or debit card, Apple Pay, Google Pay, Klarna, SEPA Direct Debit and more, on Stripe's secure payment page.",
+   "paypal": "Pay with your PayPal account, Pay Later or by card, on PayPal's secure page.",
+   "mollie": "Card, PayPal, SEPA Direct Debit, Klarna, iDEAL, Bancontact, EPS, Przelewy24 and more, on Mollie's secure payment page.",
+   "other": ""
+  },
+  "short": {
+   "cash": "Cash on delivery",
+   "card": "Card",
+   "bankTransfer": "Bank transfer",
+   "stripe": "Card · Apple Pay · Google Pay",
+   "paypal": "PayPal",
+   "mollie": "iDEAL · Klarna · more",
+   "other": "Other"
+  },
+  "testMode": "Test mode"
+ },
+ "withdrawal": {
+  "intro": "Fill in the details below and click “Confirm withdrawal”. You don't need to give a reason.",
+  "orderNumber": "Order number",
+  "orderHint": "You'll find it in your order confirmation.",
+  "orderHintSignedIn": "Pick one of your orders or type the number.",
+  "name": "Your name",
+  "email": "Email address",
+  "emailHint": "The email address you ordered with. We send the acknowledgement of receipt there.",
+  "emailHintSignedIn": "We send the acknowledgement of receipt to this address.",
+  "itemsOptional": "Which items? (optional)",
+  "items": "Items",
+  "itemsHint": "Leave empty to withdraw from the whole order. To withdraw from part of it, name the items.",
+  "wholeOrder": "The whole order",
+  "submit": "Confirm withdrawal",
+  "receiptTitle": "Acknowledgement of receipt",
+  "receiptText": "Your withdrawal declaration was received by us on {{date}} at {{time}}.",
+  "receiptEmailed": "We have also sent this acknowledgement to {{email}}.",
+  "receiptSave": "Please print or save this acknowledgement for your records.",
+  "print": "Print or save",
+  "another": "Withdraw from another order",
+  "received": "Received",
+  "signInOptional": "Sign in to pick from your orders (optional)",
+  "alternative": "You can also tell us by email or letter that you are withdrawing; see the withdrawal policy below.",
+  "errors": {
+   "orderNumber": "Enter your order number.",
+   "name": "Enter your name."
+  }
+ },
+ "legal": {
+  "fields": {
+   "companyName": "company name (Legal details)",
+   "address": "address",
+   "email": "email",
+   "phone": "phone"
+  },
+  "adminMissing": "Only admins see this: these pages are missing details: {{fields}}.",
+  "adminFix": "Fill them in",
+  "documentLanguage": "Language of this page",
+  "print": "Print",
+  "loadError": "This page could not be loaded. Please reload it.",
+  "translationNotice": "This English version is a translation for your convenience. Only the German version is legally binding."
+ },
+ "chat": {
+  "message": "Hello! I have a question:",
+  "whatsapp": "Chat with us on WhatsApp",
+  "label": "Chat with us"
  }
 }

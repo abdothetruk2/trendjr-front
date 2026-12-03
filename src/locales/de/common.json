@@ -81,7 +81,15 @@
   "cod": "Zahlung bei Lieferung",
   "freeShipping": "Kostenloser Versand",
   "followUs": "Folge uns",
-  "links": "Links"
+  "links": "Links",
+  "withdraw": "Vertrag widerrufen",
+  "imprint": "Impressum",
+  "privacy": "Datenschutzerklärung",
+  "terms": "AGB",
+  "withdrawalPolicy": "Widerrufsbelehrung",
+  "cookieSettings": "Cookie-Einstellungen",
+  "legal": "Rechtliches",
+  "whatsapp": "Per WhatsApp schreiben"
  },
  "menu": {
   "shopAll": "Alle Produkte",
@@ -334,7 +342,9 @@
   "facebookUnavailable": "Facebook-Anmeldung konnte nicht geladen werden. Prüfen Sie Verbindung oder Werbeblocker, oder nutzen Sie Ihren Benutzernamen.",
   "googleSignin": "Mit Google fortfahren",
   "googleSignup": "Mit Google registrieren",
-  "lastUsed": "Zuletzt verwendet"
+  "lastUsed": "Zuletzt verwendet",
+  "clickAgain": "Verbunden. Klicke den Button erneut, um fortzufahren.",
+  "socialPrivacy": "Diese Anmeldedienste werden erst kontaktiert, wenn du auf ihren Button klickst. <privacy>Datenschutzerklärung</privacy>"
  },
  "deals": {
   "flashTitle": "Blitzangebote",
@@ -506,7 +516,7 @@
    "title": "Zahlung",
    "methods": {
     "q": "Welche Zahlungsarten gibt es?",
-    "a": "Du bezahlst bar, wenn deine Bestellung geliefert wird (Zahlung bei Lieferung). Kartenzahlung ist noch nicht verfügbar."
+    "a": "An der Kasse siehst du die Zahlungsarten, die wir gerade anbieten, zum Beispiel Zahlung bei Lieferung, Überweisung, Karte, Apple Pay, Google Pay, PayPal, Klarna, SEPA-Lastschrift, iDEAL oder Bancontact. Online-Zahlungen erfolgen auf der sicheren Seite unseres Zahlungsdienstleisters (Stripe, PayPal oder Mollie)."
    },
    "coupon": {
     "q": "Kann ich einen Gutscheincode verwenden?",
@@ -514,18 +524,18 @@
    },
    "safe": {
     "q": "Sind meine Daten sicher?",
-    "a": "Die Seite nutzt eine verschlüsselte Verbindung, und da du bei Lieferung bezahlst, fragen wir nie nach deinen Kartendaten."
+    "a": "Die Seite nutzt eine verschlüsselte Verbindung. Karten- und Bankdaten gibst du nur auf der sicheren Seite des Zahlungsdienstleisters ein: Wir sehen und speichern sie nicht."
    }
   },
   "returns": {
    "title": "Rücksendungen & Erstattungen",
    "request": {
     "q": "Wie beantrage ich eine Rücksendung?",
-    "a": "<contact>Kontaktiere unser Support-Team</contact> mit deiner Bestellnummer und dem Grund für die Rücksendung – wir erklären dir die nächsten Schritte."
+    "a": "Nutze <withdraw>Vertrag widerrufen</withdraw> (auch unten auf jeder Seite): Bestellnummer, Name und E-Mail eingeben und bestätigen. Du kannst auch <contact>unseren Support kontaktieren</contact>. Einzelheiten stehen in der <policy>Widerrufsbelehrung</policy>."
    },
    "refund": {
     "q": "Wann erhalte ich meine Erstattung?",
-    "a": "Unser Support-Team bestätigt den Zeitpunkt, sobald deine Rücksendung geprüft wurde."
+    "a": "Wenn du den Vertrag widerrufst, erstatten wir dir alle Zahlungen, die wir von dir erhalten haben, einschließlich der Standard-Lieferkosten, spätestens binnen 14 Tagen ab Eingang deines Widerrufs, mit demselben Zahlungsmittel. Wir können die Erstattung verweigern, bis wir die Ware zurückerhalten haben oder du nachgewiesen hast, dass du sie zurückgesandt hast."
    }
   },
   "orders": {
@@ -627,7 +637,8 @@
   "moreQuestions": "Weitere Fragen? Sieh dir die <faq>FAQ</faq> an oder <contact>kontaktiere uns</contact>.",
   "mayLike": "Das könnte dir auch gefallen",
   "similar": "Ähnliche Produkte",
-  "viewAll": "Alle ansehen"
+  "viewAll": "Alle ansehen",
+  "shareFacebook": "Auf Facebook teilen"
  },
  "cartPage": {
   "title": "Warenkorb",
@@ -708,7 +719,25 @@
   "placing": "Deine Bestellung wird aufgegeben…",
   "place": "Bestellen · {{total}}",
   "payOnArrival": "Du bezahlst bar, wenn die Bestellung ankommt",
-  "protection": "Käuferschutz gilt für berechtigte Bestellungen."
+  "protection": "Käuferschutz gilt für berechtigte Bestellungen.",
+  "chooseMethod": "Bitte wähle eine Zahlungsart.",
+  "loadingMethods": "Zahlungsarten werden geladen",
+  "noMethods": "Zurzeit ist keine Zahlungsart verfügbar. Bitte versuche es später erneut oder kontaktiere uns.",
+  "vatIncluded": "inkl. MwSt.",
+  "vatSmallBusiness": "Kein Ausweis der Umsatzsteuer (Kleinunternehmer, § 19 UStG).",
+  "deliveryTime": "Lieferzeit: {{min}}–{{max}} Tage",
+  "legalNotice": "Mit deiner Bestellung akzeptierst du unsere <terms>AGB</terms>. Bitte beachte unsere <privacy>Datenschutzerklärung</privacy> und <withdrawal>Widerrufsbelehrung</withdrawal>.",
+  "placeOrder": "Zahlungspflichtig bestellen",
+  "toPayment": "Zahlungsseite wird geöffnet …",
+  "after": {
+   "cash": "Du bezahlst bar bei Lieferung.",
+   "card": "Du bezahlst per Karte.",
+   "bankTransfer": "Die Bankverbindung siehst du direkt nach der Bestellung.",
+   "stripe": "Danach bezahlst du auf der sicheren Zahlungsseite von Stripe.",
+   "paypal": "Danach bezahlst du auf der sicheren Seite von PayPal.",
+   "mollie": "Danach bezahlst du auf der sicheren Zahlungsseite von Mollie.",
+   "other": ""
+  }
  },
  "login": {
   "metaTitle": "Anmelden",
@@ -726,14 +755,14 @@
   "signingIn": "Anmeldung läuft…",
   "noAccount": "Noch kein Konto?",
   "createOne": "Jetzt erstellen",
-  "terms": "Mit dem Fortfahren akzeptierst du unsere Nutzungsbedingungen und Datenschutzerklärung."
+  "terms": "Es gelten unsere <terms>AGB</terms>. Wie wir mit deinen Daten umgehen: <privacy>Datenschutzerklärung</privacy>."
  },
  "register": {
   "title": "Konto erstellen",
   "usernameRequired": "Bitte wähle einen Benutzernamen.",
   "passwordMin_one": "Das Passwort muss mindestens {{count}} Zeichen lang sein.",
   "passwordMin_other": "Das Passwort muss mindestens {{count}} Zeichen lang sein.",
-  "acceptTerms": "Bitte akzeptiere die Nutzungsbedingungen und die Datenschutzerklärung.",
+  "acceptTerms": "Bitte akzeptiere die AGB.",
   "sideTitle": "Mach Platz für tolle Funde.",
   "sideText": "Erstelle ein Konto, um Produkte zu speichern, deine Bestellungen zu verfolgen und entspannter einzukaufen.",
   "sideFooter": "Der Start dauert nur einen Moment.",
@@ -745,7 +774,7 @@
   "passwordPlaceholder_other": "Mindestens {{count}} Zeichen",
   "confirm": "Passwort bestätigen",
   "confirmPlaceholder": "Passwort wiederholen",
-  "agree": "Ich akzeptiere die Nutzungsbedingungen und die Datenschutzerklärung.",
+  "agree": "Ich akzeptiere die <terms>AGB</terms>. Die <privacy>Datenschutzerklärung</privacy> habe ich gelesen.",
   "creating": "Konto wird erstellt…",
   "haveAccount": "Du hast schon ein Konto?",
   "closed": "Derzeit werden keine neuen Konten angenommen. Bestehende Kunden können sich weiterhin anmelden."
@@ -812,7 +841,31 @@
   "payment": "Zahlung",
   "card": "Karte",
   "note": "Deine Anmerkung",
-  "cancelHint": "Du kannst stornieren, bis die Bestellung vorbereitet wird."
+  "cancelHint": "Du kannst stornieren, bis die Bestellung vorbereitet wird.",
+  "payTitle": "Zahlung abschließen",
+  "payText": "Deine Bestellung ist reserviert, bis sie bezahlt ist ({{method}}).",
+  "payBy": "Bitte bezahle bis {{time}}; danach wird die Bestellung automatisch storniert.",
+  "payNow": "Jetzt bezahlen",
+  "payWith": "Mit {{method}} bezahlen",
+  "bankTitle": "Bitte überweise den Betrag",
+  "bankText": "Überweise den Gesamtbetrag innerhalb von {{days}} Tagen. Wir versenden deine Bestellung, sobald die Zahlung eingegangen ist.",
+  "bankHolder": "Kontoinhaber",
+  "bankName": "Bank",
+  "bankAmount": "Betrag",
+  "bankReference": "Verwendungszweck",
+  "bankContact": "Bitte kontaktiere uns für unsere Bankverbindung.",
+  "thanksBank": "Bitte überweise den Betrag an die Bankverbindung unten. Wir versenden, sobald die Zahlung eingegangen ist.",
+  "thanksOnline": "Deine Bestellung ist reserviert. Bitte schließe die Zahlung ab.",
+  "thanksPaid": "Deine Zahlung ist eingegangen. Wir bereiten deine Bestellung jetzt vor.",
+  "checkingPayment": "Deine Zahlung wird geprüft …",
+  "paidTitle": "Zahlung eingegangen",
+  "paidText": "Danke! Deine Zahlung ist eingegangen und wir bereiten deine Bestellung vor.",
+  "payCancelledTitle": "Zahlung abgebrochen",
+  "payFailedTitle": "Die Zahlung wurde nicht abgeschlossen",
+  "payRetryText": "Deine Bestellung ist weiterhin reserviert. Du kannst jetzt bezahlen oder unten eine andere Zahlungsart wählen.",
+  "processing": "Deine Zahlung wird bearbeitet (bei SEPA-Lastschrift oder Überweisung kann das einige Tage dauern). Wir aktualisieren deine Bestellung, sobald sie bestätigt ist.",
+  "withdrawalReceived": "Deine Widerrufserklärung zu dieser Bestellung ist am {{date}} eingegangen.",
+  "withdrawHint": "Anders entschieden? Als Verbraucher kannst du den Vertrag innerhalb von 14 Tagen nach Erhalt der Ware widerrufen."
  },
  "app": {
   "loadingPage": "Seite wird geladen…",
@@ -830,5 +883,82 @@
   "staff": "Anmeldung für Mitarbeiter",
   "adminNote": "Der Wartungsmodus ist an: Kunden sehen die Wartungsseite.",
   "change": "Ändern"
+ },
+ "payment": {
+  "methods": {
+   "cash": "Zahlung bei Lieferung",
+   "card": "Karte",
+   "bankTransfer": "Überweisung (Vorkasse)",
+   "stripe": "Karte, Apple Pay, Google Pay & mehr",
+   "paypal": "PayPal",
+   "mollie": "Klarna, SEPA-Lastschrift, iDEAL & mehr",
+   "other": "Sonstige"
+  },
+  "hints": {
+   "cash": "Du bezahlst bar, wenn deine Bestellung ankommt.",
+   "card": "Kartenzahlung.",
+   "bankTransfer": "Du überweist den Betrag nach der Bestellung; wir versenden, sobald er eingegangen ist.",
+   "stripe": "Kredit- oder Debitkarte, Apple Pay, Google Pay, Klarna, SEPA-Lastschrift und mehr – auf der sicheren Zahlungsseite von Stripe.",
+   "paypal": "Mit deinem PayPal-Konto, „Später bezahlen“ oder per Karte – auf der sicheren Seite von PayPal.",
+   "mollie": "Karte, PayPal, SEPA-Lastschrift, Klarna, iDEAL, Bancontact, EPS, Przelewy24 und mehr – auf der sicheren Zahlungsseite von Mollie.",
+   "other": ""
+  },
+  "short": {
+   "cash": "Zahlung bei Lieferung",
+   "card": "Karte",
+   "bankTransfer": "Vorkasse",
+   "stripe": "Karte · Apple Pay · Google Pay",
+   "paypal": "PayPal",
+   "mollie": "Klarna · SEPA · mehr",
+   "other": "Sonstige"
+  },
+  "testMode": "Testmodus"
+ },
+ "withdrawal": {
+  "intro": "Fülle die Angaben unten aus und klicke auf „Widerruf bestätigen“. Eine Begründung ist nicht nötig.",
+  "orderNumber": "Bestellnummer",
+  "orderHint": "Du findest sie in deiner Bestellbestätigung.",
+  "orderHintSignedIn": "Wähle eine deiner Bestellungen oder gib die Nummer ein.",
+  "name": "Dein Name",
+  "email": "E-Mail-Adresse",
+  "emailHint": "Die E-Mail-Adresse, mit der du bestellt hast. Dorthin senden wir die Eingangsbestätigung.",
+  "emailHintSignedIn": "An diese Adresse senden wir die Eingangsbestätigung.",
+  "itemsOptional": "Welche Artikel? (optional)",
+  "items": "Artikel",
+  "itemsHint": "Leer lassen, um die ganze Bestellung zu widerrufen. Für einen Teil der Bestellung nenne die Artikel.",
+  "wholeOrder": "Die ganze Bestellung",
+  "submit": "Widerruf bestätigen",
+  "receiptTitle": "Eingangsbestätigung",
+  "receiptText": "Deine Widerrufserklärung ist am {{date}} um {{time}} bei uns eingegangen.",
+  "receiptEmailed": "Diese Eingangsbestätigung haben wir dir auch an {{email}} gesendet.",
+  "receiptSave": "Bitte drucke oder speichere diese Eingangsbestätigung für deine Unterlagen.",
+  "print": "Drucken oder speichern",
+  "another": "Weitere Bestellung widerrufen",
+  "received": "Eingegangen",
+  "signInOptional": "Anmelden, um aus deinen Bestellungen zu wählen (optional)",
+  "alternative": "Du kannst uns deinen Widerruf auch per E-Mail oder Brief mitteilen; siehe die Widerrufsbelehrung unten.",
+  "errors": {
+   "orderNumber": "Gib deine Bestellnummer ein.",
+   "name": "Gib deinen Namen ein."
+  }
+ },
+ "legal": {
+  "fields": {
+   "companyName": "Firmenname (Rechtliche Angaben)",
+   "address": "Adresse",
+   "email": "E-Mail",
+   "phone": "Telefon"
+  },
+  "adminMissing": "Nur für Admins sichtbar: Diesen Seiten fehlen Angaben: {{fields}}.",
+  "adminFix": "Jetzt ergänzen",
+  "documentLanguage": "Sprache dieser Seite",
+  "print": "Drucken",
+  "loadError": "Diese Seite konnte nicht geladen werden. Bitte lade sie neu.",
+  "translationNotice": "Diese englische Fassung ist eine Übersetzung. Rechtlich verbindlich ist nur die deutsche Fassung."
+ },
+ "chat": {
+  "message": "Hallo! Ich habe eine Frage:",
+  "whatsapp": "Schreib uns per WhatsApp",
+  "label": "Schreib uns"
  }
 }

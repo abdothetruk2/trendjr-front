@@ -6,7 +6,8 @@ export { DEFAULT_SETTINGS };
 // colors (Tailwind v4 reads them from CSS variables), fonts, text size, roundness,
 // favicon and the admin's custom code.
 
-// Fonts offered in the dashboard (any Google Font name can also be typed in)
+// Fonts offered in the dashboard (any Google Fonts name can also be typed in; they load
+// from Bunny Fonts, which serves the same fonts without logging visitors)
 export const FONT_CHOICES = [
   'Plus Jakarta Sans', 'Inter', 'Poppins', 'Montserrat', 'Roboto', 'Open Sans', 'Lato', 'Nunito',
   'DM Sans', 'Manrope', 'Outfit', 'Work Sans', 'Rubik', 'Raleway', 'Playfair Display', 'Merriweather',
@@ -89,7 +90,7 @@ function ensureFont(name) {
   const link = document.createElement('link');
   link.id = id;
   link.rel = 'stylesheet';
-  link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(name).replace(/%20/g, '+')}:wght@400;500;600;700;800&display=swap`;
+  link.href = `https://fonts.bunny.net/css2?family=${encodeURIComponent(name).replace(/%20/g, '+')}:wght@400;500;600;700;800&display=swap`;
   document.head.appendChild(link);
 }
 

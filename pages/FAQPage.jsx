@@ -17,6 +17,8 @@ const SECTIONS = [
 const LINKS = {
   orders: <Link to="/orders" className="font-bold text-primary-600" />,
   contact: <Link to="/contact" className="font-bold text-primary-600" />,
+  withdraw: <Link to="/withdrawal#withdraw" className="font-bold text-primary-600" />,
+  policy: <Link to="/withdrawal" className="font-bold text-primary-600" />,
 };
 
 function Question({ q, children, open = false }) {

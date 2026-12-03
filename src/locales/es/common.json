@@ -83,7 +83,15 @@
   "cod": "Pago contra reembolso",
   "freeShipping": "Envío gratis",
   "followUs": "Síguenos",
-  "links": "Enlaces"
+  "links": "Enlaces",
+  "withdraw": "Desistir del contrato",
+  "imprint": "Aviso legal",
+  "privacy": "Política de privacidad",
+  "terms": "Condiciones generales",
+  "withdrawalPolicy": "Política de desistimiento",
+  "cookieSettings": "Configuración de cookies",
+  "legal": "Legal",
+  "whatsapp": "Escríbenos por WhatsApp"
  },
  "menu": {
   "shopAll": "Todos los productos",
@@ -340,7 +348,9 @@
   "facebookUnavailable": "No se pudo cargar el inicio de sesión con Facebook. Revisa tu conexión o bloqueador de anuncios, o usa tu nombre de usuario.",
   "googleSignin": "Continuar con Google",
   "googleSignup": "Registrarse con Google",
-  "lastUsed": "Usado la última vez"
+  "lastUsed": "Usado la última vez",
+  "clickAgain": "Conectado. Vuelve a hacer clic en el botón para continuar.",
+  "socialPrivacy": "Estos servicios de inicio de sesión solo se contactan cuando haces clic en su botón. <privacy>Política de privacidad</privacy>"
  },
  "deals": {
   "flashTitle": "Ofertas flash",
@@ -513,7 +523,7 @@
    "title": "Pagos",
    "methods": {
     "q": "¿Qué métodos de pago hay?",
-    "a": "Pagas en efectivo cuando recibes tu pedido (pago contra reembolso). El pago con tarjeta aún no está disponible."
+    "a": "En el pago ves los métodos que ofrecemos en este momento, por ejemplo pago contra reembolso, transferencia, tarjeta, Apple Pay, Google Pay, PayPal, Klarna, domiciliación SEPA, iDEAL o Bancontact. Los pagos en línea se hacen en la página segura de nuestro proveedor de pagos (Stripe, PayPal o Mollie)."
    },
    "coupon": {
     "q": "¿Puedo usar un código de cupón?",
@@ -521,18 +531,18 @@
    },
    "safe": {
     "q": "¿Están seguros mis datos?",
-    "a": "El sitio usa una conexión cifrada y, como pagas al recibir el pedido, nunca te pedimos los datos de tu tarjeta."
+    "a": "El sitio usa una conexión cifrada. Introduces los datos de tarjeta y bancarios solo en la página segura del proveedor de pagos: nosotros no los vemos ni los guardamos."
    }
   },
   "returns": {
    "title": "Devoluciones y reembolsos",
    "request": {
     "q": "¿Cómo solicito una devolución?",
-    "a": "<contact>Contacta con nuestro equipo de soporte</contact> con tu número de pedido y el motivo de la devolución, y te explicaremos los siguientes pasos."
+    "a": "Usa <withdraw>Desistir del contrato</withdraw> (también al pie de cada página): introduce tu número de pedido, nombre y correo y confirma. También puedes <contact>contactar con nuestro equipo de soporte</contact>. Los detalles están en nuestra <policy>política de desistimiento</policy>."
    },
    "refund": {
     "q": "¿Cuándo recibiré mi reembolso?",
-    "a": "Nuestro equipo de soporte confirma el plazo una vez revisada tu devolución."
+    "a": "Si desistes del contrato, te reembolsamos todos los pagos recibidos, incluidos los gastos de envío estándar, en un plazo máximo de 14 días desde que recibamos tu desistimiento, con el mismo medio de pago. Podemos esperar a recibir los artículos o a que demuestres que los has enviado."
    }
   },
   "orders": {
@@ -636,7 +646,8 @@
   "similar": "Productos similares",
   "viewAll": "Ver todo",
   "lowStock_many": "Solo quedan {{count}} en stock — pídelo pronto",
-  "rewardPoints_many": "Gana {{formatted}} puntos de recompensa con este artículo"
+  "rewardPoints_many": "Gana {{formatted}} puntos de recompensa con este artículo",
+  "shareFacebook": "Compartir en Facebook"
  },
  "cartPage": {
   "title": "Carrito de compra",
@@ -721,7 +732,25 @@
   "place": "Realizar pedido · {{total}}",
   "payOnArrival": "Pagas en efectivo cuando llegue el pedido",
   "protection": "La protección al comprador se aplica a los pedidos aptos.",
-  "unavailable_many": "{{count}} artículos ya no están disponibles y no se pedirán."
+  "unavailable_many": "{{count}} artículos ya no están disponibles y no se pedirán.",
+  "chooseMethod": "Elige un método de pago.",
+  "loadingMethods": "Cargando métodos de pago",
+  "noMethods": "No hay ningún método de pago disponible en este momento. Inténtalo más tarde o contáctanos.",
+  "vatIncluded": "IVA incluido",
+  "vatSmallBusiness": "Sin IVA (pequeña empresa, § 19 UStG).",
+  "deliveryTime": "Plazo de entrega: {{min}}–{{max}} días",
+  "legalNotice": "Al realizar tu pedido aceptas nuestras <terms>condiciones generales</terms>. Consulta nuestra <privacy>política de privacidad</privacy> y nuestra <withdrawal>política de desistimiento</withdrawal>.",
+  "placeOrder": "Pedido con obligación de pago",
+  "toPayment": "Abriendo la página de pago…",
+  "after": {
+   "cash": "Pagas en efectivo cuando llegue el pedido.",
+   "card": "Pagas con tarjeta.",
+   "bankTransfer": "Verás nuestros datos bancarios justo después del pedido.",
+   "stripe": "Después pagas en la página de pago segura de Stripe.",
+   "paypal": "Después pagas en la página segura de PayPal.",
+   "mollie": "Después pagas en la página de pago segura de Mollie.",
+   "other": ""
+  }
  },
  "login": {
   "metaTitle": "Iniciar sesión",
@@ -739,14 +768,14 @@
   "signingIn": "Iniciando sesión…",
   "noAccount": "¿No tienes cuenta?",
   "createOne": "Crea una",
-  "terms": "Al continuar, aceptas nuestras Condiciones de servicio y nuestra Política de privacidad."
+  "terms": "Se aplican nuestras <terms>condiciones generales</terms>. Cómo tratamos tus datos: <privacy>política de privacidad</privacy>."
  },
  "register": {
   "title": "Crea tu cuenta",
   "usernameRequired": "Elige un nombre de usuario.",
   "passwordMin_one": "La contraseña debe tener al menos {{count}} carácter.",
   "passwordMin_other": "La contraseña debe tener al menos {{count}} caracteres.",
-  "acceptTerms": "Acepta las Condiciones de servicio y la Política de privacidad.",
+  "acceptTerms": "Acepta las condiciones generales.",
   "sideTitle": "Haz sitio para grandes hallazgos.",
   "sideText": "Crea una cuenta para guardar productos, seguir tus pedidos y disfrutar de una compra más cómoda.",
   "sideFooter": "Empezar solo lleva un momento.",
@@ -758,7 +787,7 @@
   "passwordPlaceholder_other": "Al menos {{count}} caracteres",
   "confirm": "Confirmar contraseña",
   "confirmPlaceholder": "Repite tu contraseña",
-  "agree": "Acepto las Condiciones de servicio y la Política de privacidad.",
+  "agree": "Acepto las <terms>condiciones generales</terms>. He leído la <privacy>política de privacidad</privacy>.",
   "creating": "Creando la cuenta…",
   "haveAccount": "¿Ya tienes una cuenta?",
   "passwordMin_many": "La contraseña debe tener al menos {{count}} caracteres.",
@@ -830,7 +859,31 @@
   "payment": "Pago",
   "card": "Tarjeta",
   "note": "Tu nota",
-  "cancelHint": "Puedes cancelar hasta que el pedido se empiece a preparar."
+  "cancelHint": "Puedes cancelar hasta que el pedido se empiece a preparar.",
+  "payTitle": "Completa tu pago",
+  "payText": "Tu pedido está reservado hasta que se pague ({{method}}).",
+  "payBy": "Paga antes del {{time}}; después el pedido se cancela automáticamente.",
+  "payNow": "Pagar ahora",
+  "payWith": "Pagar con {{method}}",
+  "bankTitle": "Transfiere el importe",
+  "bankText": "Transfiere el total en un plazo de {{days}} días. Enviamos tu pedido en cuanto recibamos el pago.",
+  "bankHolder": "Titular de la cuenta",
+  "bankName": "Banco",
+  "bankAmount": "Importe",
+  "bankReference": "Concepto",
+  "bankContact": "Contáctanos para obtener nuestros datos bancarios.",
+  "thanksBank": "Transfiere el importe a la cuenta indicada abajo. Enviamos en cuanto recibamos el pago.",
+  "thanksOnline": "Tu pedido está reservado. Completa el pago.",
+  "thanksPaid": "Hemos recibido tu pago. Ahora preparamos tu pedido.",
+  "checkingPayment": "Comprobando tu pago…",
+  "paidTitle": "Pago recibido",
+  "paidText": "¡Gracias! Hemos recibido tu pago y preparamos tu pedido.",
+  "payCancelledTitle": "Pago cancelado",
+  "payFailedTitle": "El pago no se completó",
+  "payRetryText": "Tu pedido sigue reservado. Puedes pagar ahora o elegir otro método de pago abajo.",
+  "processing": "Tu pago se está procesando (con domiciliación SEPA o transferencia puede tardar unos días). Actualizaremos tu pedido en cuanto se confirme.",
+  "withdrawalReceived": "Tu declaración de desistimiento de este pedido se recibió el {{date}}.",
+  "withdrawHint": "¿Has cambiado de opinión? Como consumidor puedes desistir del contrato en los 14 días siguientes a la entrega."
  },
  "app": {
   "loadingPage": "Cargando la página…",
@@ -848,5 +901,82 @@
   "staff": "Acceso del personal",
   "adminNote": "El modo mantenimiento está activo: los clientes ven la página de mantenimiento.",
   "change": "Cambiar"
+ },
+ "payment": {
+  "methods": {
+   "cash": "Pago contra reembolso",
+   "card": "Tarjeta",
+   "bankTransfer": "Transferencia bancaria (pago por adelantado)",
+   "stripe": "Tarjeta, Apple Pay, Google Pay y más",
+   "paypal": "PayPal",
+   "mollie": "iDEAL, Bancontact, Klarna y más",
+   "other": "Otro"
+  },
+  "hints": {
+   "cash": "Pagas en efectivo cuando llegue tu pedido.",
+   "card": "Pago con tarjeta.",
+   "bankTransfer": "Transfieres el importe tras el pedido; enviamos en cuanto lo recibimos.",
+   "stripe": "Tarjeta de crédito o débito, Apple Pay, Google Pay, Klarna, domiciliación SEPA y más, en la página de pago segura de Stripe.",
+   "paypal": "Con tu cuenta de PayPal, pago aplazado o con tarjeta, en la página segura de PayPal.",
+   "mollie": "Tarjeta, PayPal, domiciliación SEPA, Klarna, iDEAL, Bancontact, EPS, Przelewy24 y más, en la página de pago segura de Mollie.",
+   "other": ""
+  },
+  "short": {
+   "cash": "Contra reembolso",
+   "card": "Tarjeta",
+   "bankTransfer": "Transferencia",
+   "stripe": "Tarjeta · Apple Pay · Google Pay",
+   "paypal": "PayPal",
+   "mollie": "iDEAL · Klarna · más",
+   "other": "Otro"
+  },
+  "testMode": "Modo de prueba"
+ },
+ "withdrawal": {
+  "intro": "Rellena los datos de abajo y haz clic en «Confirmar desistimiento». No hace falta indicar el motivo.",
+  "orderNumber": "Número de pedido",
+  "orderHint": "Lo encontrarás en la confirmación de tu pedido.",
+  "orderHintSignedIn": "Elige uno de tus pedidos o escribe el número.",
+  "name": "Tu nombre",
+  "email": "Correo electrónico",
+  "emailHint": "El correo con el que hiciste el pedido. Allí enviamos el acuse de recibo.",
+  "emailHintSignedIn": "Enviamos el acuse de recibo a esta dirección.",
+  "itemsOptional": "¿Qué artículos? (opcional)",
+  "items": "Artículos",
+  "itemsHint": "Déjalo vacío para desistir de todo el pedido. Para una parte, indica los artículos.",
+  "wholeOrder": "Todo el pedido",
+  "submit": "Confirmar desistimiento",
+  "receiptTitle": "Acuse de recibo",
+  "receiptText": "Recibimos tu declaración de desistimiento el {{date}} a las {{time}}.",
+  "receiptEmailed": "También hemos enviado este acuse de recibo a {{email}}.",
+  "receiptSave": "Imprime o guarda este acuse de recibo para tus registros.",
+  "print": "Imprimir o guardar",
+  "another": "Desistir de otro pedido",
+  "received": "Recibido",
+  "signInOptional": "Inicia sesión para elegir entre tus pedidos (opcional)",
+  "alternative": "También puedes comunicarnos tu desistimiento por correo electrónico o carta; consulta la política de desistimiento abajo.",
+  "errors": {
+   "orderNumber": "Introduce tu número de pedido.",
+   "name": "Introduce tu nombre."
+  }
+ },
+ "legal": {
+  "fields": {
+   "companyName": "nombre de la empresa (Datos legales)",
+   "address": "dirección",
+   "email": "correo",
+   "phone": "teléfono"
+  },
+  "adminMissing": "Solo lo ven los administradores: faltan datos en estas páginas: {{fields}}.",
+  "adminFix": "Completarlos",
+  "documentLanguage": "Idioma de esta página",
+  "print": "Imprimir",
+  "loadError": "No se pudo cargar esta página. Vuelve a cargarla.",
+  "translationNotice": "Esta versión en inglés es una traducción para tu comodidad. Solo la versión alemana es jurídicamente vinculante."
+ },
+ "chat": {
+  "message": "¡Hola! Tengo una pregunta:",
+  "whatsapp": "Escríbenos por WhatsApp",
+  "label": "Escríbenos"
  }
 }

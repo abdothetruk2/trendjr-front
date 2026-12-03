@@ -23,6 +23,7 @@ export default function MobileBottomNav() {
 
   return (
     <nav
+      data-print-hide
       className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-2 grid grid-cols-5"
       aria-label={t('nav.mobileNav')}
     >

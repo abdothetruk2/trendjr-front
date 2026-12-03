@@ -29,7 +29,8 @@
    "media": "Medien",
    "plugins": "Plugins",
    "integrations": "Anmeldung & Dienste",
-   "localization": "Währung & Sprache"
+   "localization": "Währung & Sprache",
+   "payments": "Zahlungen"
   }
  },
  "confirm": {
@@ -407,6 +408,29 @@
    "wrapNo": "Ohne Geschenkverpackung",
    "message": "Geschenknachricht",
    "noMessage": "Keine Geschenknachricht"
+  },
+  "withdrawal": {
+   "badge": "Widerruf",
+   "title": "Widerruf eingegangen am {{date}}",
+   "name": "Name",
+   "email": "E-Mail",
+   "items": "Artikel",
+   "whole": "Die ganze Bestellung",
+   "via": "Eingegangen über",
+   "source": {
+    "account": "Kundenkonto",
+    "form": "Widerrufsformular"
+   },
+   "next": "Nächste Schritte: Rücksendung abstimmen und alle Zahlungen einschließlich der Standard-Lieferkosten binnen 14 Tagen ab Eingang des Widerrufs erstatten. Sie dürfen warten, bis die Ware zurück ist oder der Kunde die Rücksendung nachgewiesen hat."
+  },
+  "online": {
+   "title": "Online-Zahlung ({{provider}})",
+   "state": "Status",
+   "reference": "Referenz",
+   "transaction": "Transaktion",
+   "amount": "Betrag",
+   "paidAt": "Bezahlt am",
+   "refundHint": "Erstattungen erfolgen im Dashboard des Anbieters; die Bestellung wird danach automatisch als erstattet angezeigt."
   }
  },
  "customers": {
@@ -933,7 +957,9 @@
    "advanced": "Erweitert",
    "auth": "Anmeldung",
    "authText": "Wie Kunden sich anmelden und Konten erstellen.",
-   "advancedText": "Wartungsmodus. Sprachen und Währungen des Shops werden auf der Seite „Währung & Sprache“ eingestellt."
+   "advancedText": "Wartungsmodus. Sprachen und Währungen des Shops werden auf der Seite „Währung & Sprache“ eingestellt.",
+   "legal": "Rechtliche Angaben",
+   "legalText": "Für Impressum, Datenschutzerklärung, AGB und Widerrufsbelehrung. Anschrift, E-Mail und Telefon kommen aus den Shop-Daten oben."
   },
   "options": {
    "default": "Standard",
@@ -1092,7 +1118,32 @@
    "facebookAppSecret": "Facebook-App-Geheimcode",
    "facebookAppSecretHint": "Gleiche Seite, „App-Geheimcode“. Bleibt auf dem Server und wird Besuchern nie gezeigt. Punkte = gespeichert; zum Ersetzen neu eingeben."
   },
-  "pluginSection": "Plugin"
+  "pluginSection": "Plugin",
+  "integrations": {
+   "adsenseClient": "Publisher-ID"
+  },
+  "legal": {
+   "companyName": "Firma bzw. Name des Inhabers",
+   "companyNameHint": "Wie im Register, mit Rechtsform (z. B. „Beispiel GmbH“ oder „Max Mustermann e. K.“). Einzelunternehmer tragen ihren vollen Namen ein.",
+   "representative": "Vertreten durch",
+   "representativeHint": "Geschäftsführer einer GmbH, UG usw. Bei Einzelunternehmern leer lassen.",
+   "registerCourt": "Registergericht",
+   "registerCourtHint": "Nur bei Eintrag im Handelsregister, z. B. „Amtsgericht Musterstadt“.",
+   "registerNumber": "Registernummer",
+   "registerNumberHint": "z. B. HRB 12345",
+   "vatId": "USt-IdNr.",
+   "vatIdHint": "z. B. DE123456789, nur falls vorhanden. Die Steuernummer gehört nicht hierher.",
+   "smallBusiness": "Kleinunternehmer (§ 19 UStG)",
+   "smallBusinessHint": "An: Preise ohne Umsatzsteuer, mit dem Hinweis für Kleinunternehmer.",
+   "contentResponsible": "Inhaltlich verantwortlich (§ 18 Abs. 2 MStV)",
+   "contentResponsibleHint": "Name und Anschrift, nur bei journalistisch-redaktionellen Inhalten (z. B. Blog oder Magazin). Für einen reinen Shop meist leer.",
+   "hostingProvider": "Hosting-Anbieter",
+   "hostingProviderHint": "Name und Anschrift des Anbieters, bei dem Website und API laufen (siehe Hosting-Vertrag). Für die Datenschutzerklärung.",
+   "supervisoryAuthority": "Datenschutz-Aufsichtsbehörde",
+   "supervisoryAuthorityHint": "Die Behörde Ihres Bundeslandes, mit Anschrift. Leer: Die Datenschutzerklärung verweist allgemein auf die Aufsichtsbehörden.",
+   "updated": "Stand der Rechtstexte",
+   "updatedHint": "Datum im Format JJJJ-MM-TT, wird auf den rechtlichen Seiten angezeigt. Leer: Datum der aktuellen Textfassung."
+  }
  },
  "bulk": {
   "exportExcel": "Excel exportieren",
@@ -1151,7 +1202,7 @@
   "more": "Mehr anzeigen (noch {{count}})"
  },
  "integrations": {
-  "intro": "Google- und Facebook-Anmeldung für Kunden und DeepL zum Übersetzen von Produkten. Änderungen gelten sofort nach dem Speichern.",
+  "intro": "Google- und Facebook-Anmeldung für Kunden, Bestell-E-Mails, DeepL zum Übersetzen von Produkten und Google AdSense. Änderungen gelten sofort nach dem Speichern.",
   "loading": "Wird geladen",
   "saved": "Gespeichert",
   "openLogin": "Anmeldeseite öffnen",
@@ -1161,7 +1212,9 @@
   "status": {
    "on": "An",
    "off": "Aus",
-   "setup": "Einrichtung nötig"
+   "setup": "Einrichtung nötig",
+   "live": "Live",
+   "test": "Testmodus"
   },
   "google": {
    "title": "Mit Google anmelden",
@@ -1170,7 +1223,9 @@
    "step1": "Öffnen Sie",
    "step2": "Anmeldedaten erstellen › OAuth-Client-ID › Webanwendung.",
    "step3": "Unter „Autorisierte JavaScript-Quellen“ eintragen:",
-   "step4": "Client-ID hier einfügen, Schaltfläche aktivieren und speichern."
+   "step4": "Client-ID hier einfügen, Schaltfläche aktivieren und speichern.",
+   "step5": "OAuth-Zustimmungsbildschirm (Google Auth Platform › Branding): Links zu Datenschutzerklärung und Nutzungsbedingungen eintragen:",
+   "step6": "Unter „Autorisierte Domains“ eintragen:"
   },
   "facebook": {
    "title": "Mit Facebook fortfahren",
@@ -1179,7 +1234,10 @@
    "step1": "Eine App (Typ „Nutzer authentifizieren“) erstellen auf",
    "step2": "Produkt „Facebook Login“ hinzufügen und die E-Mail-Berechtigung anfordern.",
    "step3": "App-Einstellungen › Allgemeines › „App-Domains“ — eintragen:",
-   "step4": "App-ID und App-Geheimcode hier einfügen, App auf „Live“ stellen, Schaltfläche aktivieren und speichern."
+   "step4": "App-ID und App-Geheimcode hier einfügen, App auf „Live“ stellen, Schaltfläche aktivieren und speichern.",
+   "step5": "App-Einstellungen › Allgemeines: URL der Datenschutzrichtlinie und URL der Nutzungsbedingungen eintragen:",
+   "step6": "„Löschung von Nutzerdaten“ › „Callback-URL für Datenlöschung“:",
+   "step7": "Oder als „URL mit Anleitung zur Datenlöschung“:"
   },
   "deepl": {
    "title": "DeepL-Übersetzung",
@@ -1196,6 +1254,101 @@
    "title": "Vorschau der Anmeldeseite",
    "text": "Die Buttons, die Kunden mit diesen Einstellungen nach dem Speichern sehen. Google zeichnet seinen Button selbst, in der Sprache des Kunden.",
    "none": "Keine Anmelde-Buttons: Schalte oben einen ein und fülle seine Angaben aus."
+  },
+  "adsense": {
+   "title": "Google AdSense",
+   "text": "Anzeigen von Google auf den Shopseiten, mit Googles Einwilligungsmitteilung für Besucher aus der EU.",
+   "toggle": "Anzeigen auf Shopseiten zeigen",
+   "clientHint": "Ihre Publisher-ID aus AdSense › Konto › Einstellungen, z. B. ca-pub-1234567890123456.",
+   "clientInvalid": "Das ist keine Publisher-ID: Sie lautet ca-pub- gefolgt von 16 Ziffern.",
+   "adsTxt": "Zeile für /ads.txt (wird automatisch angelegt, wenn VITE_ADSENSE_CLIENT beim Build gesetzt ist; eine eigene public/ads.txt muss sie enthalten):",
+   "checkAdsTxt": "ads.txt prüfen",
+   "adsTxtFound": "Auf der Website gefunden",
+   "adsTxtMissing": "Noch nicht auf der Website",
+   "where": "Anzeigen erscheinen nur auf Shopseiten: nie im Dashboard, im Warenkorb, an der Kasse, auf Kontoseiten oder rechtlichen Seiten. Im Footer erscheint „Cookie-Einstellungen“, damit Besucher ihre Wahl ändern können.",
+   "step1": "Registrieren oder anmelden und die Website hinzufügen unter",
+   "step2": "Publisher-ID (Konto › Einstellungen › Kontoinformationen) hier einfügen, Anzeigen aktivieren und speichern.",
+   "step3": "Website bestätigen: diese Zeile in die .env des Shops eintragen, die Website neu bauen und hochladen, dann in AdSense „Meta-Tag“ wählen (Meta-Tag und /ads.txt werden automatisch ergänzt):",
+   "step4": "Datenschutz und Mitteilungen › Europäische Vorschriften: Einwilligungsmitteilung erstellen und veröffentlichen (Google-zertifizierte CMP). Pflicht für Besucher aus dem EWR, dem Vereinigten Königreich und der Schweiz.",
+   "step5": "Anzeigen › Automatische Anzeigen für die Website aktivieren oder Anzeigenblöcke anlegen.",
+   "step6": "Die Anzeigen starten, sobald AdSense die Website geprüft hat (das kann einige Tage dauern). Solange Anzeigen aktiv sind, nennt die Datenschutzerklärung AdSense von selbst."
+  },
+  "legal": {
+   "title": "Adressen für Google, Meta und AdSense",
+   "text": "Fügen Sie diese dort ein, wo die Konsolen danach fragen. Die Seiten füllen sich mit Ihren Shop- und Rechtsangaben.",
+   "home": "Startseite",
+   "privacy": "Datenschutzerklärung",
+   "terms": "AGB / Nutzungsbedingungen",
+   "imprint": "Impressum",
+   "withdrawal": "Widerrufsbelehrung und Formular",
+   "deletionInstructions": "Anleitung zur Datenlöschung (Meta)",
+   "deletionCallback": "Callback zur Datenlöschung (Meta)",
+   "details": "Firmenname, Anschrift, Register- und USt-Angaben für diese Seiten:",
+   "detailsLink": "Design › Shop-Infos"
+  },
+  "mail": {
+   "title": "Bestell-E-Mails",
+   "text": "Kunden erhalten die Eingangsbestätigung, die Vertragsbestätigung mit AGB und Widerrufsbelehrung und die Bestätigung eines Widerrufs per E-Mail. Das deutsche Recht schreibt sie vor: Wählen Sie, wie der Shop sie versendet.",
+   "service": "Versanddienst",
+   "off": "Aus (keine E-Mails)",
+   "fromEnv": "Vom Server (.env): {{name}}",
+   "smtpOption": "SMTP – Ihr Postfach (Hostinger, IONOS, Strato, Gmail …)",
+   "from": "Absenderadresse",
+   "fromHint": "Eine Adresse Ihrer Domain, z. B. shop@trend-gr.de. Bei SMTP das Postfach, mit dem Sie sich anmelden.",
+   "fromName": "Absendername",
+   "replyTo": "Antworten gehen an",
+   "notify": "Kopien neuer Bestellungen und Widerrufe an",
+   "storeEmailDefault": "Leer: die Shop-E-Mail ({{email}})",
+   "storeEmailMissing": "Leer: die Shop-E-Mail (Design > Shop-Infos)",
+   "presets": "Server eintragen für",
+   "smtpHost": "SMTP-Server",
+   "smtpPort": "Port",
+   "smtpUser": "Benutzername",
+   "smtpUserHint": "Meist die vollständige E-Mail-Adresse",
+   "smtpPass": "Passwort",
+   "gmailHint": "Gmail und Google Workspace brauchen ein App-Passwort: Google-Konto > Sicherheit > Bestätigung in zwei Schritten > App-Passwörter.",
+   "apiKey": "API-Schlüssel",
+   "keyWhere": {
+    "brevo": "In Brevo: SMTP & API > API-Schlüssel.",
+    "resend": "In Resend: API Keys (Berechtigung „Sending access“).",
+    "postmark": "In Postmark: Ihr Server > API Tokens > Server API token.",
+    "mailgun": "In Mailgun: API Security > ein Sending Key oder ein API Key.",
+    "sendgrid": "In SendGrid: Settings > API Keys (Berechtigung „Mail Send“)."
+   },
+   "mailgunDomain": "Versand-Domain",
+   "mailgunRegion": "Region",
+   "regionEu": "EU",
+   "regionUs": "USA",
+   "fromServer": "Auf dem Server festgelegt (.env)",
+   "emailInvalid": "Bitte eine gültige E-Mail-Adresse eingeben",
+   "hostInvalid": "Nur der Servername, z. B. smtp.hostinger.com",
+   "testTo": "Test-E-Mail senden an",
+   "testToPlaceholder": "Leer: Ihre eigene Adresse",
+   "test": "Test senden",
+   "testSent": "Test-E-Mail an {{to}} über {{service}} gesendet. Prüfen Sie den Posteingang und den Spam-Ordner.",
+   "testFailed": "Nicht gesendet:",
+   "testUnsaved": "Die Werte oben sind noch nicht gespeichert: Speichern Sie sie, damit die Bestell-E-Mails sie verwenden.",
+   "problem": {
+    "off": "E-Mails sind aus: Kunden erhalten weder eine Vertragsbestätigung noch eine Bestätigung ihres Widerrufs. Beides schreibt das Gesetz vor (§ 312f und § 356a BGB).",
+    "from": "Geben Sie die Absenderadresse ein.",
+    "smtp": "Geben Sie den SMTP-Server und das Passwort zum Benutzernamen ein.",
+    "apiKey": "Geben Sie den API-Schlüssel ein.",
+    "mailgunDomain": "Geben Sie die Mailgun-Versand-Domain ein."
+   },
+   "whatTitle": "Was der Shop versendet",
+   "what1": "Eingangsbestätigung direkt nach der Bestellung (bei Überweisung mit Ihrer Bankverbindung)",
+   "what2": "Vertragsbestätigung mit Bestellung, AGB, Widerrufsbelehrung und Muster-Widerrufsformular: nach der Online-Zahlung oder wenn Sie die Bestellung bestätigen oder versenden",
+   "what3": "Eingangsbestätigung eines Widerrufs, sofort, mit Datum und Uhrzeit",
+   "what4": "Eine Kopie jeder neuen Bestellung und jedes Widerrufs an Sie",
+   "smtpStep1": "Legen Sie bei Ihrem Hoster ein Postfach Ihrer Domain an, z. B. shop@trend-gr.de (Hostinger: E-Mails > E-Mail-Konten).",
+   "smtpStep2": "Wählen Sie oben Ihren Anbieter, oder tragen Sie SMTP-Server und Port ein (465 = SSL/TLS, 587 = STARTTLS).",
+   "smtpStep3": "Tragen Sie die Postfach-Adresse als Absender und Benutzername ein, dazu das Passwort.",
+   "apiStep1": "Legen Sie ein Konto bei {{name}} an und fügen Sie Ihre Domain hinzu (Domains / Senders).",
+   "apiStep2": "Tragen Sie die angezeigten DNS-Einträge (SPF, DKIM) bei Ihrem Domain-Anbieter ein und warten Sie, bis die Domain bestätigt ist.",
+   "apiStep3": "Erstellen Sie einen API-Schlüssel und fügen Sie ihn hier ein; als Absender eine Adresse der bestätigten Domain.",
+   "stepTest": "Senden Sie eine Test-E-Mail, dann speichern.",
+   "domainNote": "E-Mails von einer nicht bestätigten Domain landen oft im Spam oder werden abgewiesen: Der Absender muss zu Ihrer Domain gehören, und die Domain muss dem Dienst das Senden erlauben (SPF, DKIM).",
+   "portsBlocked": "Mailserver nicht erreichbar? Manche Hoster der API sperren E-Mail-Ports (der kostenlose Plan von Render sperrt 25, 465 und 587). Wählen Sie dann Brevo, Resend, Postmark, Mailgun oder SendGrid: Diese senden über HTTPS."
   }
  },
  "localization": {
@@ -1245,5 +1398,89 @@
   "currenciesCount_one": "{{count}} Währung",
   "currenciesCount_other": "{{count}} Währungen",
   "moreOptions": "Weitere Optionen"
+ },
+ "payments": {
+  "intro": "Legen Sie fest, wie Kunden bezahlen können. Online-Zahlungen laufen über die sichere Seite des Anbieters: Karten- und Bankdaten erreichen diese Website nie.",
+  "loading": "Zahlungseinstellungen werden geladen",
+  "saved": "Zahlungseinstellungen gespeichert",
+  "overview": "Aktuell an der Kasse",
+  "readyNow": "Kunden können bezahlen mit: {{methods}}.",
+  "noneReady": "Keine Zahlungsart ist bereit, Kunden können also nicht bestellen. Aktivieren Sie unten eine.",
+  "notPublic": "Die API-Adresse {{url}} ist aus dem Internet nicht erreichbar, daher können Stripe, PayPal und Mollie keine Zahlungsmeldungen (Webhooks) senden. Zahlungen werden trotzdem bestätigt, wenn Kunden von der Zahlungsseite zurückkehren, und durch eine Prüfung alle 10 Minuten.",
+  "returnPages": "Nach der Zahlung kehren Kunden zu ihrer Bestellseite unter {{url}} zurück.",
+  "methodNames": {
+   "cash": "Zahlung bei Lieferung",
+   "bank_transfer": "Überweisung",
+   "stripe": "Stripe",
+   "paypal": "PayPal",
+   "mollie": "Mollie"
+  },
+  "fromEnv": "aus .env",
+  "test": "Schlüssel testen",
+  "testFailed": "Die Schlüssel funktionieren nicht.",
+  "worksTest": "Die Schlüssel funktionieren: Testmodus, kein echtes Geld.",
+  "worksLive": "Die Schlüssel funktionieren: live, echte Zahlungen.",
+  "account": "Konto: {{account}}",
+  "methodsOn": "Aktivierte Zahlungsarten: {{methods}}",
+  "mode": {
+   "test": "Testmodus",
+   "live": "Live"
+  },
+  "cod": {
+   "title": "Zahlung bei Lieferung",
+   "text": "Kunden bezahlen bar, wenn die Bestellung ankommt.",
+   "toggle": "Zahlung bei Lieferung anbieten"
+  },
+  "bank": {
+   "title": "Überweisung (Vorkasse)",
+   "text": "Kunden überweisen den Betrag auf Ihr Konto, und Sie versenden nach Zahlungseingang. Die Bankverbindung sehen sie direkt nach der Bestellung.",
+   "toggle": "Überweisung anbieten",
+   "holder": "Kontoinhaber",
+   "name": "Name der Bank",
+   "days": "Zahlungsfrist (Tage)",
+   "daysHint": "Wird Kunden angezeigt. Unbezahlte Überweisungs-Bestellungen werden nicht automatisch storniert."
+  },
+  "stripe": {
+   "text": "Karten, Apple Pay, Google Pay, Klarna, SEPA-Lastschrift, iDEAL, Bancontact, EPS, Przelewy24 und mehr auf der sicheren Seite von Stripe. Die Zahlungsarten wählen Sie im Stripe-Dashboard.",
+   "toggle": "Stripe anbieten",
+   "secretKey": "Geheimer Schlüssel",
+   "secretKeyHint": "Beginnt mit sk_test_ (Test) oder sk_live_ (echte Zahlungen). Bleibt auf dem Server.",
+   "webhookSecret": "Webhook-Signaturschlüssel",
+   "webhookSecretHint": "Beginnt mit whsec_. Wird angezeigt, wenn Sie den Webhook-Endpunkt anlegen.",
+   "noSigning": "Noch kein Webhook-Signaturschlüssel: Meldungen von Stripe werden ohne Signaturprüfung angenommen. Zahlungen bleiben sicher (der Shop fragt den echten Status immer bei Stripe ab), tragen Sie ihn aber ein, um gefälschte Aufrufe abzuweisen.",
+   "step1": "Geheimen Schlüssel kopieren unter",
+   "step2": "Webhook-Endpunkt anlegen unter",
+   "step3": "Diese Ereignisse auswählen:",
+   "step4": "Signaturschlüssel des Endpunkts (whsec_…) hier einfügen und speichern.",
+   "step5": "Festlegen, welche Zahlungsarten Kunden sehen (Klarna, SEPA-Lastschrift, iDEAL …):",
+   "methodsLink": "Zahlungsmethoden",
+   "step6": "Mit der Karte 4242 4242 4242 4242, einem beliebigen künftigen Ablaufdatum und beliebiger Prüfnummer testen. Für echte Zahlungen den Live-Schlüssel verwenden und den Webhook auch im Live-Modus anlegen."
+  },
+  "paypal": {
+   "text": "PayPal-Guthaben, „Später bezahlen“ und Karten auf der sicheren Seite von PayPal.",
+   "toggle": "PayPal anbieten",
+   "mode": "Umgebung",
+   "sandbox": "Sandbox (Test)",
+   "live": "Live (echte Zahlungen)",
+   "step1": "App anlegen (Apps & Credentials) unter",
+   "step2": "Client ID und Secret der App hier einfügen. Sandbox und Live haben getrennte Apps und Schlüssel.",
+   "step3": "In der App einen Webhook mit dieser URL und diesen Ereignissen anlegen:",
+   "step4": "Mit einem Sandbox-Käuferkonto testen (Testing Tools › Sandbox Accounts). Für echte Zahlungen auf „Live“ umstellen und die Schlüssel der Live-App verwenden."
+  },
+  "mollie": {
+   "text": "Karten, PayPal, SEPA-Lastschrift, Klarna, iDEAL, Bancontact, EPS, Przelewy24, Überweisung und mehr auf der sicheren Seite von Mollie.",
+   "toggle": "Mollie anbieten",
+   "apiKey": "API-Schlüssel",
+   "step1": "API-Schlüssel (test_… oder live_…) kopieren unter",
+   "step2": "Gewünschte Zahlungsarten im Mollie-Dashboard aktivieren (für Test- und Live-Modus).",
+   "step3": "Mollie sendet Zahlungsmeldungen selbst an diese Adresse (sie wird mit jeder Zahlung übermittelt, keine Einrichtung nötig). Sie muss aus dem Internet erreichbar sein:"
+  },
+  "hold": {
+   "title": "Unbezahlte Online-Bestellungen",
+   "text": "Während ein Kunde online bezahlt, sind Bestellung und Artikel reserviert. Ist sie nach dieser Zeit noch unbezahlt, wird die Bestellung storniert und die Artikel gehen zurück in den Bestand.",
+   "minutes": "Reservierungszeit (Minuten)",
+   "hint": "0 = nie automatisch stornieren. Standard 60, höchstens 10080 (7 Tage). Die Zahlungsseite von Stripe schließt zur selben Zeit (31 Minuten bis 24 Stunden)."
+  },
+  "testing": "Zum Testen Testschlüssel verwenden (Stripe sk_test_…, PayPal-Sandbox, Mollie test_…) und im Shop bestellen. Webhooks brauchen eine aus dem Internet erreichbare API-Adresse; ohne sie werden Zahlungen bei der Rückkehr von der Zahlungsseite und durch eine Prüfung alle 10 Minuten bestätigt."
  }
 }

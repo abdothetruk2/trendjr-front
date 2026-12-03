@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, Loader2, MapPin, PartyPopper, RotateCw, StickyNote, TicketPercent, Wallet, XCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock, CreditCard, FileX2, Info, Landmark, Loader2, MapPin, PartyPopper, RotateCw, StickyNote, TicketPercent, Wallet, XCircle } from "lucide-react";
 import api, { getErrorMessage } from "../src/services/api";
 import useApi from "../src/hooks/useApi";
 import { useToast } from "../src/context/ToastContext";
@@ -14,9 +14,85 @@ import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta } from "../src/i18n/seo";
 import { statusLabel } from "../src/components/StatusBadge";
 import { PluginSlot } from "../src/plugins";
+import { usePaymentOptions, isOnlineMethod, takesCurrency, methodKey, startOnlinePayment, verifyPayment } from "../src/utils/payments";
+import { BASE_CURRENCY } from "../src/currency";
 
 const STEPS = ["pending", "confirmed", "processing", "shipped", "delivered"].map((status) => ({ status }));
 const CANCELLABLE = ["pending", "confirmed"];
+// Later on the customer withdraws instead (the withdrawal function, § 356a BGB)
+const WITHDRAWABLE = ["processing", "shipped", "delivered"];
+
+// An online payment that hasn't gone through: pay now (again), or with another provider.
+// Unpaid orders are cancelled after the hold time (Admin > Payments).
+function PayNow({ order, options }) {
+  const { t } = useLanguage();
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const currency = order.currency?.code || BASE_CURRENCY;
+  const others = (options?.methods || []).filter((m) => isOnlineMethod(m.id) && m.id !== order.paymentMethod && takesCurrency(m, currency));
+  const hold = options?.holdMinutes || 0;
+  const since = Math.max(new Date(order.createdAt).getTime(), new Date(order.payment?.startedAt || 0).getTime());
+  const deadline = hold > 0 ? new Date(since + hold * 60000) : null;
+
+  async function pay(method) {
+    setBusy(method || "same");
+    setError("");
+    try {
+      await startOnlinePayment(order._id, method);
+    } catch (err) {
+      setError(getErrorMessage(err));
+      setBusy("");
+    }
+  }
+
+  return (
+    <div className="mt-6 rounded-2xl border border-primary-200 bg-primary-50/50 p-4 sm:p-5">
+      <p className="flex items-center gap-2 font-extrabold text-secondary"><CreditCard className="h-5 w-5 text-primary-500" aria-hidden="true" /> {t("orderDetail.payTitle")}</p>
+      <p className="mt-1 text-sm text-slate-600">{t("orderDetail.payText", { method: t(`payment.methods.${methodKey(order.paymentMethod)}`) })}</p>
+      {deadline && deadline > new Date() && (
+        <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500"><Clock className="h-3.5 w-3.5" aria-hidden="true" /> {t("orderDetail.payBy", { time: formatDateTime(deadline) })}</p>
+      )}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button type="button" onClick={() => pay()} disabled={Boolean(busy)} className="btn-primary">
+          {busy === "same" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />} {t("orderDetail.payNow")}
+        </button>
+        {others.map((m) => (
+          <button key={m.id} type="button" onClick={() => pay(m.id)} disabled={Boolean(busy)} className="btn-outline">
+            {busy === m.id && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />} {t("orderDetail.payWith", { method: t(`payment.methods.${methodKey(m.id)}`) })}
+          </button>
+        ))}
+      </div>
+      {error && <p className="mt-3 text-sm font-semibold text-rose-700" role="alert">{error}</p>}
+    </div>
+  );
+}
+
+// Prepayment by bank transfer: where to send the money
+function BankDetails({ order, options }) {
+  const { t } = useLanguage();
+  const bank = options?.bankTransfer;
+  const money = orderMoney(order);
+  return (
+    <div className="mt-6 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950 sm:p-5">
+      <p className="flex items-center gap-2 font-extrabold"><Landmark className="h-5 w-5 text-sky-600" aria-hidden="true" /> {t("orderDetail.bankTitle")}</p>
+      {bank ? (
+        <>
+          <p className="mt-1">{t("orderDetail.bankText", { days: bank.days })}</p>
+          <dl className="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-[auto_1fr]">
+            <dt className="font-semibold text-sky-800">{t("orderDetail.bankHolder")}</dt><dd>{bank.holder}</dd>
+            <dt className="font-semibold text-sky-800">IBAN</dt><dd className="font-mono" dir="ltr">{bank.iban}</dd>
+            {bank.bic && <><dt className="font-semibold text-sky-800">BIC</dt><dd className="font-mono" dir="ltr">{bank.bic}</dd></>}
+            {bank.bank && <><dt className="font-semibold text-sky-800">{t("orderDetail.bankName")}</dt><dd>{bank.bank}</dd></>}
+            <dt className="font-semibold text-sky-800">{t("orderDetail.bankAmount")}</dt><dd className="font-bold">{money.total()}</dd>
+            <dt className="font-semibold text-sky-800">{t("orderDetail.bankReference")}</dt><dd className="font-mono font-bold" dir="ltr">{order.orderNumber}</dd>
+          </dl>
+        </>
+      ) : (
+        <p className="mt-1">{t("orderDetail.bankContact")}</p>
+      )}
+    </div>
+  );
+}
 
 function Progress({ status }) {
   const { t } = useLanguage();
@@ -44,6 +120,7 @@ export default function OrderDetailPage() {
   const { id } = useParams();
   const [params] = useSearchParams();
   const justPlaced = params.get("placed") === "1";
+  const paymentReturn = params.get("payment"); // back from the payment page: return | cancelled
   const { data, loading, error, status, retry } = useApi(`/api/orders/${encodeURIComponent(id)}`);
   const [updated, setUpdated] = useState(null);
   const [cancelling, setCancelling] = useState(false);
@@ -51,6 +128,34 @@ export default function OrderDetailPage() {
   const confirm = useConfirm();
   const order = updated || data;
   const { t } = useLanguage();
+  const { options: paymentOptions } = usePaymentOptions();
+  const [checking, setChecking] = useState(false);
+
+  // Back from the payment page: ask the provider (through the server) how it went. A payment
+  // that is still being confirmed is checked a few more times.
+  const loadedId = data?._id;
+  const loadedOnline = isOnlineMethod(data?.paymentMethod);
+  useEffect(() => {
+    if (!loadedId || !paymentReturn || !loadedOnline) return undefined;
+    let alive = true;
+    let timer = null;
+    let tries = 0;
+    setChecking(true);
+    const check = async () => {
+      try {
+        const fresh = await verifyPayment(loadedId);
+        if (!alive) return;
+        setUpdated(fresh);
+        const settled = fresh.paymentStatus !== "pending" || ["processing", "failed", "cancelled"].includes(fresh.payment?.state);
+        if (!settled && paymentReturn === "return" && ++tries < 5) { timer = setTimeout(check, 2500); return; }
+      } catch {
+        // the order shows as loaded
+      }
+      if (alive) setChecking(false);
+    };
+    check();
+    return () => { alive = false; clearTimeout(timer); };
+  }, [loadedId, loadedOnline, paymentReturn]);
   usePageMeta({ title: order?.orderNumber ? t("orderDetail.metaTitle", { number: order.orderNumber }) : t("orders.order") });
 
   async function cancel() {
@@ -117,9 +222,34 @@ export default function OrderDetailPage() {
             <PartyPopper className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" aria-hidden="true" />
             <div>
               <p className="font-extrabold">{t("orderDetail.thanks")}</p>
-              <p className="mt-1 text-sm">{t("orderDetail.thanksText", { phone: address.phone || t("orderDetail.yourPhone") })}</p>
+              <p className="mt-1 text-sm">
+                {order.paymentMethod === "bank_transfer" ? t("orderDetail.thanksBank")
+                  : isOnlineMethod(order.paymentMethod) ? (order.paymentStatus === "paid" ? t("orderDetail.thanksPaid") : t("orderDetail.thanksOnline"))
+                    : t("orderDetail.thanksText", { phone: address.phone || t("orderDetail.yourPhone") })}
+              </p>
             </div>
           </div>
+        )}
+
+        {paymentReturn && isOnlineMethod(order.paymentMethod) && order.status !== "cancelled" && (
+          checking && order.paymentStatus === "pending" ? (
+            <div className="mb-6 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-700" role="status">
+              <Loader2 className="h-5 w-5 animate-spin text-primary-500" aria-hidden="true" /> {t("orderDetail.checkingPayment")}
+            </div>
+          ) : order.paymentStatus === "paid" ? (
+            <div className="mb-6 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900" role="status">
+              <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" aria-hidden="true" />
+              <div><p className="font-extrabold">{t("orderDetail.paidTitle")}</p><p className="mt-1 text-sm">{t("orderDetail.paidText")}</p></div>
+            </div>
+          ) : order.payment?.state === "processing" ? null : (
+            <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900" role="alert">
+              <Info className="mt-0.5 h-6 w-6 shrink-0 text-amber-600" aria-hidden="true" />
+              <div>
+                <p className="font-extrabold">{paymentReturn === "cancelled" ? t("orderDetail.payCancelledTitle") : t("orderDetail.payFailedTitle")}</p>
+                <p className="mt-1 text-sm">{t("orderDetail.payRetryText")}</p>
+              </div>
+            </div>
+          )
         )}
 
         <div className="card p-5 sm:p-7">
@@ -190,9 +320,21 @@ export default function OrderDetailPage() {
             </div>
             <div className="rounded-2xl bg-slate-50 p-4 text-sm">
               <p className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-bold text-slate-500"><Wallet className="h-3.5 w-3.5" aria-hidden="true" /> {t("orderDetail.payment")}</p>
-              <p className="text-slate-700">{order.paymentMethod === "card" ? t("orderDetail.card") : t("footer.cod")}</p>
+              <p className="text-slate-700">{t(`payment.methods.${methodKey(order.paymentMethod)}`)}</p>
+              {order.paymentStatus !== "pending" && <p className="mt-0.5 text-xs text-slate-500">{statusLabel("payment", order.paymentStatus)}{order.payment?.paidAt ? ` · ${formatDateTime(order.payment.paidAt)}` : ""}</p>}
             </div>
           </div>
+
+          {order.status !== "cancelled" && order.paymentStatus === "pending" && order.paymentMethod === "bank_transfer" && (
+            <BankDetails order={order} options={paymentOptions} />
+          )}
+          {order.status !== "cancelled" && isOnlineMethod(order.paymentMethod) && order.paymentStatus !== "paid" && order.paymentStatus !== "refunded" && (
+            order.payment?.state === "processing" ? (
+              <p className="mt-6 flex items-start gap-2 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900" role="status">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {t("orderDetail.processing")}
+              </p>
+            ) : !(checking && order.paymentStatus === "pending") && <PayNow order={order} options={paymentOptions} />
+          )}
 
           {order.notes && (
             <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
@@ -208,6 +350,19 @@ export default function OrderDetailPage() {
                 {cancelling ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <XCircle className="h-4 w-4" aria-hidden="true" />}
                 {t("orderDetail.cancel")}
               </button>
+            </div>
+          )}
+          {order.withdrawal?.requestedAt ? (
+            <p className="mt-6 flex items-start gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+              <FileX2 className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+              {t("orderDetail.withdrawalReceived", { date: formatDateTime(order.withdrawal.requestedAt) })}
+            </p>
+          ) : WITHDRAWABLE.includes(order.status) && (
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
+              <p className="text-xs text-slate-500">{t("orderDetail.withdrawHint")}</p>
+              <Link to={`/withdrawal?order=${encodeURIComponent(order.orderNumber)}#withdraw`} className="btn-outline btn-sm">
+                <FileX2 className="h-4 w-4" aria-hidden="true" /> {t("footer.withdraw")}
+              </Link>
             </div>
           )}
         </div>

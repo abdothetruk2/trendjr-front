@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Check, CheckCircle2, Copy, ExternalLink, Eye, FlaskConical, Languages, Loader2, Save, Undo2, UserPlus, XCircle } from "lucide-react";
-import api, { getErrorMessage } from "../../src/services/api";
+import { AlertTriangle, CheckCircle2, ExternalLink, Eye, FileText, FlaskConical, Languages, Loader2, Megaphone, Save, Undo2, UserPlus, XCircle } from "lucide-react";
+import api, { API_URL, getErrorMessage } from "../../src/services/api";
 import { PageHeader, Panel, Toggle, Field, ErrorState } from "../../src/components/admin/AdminUI";
 import { useToast } from "../../src/context/ToastContext";
 import useLanguage from "../../src/i18n/useLanguage";
@@ -8,14 +8,19 @@ import { useSiteSettings } from "../../src/settings/SiteSettingsContext";
 import { mergeSettings } from "../../src/settings/theme";
 import { resetTranslationStatus } from "../../src/components/admin/TranslationEditor";
 import SocialButtonFace, { FacebookLogo, GoogleLogo, googleShape } from "../../src/components/SocialButtonFace";
+import { ServiceStatus as StatusBadge, CopyValue, Steps, SecretInput, ExternalLinkText, isMask } from "../../src/components/admin/ServiceParts";
+import { isAdsenseClient, adsTxtLine } from "../../src/utils/adsense";
+import { SITE } from "../../src/config/site";
+import MailPanel from "../../src/components/admin/MailPanel";
 
-// Admin > Sign-in & services: Google and Facebook sign-in, new accounts, DeepL translation.
-// Saved in settings.auth and settings.integrations (PUT /api/admin/settings). Secrets (the
-// Facebook App Secret, the DeepL key) come back as "••••••"; sending that back keeps them.
+// Admin > Sign-in & services: Google and Facebook sign-in, new accounts, order emails, DeepL
+// translation, Google AdSense, and the addresses Google, Meta and AdSense ask for.
+// Saved in settings.auth, settings.integrations and settings.mail (PUT /api/admin/settings).
+// Secrets (the Facebook App Secret, the email password or API key, the DeepL key) come back
+// as "••••••"; sending that back keeps them.
 
-const pick = (s) => ({ auth: s.auth, integrations: s.integrations });
+const pick = (s) => ({ auth: s.auth, integrations: s.integrations, mail: s.mail });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const isMask = (v) => /^•+$/.test(v || "");
 
 const GoogleIcon = () => <GoogleLogo className="h-6 w-6" />;
 const FacebookIcon = () => <FacebookLogo className="h-6 w-6" />;
@@ -42,60 +47,6 @@ function SignInPreview({ google, facebook, shape }) {
   );
 }
 
-function StatusBadge({ state }) {
-  const { t } = useLanguage("admin");
-  const styles = {
-    on: "bg-emerald-50 text-emerald-700",
-    off: "bg-slate-100 text-slate-500",
-    setup: "bg-amber-50 text-amber-800",
-  };
-  return <span className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ${styles[state]}`}>{t(`integrations.status.${state}`)}</span>;
-}
-
-function CopyValue({ value }) {
-  const { t } = useLanguage("admin");
-  const [copied, setCopied] = useState(false);
-  return (
-    <span className="mt-1 flex items-center gap-2">
-      <code className="min-w-0 flex-1 truncate rounded-lg bg-slate-100 px-2.5 py-1.5 font-mono text-xs text-slate-700" dir="ltr">{value}</code>
-      <button
-        type="button"
-        onClick={() => navigator.clipboard?.writeText(value).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); })}
-        className="btn-outline btn-sm shrink-0 px-2.5"
-        title={t("integrations.copy")}
-      >
-        {copied ? <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-        <span className="sr-only">{t("integrations.copy")}</span>
-      </button>
-    </span>
-  );
-}
-
-function Steps({ items }) {
-  return (
-    <ol className="list-decimal space-y-1.5 ps-5 text-xs leading-5 text-slate-600 marker:font-bold marker:text-slate-400">
-      {items.map((item, i) => <li key={i}>{item}</li>)}
-    </ol>
-  );
-}
-
-function SecretInput({ value, onChange, placeholder }) {
-  return (
-    <input
-      type="password"
-      value={value || ""}
-      onFocus={(e) => { if (isMask(e.target.value)) e.target.select(); }}
-      onChange={(e) => onChange(e.target.value.trim())}
-      autoComplete="new-password"
-      spellCheck={false}
-      maxLength={200}
-      dir="ltr"
-      placeholder={placeholder}
-      className="input font-mono"
-    />
-  );
-}
-
 export default function AdminIntegrationsPage() {
   const { t } = useLanguage("admin");
   const toast = useToast();
@@ -105,19 +56,23 @@ export default function AdminIntegrationsPage() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [translation, setTranslation] = useState(null); // GET /api/admin/translate/status
+  const [mailStatus, setMailStatus] = useState(null); // GET /api/admin/mail
   const [test, setTest] = useState({ busy: false, result: null, error: "" });
+  const [adsTxt, setAdsTxt] = useState({ busy: false, found: null }); // found: true | false | null (not checked)
 
   const load = useCallback(async () => {
     setError("");
     try {
-      const [settings, status] = await Promise.all([
+      const [settings, status, mail] = await Promise.all([
         api.get("/api/admin/settings"),
         api.get("/api/admin/translate/status").catch(() => ({ data: null })),
+        api.get("/api/admin/mail").catch(() => ({ data: null })),
       ]);
       const value = pick(mergeSettings(settings.data));
       setSaved(value);
       setDraft(value);
       setTranslation(status.data);
+      setMailStatus(mail.data);
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -137,12 +92,26 @@ export default function AdminIntegrationsPage() {
       setDraft(value);
       resetTranslationStatus();
       api.get("/api/admin/translate/status").then((r) => setTranslation(r.data)).catch(() => {});
+      api.get("/api/admin/mail").then((r) => setMailStatus(r.data)).catch(() => {});
       await site.refresh(); // the sign-in buttons follow at once
       toast.success(t("integrations.saved"));
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
       setSaving(false);
+    }
+  }
+
+  // Is the ads.txt line on this site? (/ads.txt of the store's own address)
+  async function checkAdsTxt(line) {
+    setAdsTxt({ busy: true, found: null });
+    try {
+      const res = await fetch(`${window.location.origin}/ads.txt`, { cache: "no-store" });
+      const text = res.ok ? await res.text() : "";
+      const want = line.replace(/\s+/g, "").toLowerCase();
+      setAdsTxt({ busy: false, found: text.split(/\r?\n/).some((l) => l.replace(/\s+/g, "").toLowerCase() === want) });
+    } catch {
+      setAdsTxt({ busy: false, found: false });
     }
   }
 
@@ -168,6 +137,12 @@ export default function AdminIntegrationsPage() {
   const deeplFromEnv = !deeplSaved && translation?.provider === "deepl";
   const deeplState = deeplSaved || deeplFromEnv ? "on" : "off";
   const usage = test.result?.usage;
+  const siteUrl = (SITE.url || origin).replace(/\/+$/, "");
+  const apiBase = API_URL.replace(/\/+$/, "");
+  const adsClient = (integrations.adsenseClient || "").trim();
+  const adsValid = isAdsenseClient(adsClient);
+  const adsState = integrations.adsense ? (adsValid ? "on" : "setup") : "off";
+  const setIntegrations = (patch) => setDraft((d) => ({ ...d, integrations: { ...d.integrations, ...patch } }));
 
   return (
     <div className="max-w-4xl">
@@ -207,6 +182,8 @@ export default function AdminIntegrationsPage() {
               t("integrations.google.step2"),
               <>{t("integrations.google.step3")}<CopyValue value={origin} /></>,
               t("integrations.google.step4"),
+              <>{t("integrations.google.step5")}<CopyValue value={`${siteUrl}/privacy`} /><CopyValue value={`${siteUrl}/terms`} /></>,
+              <>{t("integrations.google.step6")}<CopyValue value={host.replace(/^www\./, "")} /></>,
             ]} />
           </div>
         </Panel>
@@ -234,6 +211,9 @@ export default function AdminIntegrationsPage() {
               t("integrations.facebook.step2"),
               <>{t("integrations.facebook.step3")}<CopyValue value={host} /></>,
               t("integrations.facebook.step4"),
+              <>{t("integrations.facebook.step5")}<CopyValue value={`${siteUrl}/privacy`} /><CopyValue value={`${siteUrl}/terms`} /></>,
+              <>{t("integrations.facebook.step6")}<CopyValue value={`${apiBase}/api/auth/facebook/data-deletion`} /></>,
+              <>{t("integrations.facebook.step7")}<CopyValue value={`${siteUrl}/privacy#data-deletion`} /></>,
             ]} />
           </div>
         </Panel>
@@ -251,6 +231,16 @@ export default function AdminIntegrationsPage() {
         <Panel title={<span className="flex items-center gap-2.5"><UserPlus className="h-5 w-5 text-primary-600" aria-hidden="true" /> {t("builder.auth.allowRegistration")}</span>} bodyClassName="p-5">
           <Toggle checked={auth.allowRegistration} onChange={(allowRegistration) => setAuth({ allowRegistration })} label={t("builder.auth.allowRegistration")} description={t("builder.auth.allowRegistrationHint")} />
         </Panel>
+
+        {/* Order emails */}
+        <MailPanel
+          mail={draft.mail}
+          saved={saved.mail}
+          status={mailStatus}
+          storeEmail={site.settings.store?.email || ""}
+          storeName={site.settings.branding?.siteName || ""}
+          onChange={(mail) => setDraft((d) => ({ ...d, mail }))}
+        />
 
         {/* DeepL */}
         <Panel
@@ -293,6 +283,71 @@ export default function AdminIntegrationsPage() {
           {translation?.provider && (
             <p className="text-xs text-slate-500">{t("integrations.deepl.current", { provider: t(`translate.provider.${translation.provider}`, { defaultValue: translation.provider }) })}</p>
           )}
+        </Panel>
+
+        {/* Google AdSense */}
+        <Panel
+          title={<span className="flex items-center gap-2.5"><Megaphone className="h-5 w-5 text-[#fbbc04]" aria-hidden="true" /> {t("integrations.adsense.title")}</span>}
+          description={t("integrations.adsense.text")}
+          actions={<StatusBadge state={adsState} />}
+          bodyClassName="grid gap-5 p-5 md:grid-cols-2"
+        >
+          <div className="space-y-4">
+            <Toggle checked={integrations.adsense} onChange={(adsense) => setIntegrations({ adsense })} label={t("integrations.adsense.toggle")} />
+            <Field label={t("builder.integrations.adsenseClient")} hint={t("integrations.adsense.clientHint")} error={adsClient && !adsValid ? t("integrations.adsense.clientInvalid") : ""}>
+              <input value={integrations.adsenseClient || ""} onChange={(e) => { setIntegrations({ adsenseClient: e.target.value.trim() }); setAdsTxt({ busy: false, found: null }); }} dir="ltr" maxLength={30} placeholder="ca-pub-1234567890123456" className="input font-mono text-xs" />
+            </Field>
+            {adsValid && (
+              <div>
+                <p className="text-xs font-bold text-slate-600">{t("integrations.adsense.adsTxt")}</p>
+                <CopyValue value={adsTxtLine(adsClient)} />
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <button type="button" onClick={() => checkAdsTxt(adsTxtLine(adsClient))} disabled={adsTxt.busy} className="btn-outline btn-sm">
+                    {adsTxt.busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <FlaskConical className="h-4 w-4" aria-hidden="true" />} {t("integrations.adsense.checkAdsTxt")}
+                  </button>
+                  {adsTxt.found === true && <span className="flex items-center gap-1 text-xs font-bold text-emerald-700"><CheckCircle2 className="h-4 w-4" aria-hidden="true" /> {t("integrations.adsense.adsTxtFound")}</span>}
+                  {adsTxt.found === false && <span className="flex items-center gap-1 text-xs font-bold text-amber-800"><AlertTriangle className="h-4 w-4" aria-hidden="true" /> {t("integrations.adsense.adsTxtMissing")}</span>}
+                </div>
+              </div>
+            )}
+            <p className="text-xs text-slate-500">{t("integrations.adsense.where")}</p>
+          </div>
+          <div className="rounded-xl bg-slate-50 p-4">
+            <p className="mb-2 text-xs font-extrabold text-secondary">{t("integrations.howTo")}</p>
+            <Steps items={[
+              <>{t("integrations.adsense.step1")} <ExternalLinkText href="https://adsense.google.com/">adsense.google.com</ExternalLinkText><CopyValue value={host.replace(/^www\./, "")} /></>,
+              t("integrations.adsense.step2"),
+              <>{t("integrations.adsense.step3")}{adsValid && <CopyValue value={`VITE_ADSENSE_CLIENT=${adsClient}`} />}</>,
+              t("integrations.adsense.step4"),
+              t("integrations.adsense.step5"),
+              t("integrations.adsense.step6"),
+            ]} />
+          </div>
+        </Panel>
+
+        {/* Addresses Google, Meta and AdSense ask for */}
+        <Panel
+          title={<span className="flex items-center gap-2.5"><FileText className="h-5 w-5 text-primary-600" aria-hidden="true" /> {t("integrations.legal.title")}</span>}
+          description={t("integrations.legal.text")}
+          bodyClassName="grid gap-x-6 gap-y-3 p-5 sm:grid-cols-2"
+        >
+          {[
+            ["home", siteUrl],
+            ["privacy", `${siteUrl}/privacy`],
+            ["terms", `${siteUrl}/terms`],
+            ["imprint", `${siteUrl}/imprint`],
+            ["withdrawal", `${siteUrl}/withdrawal`],
+            ["deletionInstructions", `${siteUrl}/privacy#data-deletion`],
+            ["deletionCallback", `${apiBase}/api/auth/facebook/data-deletion`],
+          ].map(([key, value]) => (
+            <div key={key}>
+              <p className="text-xs font-bold text-slate-600">{t(`integrations.legal.${key}`)}</p>
+              <CopyValue value={value} />
+            </div>
+          ))}
+          <p className="text-xs text-slate-500 sm:col-span-2">
+            {t("integrations.legal.details")} <a href="/admin/appearance?tab=info" className="font-bold text-primary-600 hover:underline">{t("integrations.legal.detailsLink")}</a>
+          </p>
         </Panel>
       </div>
     </div>
