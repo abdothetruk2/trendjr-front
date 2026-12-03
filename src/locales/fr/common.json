@@ -83,7 +83,15 @@
   "cod": "Paiement à la livraison",
   "freeShipping": "Livraison gratuite",
   "followUs": "Suivez-nous",
-  "links": "Liens"
+  "links": "Liens",
+  "withdraw": "Se rétracter du contrat",
+  "imprint": "Mentions légales",
+  "privacy": "Politique de confidentialité",
+  "terms": "CGV",
+  "withdrawalPolicy": "Droit de rétractation",
+  "cookieSettings": "Paramètres des cookies",
+  "legal": "Informations légales",
+  "whatsapp": "Écrire sur WhatsApp"
  },
  "menu": {
   "shopAll": "Tous les produits",
@@ -340,7 +348,9 @@
   "facebookUnavailable": "La connexion Facebook n'a pas pu se charger. Vérifiez la connexion ou le bloqueur de pubs, ou utilisez votre nom d'utilisateur.",
   "googleSignin": "Continuer avec Google",
   "googleSignup": "S'inscrire avec Google",
-  "lastUsed": "Dernière connexion"
+  "lastUsed": "Dernière connexion",
+  "clickAgain": "Connecté. Cliquez à nouveau sur le bouton pour continuer.",
+  "socialPrivacy": "Ces services de connexion ne sont contactés qu'après un clic sur leur bouton. <privacy>Politique de confidentialité</privacy>"
  },
  "deals": {
   "flashTitle": "Ventes flash",
@@ -513,7 +523,7 @@
    "title": "Paiement",
    "methods": {
     "q": "Quels moyens de paiement sont acceptés ?",
-    "a": "Vous payez en espèces à la livraison de votre commande (paiement à la livraison). Le paiement par carte n'est pas encore disponible."
+    "a": "Lors du paiement, vous voyez les moyens de paiement que nous proposons actuellement, par exemple le paiement à la livraison, le virement, la carte, Apple Pay, Google Pay, PayPal, Klarna, le prélèvement SEPA, iDEAL ou Bancontact. Les paiements en ligne se font sur la page sécurisée de notre prestataire de paiement (Stripe, PayPal ou Mollie)."
    },
    "coupon": {
     "q": "Puis-je utiliser un code promo ?",
@@ -521,18 +531,18 @@
    },
    "safe": {
     "q": "Mes données sont-elles protégées ?",
-    "a": "Le site utilise une connexion chiffrée et, comme vous payez à la livraison, nous ne vous demandons jamais vos coordonnées bancaires."
+    "a": "Le site utilise une connexion chiffrée. Vous saisissez vos données de carte et bancaires uniquement sur la page sécurisée du prestataire de paiement : nous ne les voyons ni ne les conservons."
    }
   },
   "returns": {
    "title": "Retours et remboursements",
    "request": {
     "q": "Comment demander un retour ?",
-    "a": "<contact>Contactez notre service client</contact> avec votre numéro de commande et le motif du retour : nous vous expliquerons les étapes suivantes."
+    "a": "Utilisez <withdraw>Se rétracter du contrat</withdraw> (aussi en bas de chaque page) : saisissez votre numéro de commande, votre nom et votre e-mail, puis confirmez. Vous pouvez aussi <contact>contacter notre service client</contact>. Les détails figurent dans notre <policy>politique de rétractation</policy>."
    },
    "refund": {
     "q": "Quand serai-je remboursé(e) ?",
-    "a": "Notre service client vous confirme le délai une fois votre retour vérifié."
+    "a": "Si vous vous rétractez, nous vous remboursons tous les paiements reçus de votre part, frais de livraison standard compris, au plus tard 14 jours après réception de votre rétractation, avec le même moyen de paiement. Nous pouvons attendre d'avoir récupéré les articles ou que vous ayez prouvé leur renvoi."
    }
   },
   "orders": {
@@ -636,7 +646,8 @@
   "similar": "Produits similaires",
   "viewAll": "Tout voir",
   "lowStock_many": "Plus que {{count}} en stock — commandez vite",
-  "rewardPoints_many": "Gagnez {{formatted}} points de fidélité avec cet article"
+  "rewardPoints_many": "Gagnez {{formatted}} points de fidélité avec cet article",
+  "shareFacebook": "Partager sur Facebook"
  },
  "cartPage": {
   "title": "Panier",
@@ -721,7 +732,25 @@
   "place": "Commander · {{total}}",
   "payOnArrival": "Vous payez en espèces à la réception",
   "protection": "La protection acheteur s'applique aux commandes éligibles.",
-  "unavailable_many": "{{count}} articles ne sont plus disponibles et ne seront pas commandés."
+  "unavailable_many": "{{count}} articles ne sont plus disponibles et ne seront pas commandés.",
+  "chooseMethod": "Veuillez choisir un moyen de paiement.",
+  "loadingMethods": "Chargement des moyens de paiement",
+  "noMethods": "Aucun moyen de paiement n'est disponible pour le moment. Veuillez réessayer plus tard ou nous contacter.",
+  "vatIncluded": "TVA incluse",
+  "vatSmallBusiness": "TVA non applicable (petite entreprise, § 19 UStG).",
+  "deliveryTime": "Délai de livraison : {{min}} à {{max}} jours",
+  "legalNotice": "En passant commande, vous acceptez nos <terms>conditions générales de vente</terms>. Veuillez consulter notre <privacy>politique de confidentialité</privacy> et notre <withdrawal>politique de rétractation</withdrawal>.",
+  "placeOrder": "Commander avec obligation de paiement",
+  "toPayment": "Ouverture de la page de paiement…",
+  "after": {
+   "cash": "Vous payez en espèces à la livraison.",
+   "card": "Vous payez par carte.",
+   "bankTransfer": "Vous verrez nos coordonnées bancaires juste après la commande.",
+   "stripe": "Vous payez ensuite sur la page de paiement sécurisée de Stripe.",
+   "paypal": "Vous payez ensuite sur la page sécurisée de PayPal.",
+   "mollie": "Vous payez ensuite sur la page de paiement sécurisée de Mollie.",
+   "other": ""
+  }
  },
  "login": {
   "metaTitle": "Connexion",
@@ -739,14 +768,14 @@
   "signingIn": "Connexion…",
   "noAccount": "Pas encore de compte ?",
   "createOne": "Créez-en un",
-  "terms": "En continuant, vous acceptez nos Conditions d'utilisation et notre Politique de confidentialité."
+  "terms": "Nos <terms>conditions générales de vente</terms> s'appliquent. Comment nous traitons vos données : <privacy>politique de confidentialité</privacy>."
  },
  "register": {
   "title": "Créer votre compte",
   "usernameRequired": "Veuillez choisir un nom d'utilisateur.",
   "passwordMin_one": "Le mot de passe doit contenir au moins {{count}} caractère.",
   "passwordMin_other": "Le mot de passe doit contenir au moins {{count}} caractères.",
-  "acceptTerms": "Veuillez accepter les Conditions d'utilisation et la Politique de confidentialité.",
+  "acceptTerms": "Veuillez accepter les conditions générales de vente.",
   "sideTitle": "Faites de la place pour de belles trouvailles.",
   "sideText": "Créez un compte pour enregistrer des produits, suivre vos commandes et profiter d'achats plus simples.",
   "sideFooter": "Il suffit d'un instant pour commencer.",
@@ -758,7 +787,7 @@
   "passwordPlaceholder_other": "Au moins {{count}} caractères",
   "confirm": "Confirmer le mot de passe",
   "confirmPlaceholder": "Répétez votre mot de passe",
-  "agree": "J'accepte les Conditions d'utilisation et la Politique de confidentialité.",
+  "agree": "J'accepte les <terms>conditions générales de vente</terms>. J'ai lu la <privacy>politique de confidentialité</privacy>.",
   "creating": "Création du compte…",
   "haveAccount": "Vous avez déjà un compte ?",
   "passwordMin_many": "Le mot de passe doit contenir au moins {{count}} caractères.",
@@ -830,7 +859,31 @@
   "payment": "Paiement",
   "card": "Carte",
   "note": "Votre remarque",
-  "cancelHint": "Vous pouvez annuler jusqu'à ce que la commande soit en préparation."
+  "cancelHint": "Vous pouvez annuler jusqu'à ce que la commande soit en préparation.",
+  "payTitle": "Finalisez votre paiement",
+  "payText": "Votre commande est réservée jusqu'à son paiement ({{method}}).",
+  "payBy": "Veuillez payer avant le {{time}} ; passé ce délai, la commande est annulée automatiquement.",
+  "payNow": "Payer maintenant",
+  "payWith": "Payer avec {{method}}",
+  "bankTitle": "Veuillez virer le montant",
+  "bankText": "Virez le montant total sous {{days}} jours. Nous expédions votre commande dès réception du paiement.",
+  "bankHolder": "Titulaire du compte",
+  "bankName": "Banque",
+  "bankAmount": "Montant",
+  "bankReference": "Référence du virement",
+  "bankContact": "Veuillez nous contacter pour obtenir nos coordonnées bancaires.",
+  "thanksBank": "Veuillez virer le montant sur le compte indiqué ci-dessous. Nous expédions dès réception du paiement.",
+  "thanksOnline": "Votre commande est réservée. Veuillez finaliser le paiement.",
+  "thanksPaid": "Votre paiement a été reçu. Nous préparons maintenant votre commande.",
+  "checkingPayment": "Vérification de votre paiement…",
+  "paidTitle": "Paiement reçu",
+  "paidText": "Merci ! Votre paiement a été reçu et nous préparons votre commande.",
+  "payCancelledTitle": "Paiement annulé",
+  "payFailedTitle": "Le paiement n'a pas abouti",
+  "payRetryText": "Votre commande est toujours réservée. Vous pouvez payer maintenant ou choisir un autre moyen de paiement ci-dessous.",
+  "processing": "Votre paiement est en cours de traitement (avec le prélèvement SEPA ou le virement, cela peut prendre quelques jours). Nous mettrons votre commande à jour dès sa confirmation.",
+  "withdrawalReceived": "Votre déclaration de rétractation pour cette commande a été reçue le {{date}}.",
+  "withdrawHint": "Vous avez changé d'avis ? En tant que consommateur, vous pouvez vous rétracter dans les 14 jours suivant la livraison."
  },
  "app": {
   "loadingPage": "Chargement de la page…",
@@ -848,5 +901,82 @@
   "staff": "Connexion du personnel",
   "adminNote": "Le mode maintenance est activé : les clients voient la page de maintenance.",
   "change": "Modifier"
+ },
+ "payment": {
+  "methods": {
+   "cash": "Paiement à la livraison",
+   "card": "Carte",
+   "bankTransfer": "Virement bancaire (paiement anticipé)",
+   "stripe": "Carte, Apple Pay, Google Pay et plus",
+   "paypal": "PayPal",
+   "mollie": "iDEAL, Bancontact, Klarna et plus",
+   "other": "Autre"
+  },
+  "hints": {
+   "cash": "Vous payez en espèces à la réception de votre commande.",
+   "card": "Paiement par carte.",
+   "bankTransfer": "Vous virez le montant après la commande ; nous expédions dès sa réception.",
+   "stripe": "Carte de crédit ou de débit, Apple Pay, Google Pay, Klarna, prélèvement SEPA et plus, sur la page de paiement sécurisée de Stripe.",
+   "paypal": "Avec votre compte PayPal, le paiement différé ou par carte, sur la page sécurisée de PayPal.",
+   "mollie": "Carte, PayPal, prélèvement SEPA, Klarna, iDEAL, Bancontact, EPS, Przelewy24 et plus, sur la page de paiement sécurisée de Mollie.",
+   "other": ""
+  },
+  "short": {
+   "cash": "Paiement à la livraison",
+   "card": "Carte",
+   "bankTransfer": "Virement",
+   "stripe": "Carte · Apple Pay · Google Pay",
+   "paypal": "PayPal",
+   "mollie": "iDEAL · Klarna · plus",
+   "other": "Autre"
+  },
+  "testMode": "Mode test"
+ },
+ "withdrawal": {
+  "intro": "Remplissez les informations ci-dessous et cliquez sur « Confirmer la rétractation ». Aucun motif n'est nécessaire.",
+  "orderNumber": "Numéro de commande",
+  "orderHint": "Vous le trouverez dans votre confirmation de commande.",
+  "orderHintSignedIn": "Choisissez l'une de vos commandes ou saisissez le numéro.",
+  "name": "Votre nom",
+  "email": "Adresse e-mail",
+  "emailHint": "L'adresse e-mail utilisée pour la commande. Nous y envoyons l'accusé de réception.",
+  "emailHintSignedIn": "Nous envoyons l'accusé de réception à cette adresse.",
+  "itemsOptional": "Quels articles ? (facultatif)",
+  "items": "Articles",
+  "itemsHint": "Laissez vide pour vous rétracter de toute la commande. Pour une partie seulement, indiquez les articles.",
+  "wholeOrder": "Toute la commande",
+  "submit": "Confirmer la rétractation",
+  "receiptTitle": "Accusé de réception",
+  "receiptText": "Votre déclaration de rétractation nous est parvenue le {{date}} à {{time}}.",
+  "receiptEmailed": "Nous avons également envoyé cet accusé de réception à {{email}}.",
+  "receiptSave": "Veuillez imprimer ou enregistrer cet accusé de réception pour vos dossiers.",
+  "print": "Imprimer ou enregistrer",
+  "another": "Se rétracter d'une autre commande",
+  "received": "Reçue le",
+  "signInOptional": "Connectez-vous pour choisir parmi vos commandes (facultatif)",
+  "alternative": "Vous pouvez aussi nous informer de votre rétractation par e-mail ou par courrier ; voir la politique de rétractation ci-dessous.",
+  "errors": {
+   "orderNumber": "Saisissez votre numéro de commande.",
+   "name": "Saisissez votre nom."
+  }
+ },
+ "legal": {
+  "fields": {
+   "companyName": "raison sociale (Informations légales)",
+   "address": "adresse",
+   "email": "e-mail",
+   "phone": "téléphone"
+  },
+  "adminMissing": "Visible uniquement par les administrateurs : il manque des informations sur ces pages : {{fields}}.",
+  "adminFix": "Les compléter",
+  "documentLanguage": "Langue de cette page",
+  "print": "Imprimer",
+  "loadError": "Cette page n'a pas pu être chargée. Veuillez la recharger.",
+  "translationNotice": "Cette version anglaise est une traduction fournie pour votre confort. Seule la version allemande fait foi."
+ },
+ "chat": {
+  "message": "Bonjour ! J'ai une question :",
+  "whatsapp": "Écrivez-nous sur WhatsApp",
+  "label": "Écrivez-nous"
  }
 }

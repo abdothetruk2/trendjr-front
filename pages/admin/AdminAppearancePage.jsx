@@ -56,7 +56,11 @@ export default function AdminAppearancePage() {
   const [defaults, setDefaults] = useState(pick(DEFAULT_SETTINGS));
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [tab, setTab] = useState("theme");
+  // ?tab=info opens a tab directly (links from the legal pages and Sign-in & services)
+  const [tab, setTab] = useState(() => {
+    const wanted = new URLSearchParams(window.location.search).get("tab");
+    return TABS.some((x) => x.key === wanted) ? wanted : "theme";
+  });
   const [lang, setLang] = useState("en"); // language of the texts being edited
 
   const load = useCallback(async () => {

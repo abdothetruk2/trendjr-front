@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ReceiptText, Eye, Loader2, MapPin, UserRound, StickyNote, TicketPercent, Gift, PackageCheck, PackageX, MessageSquareText } from "lucide-react";
+import { ReceiptText, Eye, Loader2, MapPin, UserRound, StickyNote, TicketPercent, Gift, PackageCheck, PackageX, MessageSquareText, FileX2, CreditCard } from "lucide-react";
 import useApi from "../../src/hooks/useApi";
 import useUrlParams from "../../src/hooks/useUrlParams";
 import api, { getErrorMessage } from "../../src/services/api";
@@ -18,12 +18,14 @@ import { formatDateTime, formatNumber, fromDateInput } from "../../src/utils/for
 import useLanguage from "../../src/i18n/useLanguage";
 import { statusLabel } from "../../src/components/StatusBadge";
 import i18n from "../../src/i18n";
+import { methodKey } from "../../src/utils/payments";
 
 const PAGE_SIZE = 20;
 
 const itemsCount = (order) => (order.items || []).reduce((sum, item) => sum + (item.quantity || 0), 0);
 // Lines marked as a gift (older orders have no gift fields: none)
 const hasGift = (order) => (order.items || []).some((item) => item.isGift === true);
+const methodLabel = (method) => i18n.t(`payment.methods.${methodKey(method)}`, { ns: "common" });
 const customerName = (order) => order.user?.username || order.user?.email || order.shippingAddress?.fullName || i18n.t("dashboard.deletedCustomer", { ns: "admin" });
 
 export default function AdminOrdersPage() {
@@ -115,7 +117,8 @@ export default function AdminOrdersPage() {
                       <td className="px-4 py-3">
                         <div className="flex flex-col items-start gap-1">
                           <StatusBadge kind="payment" status={order.paymentStatus} />
-                          <span className="text-xs text-slate-400">{order.paymentMethod === "card" ? t("orderDetail.card") : t("footer.cod")}</span>
+                          <span className="text-xs text-slate-400">{methodLabel(order.paymentMethod)}</span>
+                          {order.withdrawal?.requestedAt && <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700"><FileX2 className="h-3 w-3" aria-hidden="true" /> {t("adminOrders.withdrawal.badge")}</span>}
                         </div>
                       </td>
                       <td className="px-4 py-3"><StatusBadge kind="order" status={order.status} /></td>
@@ -231,6 +234,33 @@ function OrderDetail({ order, onChanged }) {
         </div>
       )}
 
+      {order.withdrawal?.requestedAt && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-950" role="note">
+          <p className="flex items-center gap-2 font-extrabold"><FileX2 className="h-5 w-5 text-rose-600" aria-hidden="true" /> {t("adminOrders.withdrawal.title", { date: formatDateTime(order.withdrawal.requestedAt) })}</p>
+          <dl className="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-[auto_1fr]">
+            <dt className="font-semibold">{t("adminOrders.withdrawal.name")}</dt><dd>{order.withdrawal.name}</dd>
+            <dt className="font-semibold">{t("adminOrders.withdrawal.email")}</dt><dd dir="ltr">{order.withdrawal.email}</dd>
+            <dt className="font-semibold">{t("adminOrders.withdrawal.items")}</dt><dd className="whitespace-pre-line">{order.withdrawal.message || t("adminOrders.withdrawal.whole")}</dd>
+            <dt className="font-semibold">{t("adminOrders.withdrawal.via")}</dt><dd>{t(`adminOrders.withdrawal.source.${order.withdrawal.source === "account" ? "account" : "form"}`)}</dd>
+          </dl>
+          <p className="mt-2 text-xs">{t("adminOrders.withdrawal.next")}</p>
+        </div>
+      )}
+
+      {order.payment?.provider && (
+        <div className="rounded-2xl border border-slate-200 p-4 text-sm">
+          <p className="mb-2 flex items-center gap-2 text-xs font-bold text-slate-600"><CreditCard className="h-4 w-4" aria-hidden="true" /> {t("adminOrders.online.title", { provider: methodLabel(order.payment.provider) })}</p>
+          <dl className="grid gap-x-4 gap-y-1 text-xs sm:grid-cols-[auto_1fr]">
+            <dt className="font-semibold text-slate-500">{t("adminOrders.online.state")}</dt><dd>{order.payment.state || "—"}{order.payment.method ? ` · ${order.payment.method}` : ""}</dd>
+            <dt className="font-semibold text-slate-500">{t("adminOrders.online.reference")}</dt><dd className="font-mono [overflow-wrap:anywhere]" dir="ltr">{order.payment.reference || "—"}</dd>
+            {order.payment.transactionId && <><dt className="font-semibold text-slate-500">{t("adminOrders.online.transaction")}</dt><dd className="font-mono [overflow-wrap:anywhere]" dir="ltr">{order.payment.transactionId}</dd></>}
+            {order.payment.amount != null && <><dt className="font-semibold text-slate-500">{t("adminOrders.online.amount")}</dt><dd className="tabular-nums">{order.payment.amount} {order.payment.currency}</dd></>}
+            {order.payment.paidAt && <><dt className="font-semibold text-slate-500">{t("adminOrders.online.paidAt")}</dt><dd>{formatDateTime(order.payment.paidAt)}</dd></>}
+          </dl>
+          <p className="mt-2 text-xs text-slate-500">{t("adminOrders.online.refundHint")}</p>
+        </div>
+      )}
+
       {/* Status controls */}
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 p-4">
@@ -249,7 +279,7 @@ function OrderDetail({ order, onChanged }) {
         </div>
         <div className="rounded-2xl border border-slate-200 p-4">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <label htmlFor="payment-status" className="text-xs font-bold text-slate-600">{t("orderDetail.payment")} ({order.paymentMethod === "card" ? t("orderDetail.card") : t("footer.cod")})</label>
+            <label htmlFor="payment-status" className="text-xs font-bold text-slate-600">{t("orderDetail.payment")} ({methodLabel(order.paymentMethod)})</label>
             <StatusBadge kind="payment" status={order.paymentStatus} />
           </div>
           <div className="flex gap-2">

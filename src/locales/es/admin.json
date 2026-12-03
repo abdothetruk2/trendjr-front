@@ -29,7 +29,8 @@
    "media": "Medios",
    "plugins": "Complementos",
    "integrations": "Inicio de sesión y servicios",
-   "localization": "Moneda e idioma"
+   "localization": "Moneda e idioma",
+   "payments": "Pagos"
   }
  },
  "confirm": {
@@ -428,6 +429,29 @@
    "wrapNo": "Sin envoltorio de regalo",
    "message": "Mensaje de regalo",
    "noMessage": "Sin mensaje de regalo"
+  },
+  "withdrawal": {
+   "badge": "Desistimiento",
+   "title": "Desistimiento recibido el {{date}}",
+   "name": "Nombre",
+   "email": "Correo",
+   "items": "Artículos",
+   "whole": "Todo el pedido",
+   "via": "Recibido por",
+   "source": {
+    "account": "Cuenta de cliente",
+    "form": "Formulario de desistimiento"
+   },
+   "next": "Siguientes pasos: organiza la devolución y reembolsa todos los pagos, incluidos los gastos de envío estándar, en un plazo de 14 días desde que recibiste el desistimiento. Puedes esperar a que vuelvan los artículos o a que el cliente demuestre que los ha enviado."
+  },
+  "online": {
+   "title": "Pago en línea ({{provider}})",
+   "state": "Estado",
+   "reference": "Referencia",
+   "transaction": "Transacción",
+   "amount": "Importe",
+   "paidAt": "Pagado el",
+   "refundHint": "Los reembolsos se hacen en el panel del proveedor; después el pedido aparece como reembolsado automáticamente."
   }
  },
  "customers": {
@@ -964,7 +988,9 @@
    "advanced": "Avanzado",
    "auth": "Inicio de sesión",
    "authText": "Cómo los clientes inician sesión y crean cuentas.",
-   "advancedText": "Modo mantenimiento. Los idiomas y monedas de la tienda se configuran en la página «Moneda e idioma»."
+   "advancedText": "Modo mantenimiento. Los idiomas y monedas de la tienda se configuran en la página «Moneda e idioma».",
+   "legal": "Datos legales",
+   "legalText": "Para el aviso legal, la política de privacidad, las condiciones y la página de desistimiento. La dirección, el correo y el teléfono vienen de los datos de la tienda de arriba."
   },
   "options": {
    "default": "Por defecto",
@@ -1123,7 +1149,32 @@
    "facebookAppSecret": "Clave secreta de la app de Facebook",
    "facebookAppSecretHint": "Misma página, «Clave secreta». Se queda en el servidor y nunca se muestra a los visitantes. Puntos = guardada; escribe otra para cambiarla."
   },
-  "pluginSection": "Plugin"
+  "pluginSection": "Plugin",
+  "integrations": {
+   "adsenseClient": "ID de editor"
+  },
+  "legal": {
+   "companyName": "Nombre de la empresa o del titular",
+   "companyNameHint": "Como en el registro, con la forma jurídica (p. ej. «Example GmbH» o «Max Mustermann e.K.»). Un empresario individual pone su nombre completo.",
+   "representative": "Representada por",
+   "representativeHint": "Administrador(es) de una GmbH, UG, etc. Déjalo vacío si eres empresario individual.",
+   "registerCourt": "Tribunal de registro",
+   "registerCourtHint": "Solo si estás inscrito en el registro mercantil, p. ej. «Amtsgericht Musterstadt».",
+   "registerNumber": "Número de registro",
+   "registerNumberHint": "p. ej. HRB 12345",
+   "vatId": "NIF-IVA (USt-IdNr.)",
+   "vatIdHint": "p. ej. DE123456789, solo si tienes uno. Tu número fiscal (Steuernummer) no va aquí.",
+   "smallBusiness": "Pequeña empresa (§ 19 UStG)",
+   "smallBusinessHint": "Activado: precios sin IVA, con la nota para pequeñas empresas.",
+   "contentResponsible": "Responsable del contenido (§ 18.2 MStV)",
+   "contentResponsibleHint": "Nombre y dirección, solo para contenido periodístico o editorial (blog, revista). Normalmente vacío en una tienda.",
+   "hostingProvider": "Proveedor de alojamiento",
+   "hostingProviderHint": "Nombre y dirección de la empresa donde funcionan el sitio y la API (ver tu contrato de hosting). Se usa en la política de privacidad.",
+   "supervisoryAuthority": "Autoridad de protección de datos",
+   "supervisoryAuthorityHint": "La autoridad de tu estado federado, con su dirección. Vacío: la política de privacidad remite a las autoridades de control en general.",
+   "updated": "Fecha de los textos legales",
+   "updatedHint": "Fecha con el formato AAAA-MM-DD, se muestra en las páginas legales. Vacío: la fecha de los textos actuales."
+  }
  },
  "bulk": {
   "exportExcel": "Exportar Excel",
@@ -1182,7 +1233,7 @@
   "more": "Mostrar más (quedan {{count}})"
  },
  "integrations": {
-  "intro": "Inicio de sesión con Google y Facebook para los clientes, y DeepL para traducir productos. Los cambios se aplican al guardar.",
+  "intro": "Inicio de sesión con Google y Facebook para los clientes, correos de pedidos, DeepL para traducir productos y Google AdSense. Los cambios se aplican al guardar.",
   "loading": "Cargando",
   "saved": "Guardado",
   "openLogin": "Abrir la página de inicio de sesión",
@@ -1192,7 +1243,9 @@
   "status": {
    "on": "Activado",
    "off": "Desactivado",
-   "setup": "Falta configurar"
+   "setup": "Falta configurar",
+   "live": "Real",
+   "test": "Modo de prueba"
   },
   "google": {
    "title": "Iniciar sesión con Google",
@@ -1201,7 +1254,9 @@
    "step1": "Abre",
    "step2": "Crear credenciales › ID de cliente OAuth › Aplicación web.",
    "step3": "En «Orígenes de JavaScript autorizados», añade:",
-   "step4": "Pega aquí el ID de cliente, activa el botón y guarda."
+   "step4": "Pega aquí el ID de cliente, activa el botón y guarda.",
+   "step5": "Pantalla de consentimiento de OAuth (Google Auth Platform › Branding): introduce los enlaces a la política de privacidad y a las condiciones del servicio:",
+   "step6": "En «Dominios autorizados», añade:"
   },
   "facebook": {
    "title": "Continuar con Facebook",
@@ -1210,7 +1265,10 @@
    "step1": "Crea una app (tipo «Autenticar usuarios») en",
    "step2": "Añade el producto «Facebook Login» y pide el permiso de correo.",
    "step3": "Configuración › Básica › «Dominios de la app» — añade:",
-   "step4": "Pega aquí el ID y la clave secreta, pon la app en «Live», activa el botón y guarda."
+   "step4": "Pega aquí el ID y la clave secreta, pon la app en «Live», activa el botón y guarda.",
+   "step5": "Configuración › Básica: introduce la URL de la política de privacidad y la URL de las condiciones del servicio:",
+   "step6": "«Eliminación de datos de usuario» › «URL de devolución de llamada de eliminación de datos»:",
+   "step7": "O bien, como «URL de instrucciones para la eliminación de datos»:"
   },
   "deepl": {
    "title": "Traducción con DeepL",
@@ -1227,6 +1285,101 @@
    "title": "Vista previa de la página de inicio de sesión",
    "text": "Los botones que ven los clientes con estos ajustes una vez guardados. Google dibuja su propio botón, en el idioma del cliente.",
    "none": "No hay botones de inicio de sesión: activa uno y completa sus datos arriba."
+  },
+  "adsense": {
+   "title": "Google AdSense",
+   "text": "Anuncios de Google en las páginas de la tienda, con el mensaje de consentimiento de Google para visitantes de la UE.",
+   "toggle": "Mostrar anuncios en las páginas de la tienda",
+   "clientHint": "Tu ID de editor, en AdSense › Cuenta › Configuración, por ejemplo ca-pub-1234567890123456.",
+   "clientInvalid": "No es un ID de editor: tiene la forma ca-pub- seguida de 16 dígitos.",
+   "adsTxt": "Línea para /ads.txt (se añade automáticamente si VITE_ADSENSE_CLIENT está definido al compilar; tu propio public/ads.txt debe contenerla):",
+   "checkAdsTxt": "Comprobar ads.txt",
+   "adsTxtFound": "Encontrada en el sitio publicado",
+   "adsTxtMissing": "Aún no está en el sitio publicado",
+   "where": "Los anuncios solo aparecen en las páginas de la tienda: nunca en el panel, el carrito, el pago, las páginas de la cuenta ni las páginas legales. El pie de página recibe un enlace «Configuración de cookies» para que los visitantes puedan cambiar su elección.",
+   "step1": "Regístrate o inicia sesión y añade tu sitio en",
+   "step2": "Copia tu ID de editor (Cuenta › Configuración › Información de la cuenta) en el campo de aquí, activa los anuncios y guarda.",
+   "step3": "Verifica el sitio: pon esta línea en el .env de la tienda, vuelve a compilar y subir el sitio y elige «Metaetiqueta» en AdSense (la metaetiqueta y /ads.txt se añaden automáticamente):",
+   "step4": "Privacidad y mensajes › Normativa europea: crea y publica el mensaje de consentimiento (CMP certificada por Google). Es obligatorio para visitantes del EEE, el Reino Unido y Suiza.",
+   "step5": "Anuncios › activa los anuncios automáticos para el sitio o crea bloques de anuncios.",
+   "step6": "Los anuncios empiezan cuando AdSense haya revisado el sitio (puede tardar unos días). Mientras los anuncios estén activos, la política de privacidad menciona AdSense por sí sola."
+  },
+  "legal": {
+   "title": "Direcciones para Google, Meta y AdSense",
+   "text": "Pégalas donde las consolas las piden. Las páginas se rellenan con los datos de tu tienda y tus datos legales.",
+   "home": "Página de inicio",
+   "privacy": "Política de privacidad",
+   "terms": "Condiciones del servicio",
+   "imprint": "Aviso legal (Impressum)",
+   "withdrawal": "Política y formulario de desistimiento",
+   "deletionInstructions": "Instrucciones de eliminación de datos (Meta)",
+   "deletionCallback": "Devolución de llamada de eliminación de datos (Meta)",
+   "details": "Nombre de la empresa, dirección, registro y datos de IVA para estas páginas:",
+   "detailsLink": "Apariencia › Datos de la tienda"
+  },
+  "mail": {
+   "title": "Correos de pedidos",
+   "text": "Los clientes reciben por correo el acuse de recibo del pedido, la confirmación del contrato con tus condiciones y la información sobre el desistimiento, y el acuse de recibo de un desistimiento. La ley alemana los exige: elige cómo los envía la tienda.",
+   "service": "Servicio de envío",
+   "off": "Desactivado (sin correos)",
+   "fromEnv": "Del servidor (.env): {{name}}",
+   "smtpOption": "SMTP – tu buzón (Hostinger, IONOS, Strato, Gmail…)",
+   "from": "Dirección del remitente",
+   "fromHint": "Una dirección de tu dominio, p. ej. shop@trend-gr.de. Con SMTP, el buzón con el que inicias sesión.",
+   "fromName": "Nombre del remitente",
+   "replyTo": "Las respuestas van a",
+   "notify": "Copias de nuevos pedidos y desistimientos a",
+   "storeEmailDefault": "Vacío: el correo de la tienda ({{email}})",
+   "storeEmailMissing": "Vacío: el correo de la tienda (Apariencia > Datos de la tienda)",
+   "presets": "Rellenar el servidor para",
+   "smtpHost": "Servidor SMTP",
+   "smtpPort": "Puerto",
+   "smtpUser": "Usuario",
+   "smtpUserHint": "Normalmente la dirección de correo completa",
+   "smtpPass": "Contraseña",
+   "gmailHint": "Gmail y Google Workspace necesitan una contraseña de aplicación: cuenta de Google > Seguridad > Verificación en dos pasos > Contraseñas de aplicaciones.",
+   "apiKey": "Clave API",
+   "keyWhere": {
+    "brevo": "En Brevo: SMTP & API > Claves API.",
+    "resend": "En Resend: API Keys (permiso «Sending access»).",
+    "postmark": "En Postmark: tu servidor > API Tokens > Server API token.",
+    "mailgun": "En Mailgun: API Security > una clave de envío (sending key) o una clave API.",
+    "sendgrid": "En SendGrid: Settings > API Keys (permiso «Mail Send»)."
+   },
+   "mailgunDomain": "Dominio de envío",
+   "mailgunRegion": "Región",
+   "regionEu": "UE",
+   "regionUs": "EE. UU.",
+   "fromServer": "Definido en el servidor (.env)",
+   "emailInvalid": "Introduce una dirección de correo válida",
+   "hostInvalid": "Solo el nombre del servidor, p. ej. smtp.hostinger.com",
+   "testTo": "Enviar un correo de prueba a",
+   "testToPlaceholder": "Vacío: tu propia dirección",
+   "test": "Enviar prueba",
+   "testSent": "Correo de prueba enviado a {{to}} mediante {{service}}. Revisa la bandeja de entrada y la carpeta de spam.",
+   "testFailed": "No enviado:",
+   "testUnsaved": "Los valores de arriba aún no están guardados: guárdalos para que los correos de pedidos los usen.",
+   "problem": {
+    "off": "Los correos están desactivados: los clientes no reciben la confirmación del contrato ni el acuse de recibo de su desistimiento. La ley alemana exige ambos (§ 312f y § 356a BGB).",
+    "from": "Introduce la dirección del remitente.",
+    "smtp": "Introduce el servidor SMTP y la contraseña del usuario.",
+    "apiKey": "Introduce la clave API.",
+    "mailgunDomain": "Introduce el dominio de envío de Mailgun."
+   },
+   "whatTitle": "Lo que envía la tienda",
+   "what1": "Acuse de recibo del pedido, justo después de pedir (con tus datos bancarios para la transferencia)",
+   "what2": "Confirmación del contrato con el pedido, tus condiciones, la información sobre el desistimiento y el formulario modelo: tras el pago en línea, o cuando confirmas o envías el pedido",
+   "what3": "Acuse de recibo de un desistimiento, al instante, con fecha y hora",
+   "what4": "Una copia para ti de cada nuevo pedido y desistimiento",
+   "smtpStep1": "Crea en tu proveedor un buzón de tu dominio, p. ej. shop@trend-gr.de (Hostinger: Correos > Cuentas de correo).",
+   "smtpStep2": "Elige tu proveedor arriba, o introduce su servidor SMTP y el puerto (465 = SSL/TLS, 587 = STARTTLS).",
+   "smtpStep3": "Introduce la dirección del buzón como remitente y usuario, y su contraseña.",
+   "apiStep1": "Crea una cuenta en {{name}} y añade tu dominio (Domains / Senders).",
+   "apiStep2": "Añade en tu proveedor de dominio los registros DNS indicados (SPF, DKIM) y espera a que el dominio esté verificado.",
+   "apiStep3": "Crea una clave API y pégala aquí; usa como remitente una dirección del dominio verificado.",
+   "stepTest": "Envía un correo de prueba y guarda.",
+   "domainNote": "Los correos de un dominio no verificado suelen acabar en spam o ser rechazados: el remitente debe pertenecer a tu dominio, y el dominio debe permitir que el servicio envíe (SPF, DKIM).",
+   "portsBlocked": "¿No se puede conectar con el servidor de correo? Algunos alojamientos de la API bloquean los puertos de correo (el plan gratuito de Render bloquea 25, 465 y 587). Elige entonces Brevo, Resend, Postmark, Mailgun o SendGrid: envían por HTTPS."
   }
  },
  "localization": {
@@ -1280,5 +1433,89 @@
   "currenciesCount_many": "{{count}} monedas",
   "currenciesCount_other": "{{count}} monedas",
   "moreOptions": "Más opciones"
+ },
+ "payments": {
+  "intro": "Elige cómo pueden pagar tus clientes. Los pagos en línea se hacen en la página segura del proveedor: los datos de tarjeta y bancarios nunca llegan a este sitio.",
+  "loading": "Cargando la configuración de pagos",
+  "saved": "Configuración de pagos guardada",
+  "overview": "Ahora mismo en el pago",
+  "readyNow": "Los clientes pueden pagar con: {{methods}}.",
+  "noneReady": "Ningún método de pago está listo, así que los clientes no pueden hacer pedidos. Activa uno abajo.",
+  "notPublic": "La dirección de la API {{url}} no es accesible desde internet, así que Stripe, PayPal y Mollie no pueden enviarle avisos de pago (webhooks). Aun así, los pagos se confirman cuando los clientes vuelven de la página de pago y con una comprobación cada 10 minutos.",
+  "returnPages": "Tras pagar, los clientes vuelven a la página de su pedido en {{url}}.",
+  "methodNames": {
+   "cash": "Pago contra reembolso",
+   "bank_transfer": "Transferencia bancaria",
+   "stripe": "Stripe",
+   "paypal": "PayPal",
+   "mollie": "Mollie"
+  },
+  "fromEnv": "desde .env",
+  "test": "Probar las claves",
+  "testFailed": "Las claves no funcionan.",
+  "worksTest": "Las claves funcionan: modo de prueba, sin dinero real.",
+  "worksLive": "Las claves funcionan: modo real, pagos reales.",
+  "account": "Cuenta: {{account}}",
+  "methodsOn": "Métodos de pago activados: {{methods}}",
+  "mode": {
+   "test": "Modo de prueba",
+   "live": "Real"
+  },
+  "cod": {
+   "title": "Pago contra reembolso",
+   "text": "Los clientes pagan en efectivo cuando llega el pedido.",
+   "toggle": "Ofrecer pago contra reembolso"
+  },
+  "bank": {
+   "title": "Transferencia bancaria (pago por adelantado)",
+   "text": "Los clientes transfieren el importe a tu cuenta y envías cuando llega. Ven estos datos bancarios justo después del pedido.",
+   "toggle": "Ofrecer transferencia",
+   "holder": "Titular de la cuenta",
+   "name": "Nombre del banco",
+   "days": "Plazo de pago (días)",
+   "daysHint": "Se muestra a los clientes. Los pedidos por transferencia sin pagar no se cancelan automáticamente."
+  },
+  "stripe": {
+   "text": "Tarjetas, Apple Pay, Google Pay, Klarna, domiciliación SEPA, iDEAL, Bancontact, EPS, Przelewy24 y más en la página segura de Stripe. Los métodos se eligen en tu panel de Stripe.",
+   "toggle": "Ofrecer Stripe",
+   "secretKey": "Clave secreta",
+   "secretKeyHint": "Empieza por sk_test_ (prueba) o sk_live_ (pagos reales). Se queda en el servidor.",
+   "webhookSecret": "Secreto de firma del webhook",
+   "webhookSecretHint": "Empieza por whsec_. Se muestra al añadir el endpoint del webhook.",
+   "noSigning": "Aún no hay secreto de firma: los avisos de Stripe se aceptan sin comprobar la firma. Los pagos siguen siendo seguros (la tienda siempre consulta el estado real a Stripe), pero añádelo para rechazar llamadas falsas.",
+   "step1": "Copia la clave secreta desde",
+   "step2": "Añade un endpoint de webhook en",
+   "step3": "Selecciona estos eventos:",
+   "step4": "Copia el secreto de firma del endpoint (whsec_…) en el campo de aquí y guarda.",
+   "step5": "Elige qué métodos ven los clientes (Klarna, domiciliación SEPA, iDEAL…):",
+   "methodsLink": "Métodos de pago",
+   "step6": "Prueba con la tarjeta 4242 4242 4242 4242, cualquier fecha futura y cualquier CVC. Para pagos reales usa la clave live y añade el webhook también en modo live."
+  },
+  "paypal": {
+   "text": "Saldo de PayPal, pago aplazado y tarjetas en la página segura de PayPal.",
+   "toggle": "Ofrecer PayPal",
+   "mode": "Entorno",
+   "sandbox": "Sandbox (prueba)",
+   "live": "Live (pagos reales)",
+   "step1": "Crea una app (Apps & Credentials) en",
+   "step2": "Copia su Client ID y su Secret en los campos de aquí. Sandbox y Live tienen apps y claves distintas.",
+   "step3": "En la app, añade un webhook con esta URL y estos eventos:",
+   "step4": "Prueba con una cuenta de comprador sandbox (Testing Tools › Sandbox Accounts). Para pagos reales, cambia a Live y usa las claves de la app live."
+  },
+  "mollie": {
+   "text": "Tarjetas, PayPal, domiciliación SEPA, Klarna, iDEAL, Bancontact, EPS, Przelewy24, transferencia y más en la página segura de Mollie.",
+   "toggle": "Ofrecer Mollie",
+   "apiKey": "Clave API",
+   "step1": "Copia la clave API (test_… o live_…) desde",
+   "step2": "Activa los métodos de pago que quieras en el panel de Mollie (en modo de prueba y live).",
+   "step3": "Mollie envía por sí mismo los avisos de pago a esta dirección (va con cada pago: no hay que configurar nada). Debe ser accesible desde internet:"
+  },
+  "hold": {
+   "title": "Pedidos en línea sin pagar",
+   "text": "Mientras un cliente paga en línea, el pedido y sus artículos quedan reservados. Si sigue sin pagar tras este tiempo, el pedido se cancela y los artículos vuelven al stock.",
+   "minutes": "Tiempo de reserva (minutos)",
+   "hint": "0 = no cancelar nunca automáticamente. Por defecto 60, como máximo 10080 (7 días). La página de pago de Stripe se cierra a la vez (de 31 minutos a 24 horas)."
+  },
+  "testing": "Para probar, usa claves de prueba (Stripe sk_test_…, PayPal Sandbox, Mollie test_…) y haz un pedido en la tienda. Los webhooks necesitan una dirección de API accesible desde internet; sin ellos, los pagos se confirman al volver de la página de pago y con una comprobación cada 10 minutos."
  }
 }

@@ -29,7 +29,8 @@
    "media": "Media",
    "plugins": "Plugins",
    "integrations": "Sign-in & services",
-   "localization": "Currency & language"
+   "localization": "Currency & language",
+   "payments": "Payments"
   }
  },
  "confirm": {
@@ -407,6 +408,29 @@
    "wrapNo": "No gift wrapping",
    "message": "Gift message",
    "noMessage": "No gift message"
+  },
+  "withdrawal": {
+   "badge": "Withdrawal",
+   "title": "Withdrawal received on {{date}}",
+   "name": "Name",
+   "email": "Email",
+   "items": "Items",
+   "whole": "The whole order",
+   "via": "Sent via",
+   "source": {
+    "account": "Customer account",
+    "form": "Withdrawal form"
+   },
+   "next": "Next: arrange the return and refund all payments, including standard delivery costs, within 14 days of receiving the withdrawal. You may wait until the goods are back or the customer has shown that they were sent."
+  },
+  "online": {
+   "title": "Online payment ({{provider}})",
+   "state": "Status",
+   "reference": "Reference",
+   "transaction": "Transaction",
+   "amount": "Amount",
+   "paidAt": "Paid on",
+   "refundHint": "Refunds are made in the provider's dashboard; the order then shows as refunded by itself."
   }
  },
  "customers": {
@@ -961,7 +985,9 @@
    "advanced": "Advanced",
    "auth": "Sign-in",
    "authText": "How customers sign in and create accounts.",
-   "advancedText": "Maintenance mode. The store's languages and currencies are set on the Currency & language page."
+   "advancedText": "Maintenance mode. The store's languages and currencies are set on the Currency & language page.",
+   "legal": "Legal details",
+   "legalText": "For the legal notice, privacy policy, terms and withdrawal pages. Address, email and phone come from Store details above."
   },
   "options": {
    "default": "Default",
@@ -1120,7 +1146,32 @@
    "facebookAppSecret": "Facebook App Secret",
    "facebookAppSecretHint": "Same page, \"App secret\" (click Show). Stays on the server and is never shown to visitors. Dots = saved; type a new one to replace it."
   },
-  "pluginSection": "Plugin"
+  "pluginSection": "Plugin",
+  "integrations": {
+   "adsenseClient": "Publisher ID"
+  },
+  "legal": {
+   "companyName": "Company or owner name",
+   "companyNameHint": "As registered, with the legal form (e.g. “Example GmbH” or “Max Mustermann e.K.”). Sole traders enter their full name.",
+   "representative": "Represented by",
+   "representativeHint": "Managing director(s) of a GmbH, UG etc. Leave empty for sole traders.",
+   "registerCourt": "Register court",
+   "registerCourtHint": "Only if entered in the commercial register, e.g. “Amtsgericht Musterstadt”.",
+   "registerNumber": "Register number",
+   "registerNumberHint": "e.g. HRB 12345",
+   "vatId": "VAT ID (USt-IdNr.)",
+   "vatIdHint": "e.g. DE123456789, only if you have one. Your tax number (Steuernummer) does not belong here.",
+   "smallBusiness": "Small business (§ 19 UStG)",
+   "smallBusinessHint": "On: prices are shown without VAT, with the note for small businesses.",
+   "contentResponsible": "Responsible for content (§ 18(2) MStV)",
+   "contentResponsibleHint": "Name and address, only for journalistic or editorial content (e.g. a blog or magazine). Usually empty for a shop.",
+   "hostingProvider": "Hosting provider",
+   "hostingProviderHint": "Name and address of the company the site and API run at (see your hosting contract). Used in the privacy policy.",
+   "supervisoryAuthority": "Data protection authority",
+   "supervisoryAuthorityHint": "The authority of your federal state, with its address. Empty: the privacy policy refers to the supervisory authorities in general.",
+   "updated": "Legal texts dated",
+   "updatedHint": "Date as YYYY-MM-DD, shown on the legal pages. Empty: the date of the current texts."
+  }
  },
  "bulk": {
   "exportExcel": "Export Excel",
@@ -1189,7 +1240,7 @@
   "more": "Show more ({{count}} left)"
  },
  "integrations": {
-  "intro": "Google and Facebook sign-in for customers, and DeepL for translating products. Changes apply as soon as you save.",
+  "intro": "Google and Facebook sign-in for customers, order emails, DeepL for translating products and Google AdSense. Changes apply as soon as you save.",
   "loading": "Loading",
   "saved": "Saved",
   "openLogin": "Open sign-in page",
@@ -1199,7 +1250,9 @@
   "status": {
    "on": "On",
    "off": "Off",
-   "setup": "Needs setup"
+   "setup": "Needs setup",
+   "live": "Live",
+   "test": "Test mode"
   },
   "google": {
    "title": "Sign in with Google",
@@ -1208,7 +1261,9 @@
    "step1": "Open",
    "step2": "Create credentials › OAuth client ID › Web application.",
    "step3": "Under \"Authorized JavaScript origins\" add:",
-   "step4": "Copy the client ID here, turn the button on and save."
+   "step4": "Copy the client ID here, turn the button on and save.",
+   "step5": "OAuth consent screen (Google Auth Platform › Branding): enter the privacy policy and terms of service links:",
+   "step6": "Under “Authorized domains” add:"
   },
   "facebook": {
    "title": "Continue with Facebook",
@@ -1217,7 +1272,10 @@
    "step1": "Create an app (type \"Consumer\" / \"Authenticate users\") on",
    "step2": "Add the product \"Facebook Login\" and ask for the email permission.",
    "step3": "App settings › Basic › \"App domains\" — add:",
-   "step4": "Copy the App ID and App Secret here, switch the app to \"Live\", turn the button on and save."
+   "step4": "Copy the App ID and App Secret here, switch the app to \"Live\", turn the button on and save.",
+   "step5": "App settings › Basic: enter the Privacy Policy URL and Terms of Service URL:",
+   "step6": "“User data deletion” › “Data deletion callback URL”:",
+   "step7": "Or, as “Data deletion instructions URL”:"
   },
   "deepl": {
    "title": "DeepL translation",
@@ -1234,6 +1292,101 @@
    "title": "Preview of the sign-in page",
    "text": "The buttons shoppers see with these settings once they are saved. Google draws its own button, in the shopper's language.",
    "none": "No sign-in buttons: turn one on and fill in its details above."
+  },
+  "adsense": {
+   "title": "Google AdSense",
+   "text": "Ads from Google on the store pages, with Google's consent message for visitors from the EU.",
+   "toggle": "Show ads on store pages",
+   "clientHint": "Your publisher ID from AdSense › Account › Settings, like ca-pub-1234567890123456.",
+   "clientInvalid": "This is not a publisher ID: it looks like ca-pub- followed by 16 digits.",
+   "adsTxt": "Line for /ads.txt (added automatically when VITE_ADSENSE_CLIENT is set for the build; your own public/ads.txt must contain it):",
+   "checkAdsTxt": "Check ads.txt",
+   "adsTxtFound": "Found on the live site",
+   "adsTxtMissing": "Not on the live site yet",
+   "where": "Ads only appear on store pages: never in the dashboard, cart, checkout, account pages or legal pages. The footer gets a “Cookie settings” link so visitors can change their choice.",
+   "step1": "Sign up or sign in and add your site at",
+   "step2": "Copy your publisher ID (Account › Settings › Account information) into the field here, turn ads on and save.",
+   "step3": "Verify the site: put this line in the storefront's .env, build and upload the site again, then choose “Meta tag” in AdSense (the meta tag and /ads.txt are added automatically):",
+   "step4": "Privacy & messaging › European regulations: create and publish the consent message (Google-certified CMP). It is required for visitors from the EEA, the UK and Switzerland.",
+   "step5": "Ads › turn on Auto ads for the site, or create ad units.",
+   "step6": "Ads start once AdSense has reviewed the site (this can take a few days). While ads are on, the privacy policy covers AdSense by itself."
+  },
+  "legal": {
+   "title": "Addresses for Google, Meta & AdSense",
+   "text": "Paste these where the consoles ask for them. The pages fill themselves in from your store and legal details.",
+   "home": "Home page",
+   "privacy": "Privacy policy",
+   "terms": "Terms of service",
+   "imprint": "Legal notice (Impressum)",
+   "withdrawal": "Withdrawal policy & form",
+   "deletionInstructions": "Data deletion instructions (Meta)",
+   "deletionCallback": "Data deletion callback (Meta)",
+   "details": "Company name, address, register and VAT details for these pages:",
+   "detailsLink": "Appearance › Store info"
+  },
+  "mail": {
+   "title": "Order emails",
+   "text": "Customers get the order receipt, the contract confirmation with your terms and withdrawal policy, and the acknowledgement of a withdrawal by email. German law requires them: choose how the store sends them.",
+   "service": "Sending service",
+   "off": "Off (no emails)",
+   "fromEnv": "From the server (.env): {{name}}",
+   "smtpOption": "SMTP – your mailbox (Hostinger, IONOS, Strato, Gmail …)",
+   "from": "Sender address",
+   "fromHint": "An address of your domain, e.g. shop@trend-gr.de. With SMTP, the mailbox you sign in with.",
+   "fromName": "Sender name",
+   "replyTo": "Replies go to",
+   "notify": "Copies of new orders and withdrawals to",
+   "storeEmailDefault": "Empty: the store email ({{email}})",
+   "storeEmailMissing": "Empty: the store email (Appearance > Store info)",
+   "presets": "Fill in the server for",
+   "smtpHost": "SMTP server",
+   "smtpPort": "Port",
+   "smtpUser": "User name",
+   "smtpUserHint": "Usually the full email address",
+   "smtpPass": "Password",
+   "gmailHint": "Gmail and Google Workspace need an app password: Google account > Security > 2-Step Verification > App passwords.",
+   "apiKey": "API key",
+   "keyWhere": {
+    "brevo": "In Brevo: SMTP & API > API keys.",
+    "resend": "In Resend: API Keys (permission “Sending access”).",
+    "postmark": "In Postmark: your server > API Tokens > Server API token.",
+    "mailgun": "In Mailgun: API Security > a sending key or an API key.",
+    "sendgrid": "In SendGrid: Settings > API Keys (permission “Mail Send”)."
+   },
+   "mailgunDomain": "Sending domain",
+   "mailgunRegion": "Region",
+   "regionEu": "EU",
+   "regionUs": "US",
+   "fromServer": "Set on the server (.env)",
+   "emailInvalid": "Enter a valid email address",
+   "hostInvalid": "Only the server name, e.g. smtp.hostinger.com",
+   "testTo": "Send a test email to",
+   "testToPlaceholder": "Empty: your own address",
+   "test": "Send test",
+   "testSent": "Test email sent to {{to}} via {{service}}. Check the inbox and the spam folder.",
+   "testFailed": "Not sent:",
+   "testUnsaved": "The values above are not saved yet: save them so the order emails use them.",
+   "problem": {
+    "off": "Emails are off: customers get no contract confirmation and no acknowledgement of their withdrawal. German law requires both (§ 312f and § 356a BGB).",
+    "from": "Enter the sender address.",
+    "smtp": "Enter the SMTP server, and the password for the user name.",
+    "apiKey": "Enter the API key.",
+    "mailgunDomain": "Enter the Mailgun sending domain."
+   },
+   "whatTitle": "What the store sends",
+   "what1": "Order receipt, right after ordering (for bank transfer with your bank details)",
+   "what2": "Contract confirmation with the order, your terms, the withdrawal policy and the model withdrawal form: when paid online, or when you confirm or ship the order",
+   "what3": "Acknowledgement of a withdrawal, right away, with date and time",
+   "what4": "A copy of each new order and withdrawal to you",
+   "smtpStep1": "Create a mailbox of your domain at your host, e.g. shop@trend-gr.de (Hostinger: Emails > Email accounts).",
+   "smtpStep2": "Choose your host above, or enter its SMTP server and port (465 = SSL/TLS, 587 = STARTTLS).",
+   "smtpStep3": "Enter the mailbox address as sender and user name, and its password.",
+   "apiStep1": "Create an account at {{name}} and add your domain (Domains / Senders).",
+   "apiStep2": "Add the DNS records the service shows (SPF, DKIM) at your domain host, and wait until the domain is verified.",
+   "apiStep3": "Create an API key and paste it here; use an address of the verified domain as sender.",
+   "stepTest": "Send a test email, then save.",
+   "domainNote": "Emails from an unverified domain often land in spam or are refused: the sender must belong to your domain, and the domain must allow the service to send (SPF, DKIM).",
+   "portsBlocked": "Can't reach the mail server? Some API hosts block email ports (Render's free plan blocks 25, 465 and 587). Then choose Brevo, Resend, Postmark, Mailgun or SendGrid: they send over HTTPS."
   }
  },
  "localization": {
@@ -1283,5 +1436,89 @@
   "currenciesCount_one": "{{count}} currency",
   "currenciesCount_other": "{{count}} currencies",
   "moreOptions": "More options"
+ },
+ "payments": {
+  "intro": "Choose how customers can pay. Online payments happen on the provider's secure page: card and bank details never reach this site.",
+  "loading": "Loading payment settings",
+  "saved": "Payment settings saved",
+  "overview": "At checkout right now",
+  "readyNow": "Customers can pay with: {{methods}}.",
+  "noneReady": "No payment method is ready, so customers can't place orders. Turn one on below.",
+  "notPublic": "The API address {{url}} can't be reached from the internet, so Stripe, PayPal and Mollie can't send payment updates (webhooks) to it. Payments are still confirmed when customers come back from the payment page, and by a check every 10 minutes.",
+  "returnPages": "After paying, customers come back to their order page at {{url}}.",
+  "methodNames": {
+   "cash": "Cash on delivery",
+   "bank_transfer": "Bank transfer",
+   "stripe": "Stripe",
+   "paypal": "PayPal",
+   "mollie": "Mollie"
+  },
+  "fromEnv": "from .env",
+  "test": "Test the keys",
+  "testFailed": "The keys didn't work.",
+  "worksTest": "The keys work: test mode, no real money.",
+  "worksLive": "The keys work: live, real payments.",
+  "account": "Account: {{account}}",
+  "methodsOn": "Payment methods turned on: {{methods}}",
+  "mode": {
+   "test": "Test mode",
+   "live": "Live"
+  },
+  "cod": {
+   "title": "Cash on delivery",
+   "text": "Customers pay in cash when the order arrives.",
+   "toggle": "Offer cash on delivery"
+  },
+  "bank": {
+   "title": "Bank transfer (prepayment)",
+   "text": "Customers transfer the total to your account and you ship once it has arrived. They see these bank details right after ordering.",
+   "toggle": "Offer bank transfer",
+   "holder": "Account holder",
+   "name": "Bank name",
+   "days": "Days to pay",
+   "daysHint": "Shown to customers. Unpaid bank transfer orders are not cancelled automatically."
+  },
+  "stripe": {
+   "text": "Cards, Apple Pay, Google Pay, Klarna, SEPA Direct Debit, iDEAL, Bancontact, EPS, Przelewy24 and more on Stripe's secure page. You choose the methods in your Stripe dashboard.",
+   "toggle": "Offer Stripe",
+   "secretKey": "Secret key",
+   "secretKeyHint": "Starts with sk_test_ (test) or sk_live_ (real payments). Stays on the server.",
+   "webhookSecret": "Webhook signing secret",
+   "webhookSecretHint": "Starts with whsec_. Shown when you add the webhook endpoint.",
+   "noSigning": "No webhook signing secret yet: messages from Stripe are accepted without a signature check. Payments stay safe (the store always asks Stripe for the real status), but add it to turn away fake calls.",
+   "step1": "Copy the secret key from",
+   "step2": "Add a webhook endpoint at",
+   "step3": "Select these events:",
+   "step4": "Copy the endpoint's signing secret (whsec_…) into the field here and save.",
+   "step5": "Choose which methods customers see (Klarna, SEPA Direct Debit, iDEAL…):",
+   "methodsLink": "Payment methods",
+   "step6": "Test with the card 4242 4242 4242 4242, any future date and any CVC. For real payments use the live key, and add the webhook in live mode too."
+  },
+  "paypal": {
+   "text": "PayPal balance, Pay Later and cards on PayPal's secure page.",
+   "toggle": "Offer PayPal",
+   "mode": "Environment",
+   "sandbox": "Sandbox (test)",
+   "live": "Live (real payments)",
+   "step1": "Create an app (Apps & Credentials) at",
+   "step2": "Copy its Client ID and Secret into the fields here. Sandbox and Live have separate apps and keys.",
+   "step3": "In the app, add a webhook with this URL and these events:",
+   "step4": "Test with a sandbox buyer account (Testing Tools › Sandbox Accounts). For real payments, switch to Live and use the live app's keys."
+  },
+  "mollie": {
+   "text": "Cards, PayPal, SEPA Direct Debit, Klarna, iDEAL, Bancontact, EPS, Przelewy24, bank transfer and more on Mollie's secure page.",
+   "toggle": "Offer Mollie",
+   "apiKey": "API key",
+   "step1": "Copy the API key (test_… or live_…) from",
+   "step2": "Turn on the payment methods you want in the Mollie dashboard (for test and live mode).",
+   "step3": "Mollie sends payment updates to this address by itself (it goes with every payment: nothing to set up). It must be reachable from the internet:"
+  },
+  "hold": {
+   "title": "Unpaid online orders",
+   "text": "While a customer pays online, the order and its items are reserved. If it's still unpaid after this time, the order is cancelled and the items go back into stock.",
+   "minutes": "Hold time (minutes)",
+   "hint": "0 = never cancel automatically. Default 60, at most 10080 (7 days). Stripe's payment page closes at the same time (31 minutes to 24 hours)."
+  },
+  "testing": "To test, use test keys (Stripe sk_test_…, PayPal Sandbox, Mollie test_…) and place an order in the store. Webhooks need an API address that is reachable from the internet; without them, payments are confirmed when customers come back from the payment page and by a check every 10 minutes."
  }
 }

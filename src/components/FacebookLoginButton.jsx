@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { getErrorMessage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -11,6 +11,10 @@ import SocialButtonFace, { LastUsedBadge, googleShape } from './SocialButtonFace
 // person agrees in Facebook's popup; the backend checks it (POST /api/auth/facebook).
 // Shown when Facebook sign-in is on in Admin > Sign-in & services. Drawn like Google's
 // button next to it (SocialButtonFace).
+// Nothing is loaded from Meta until the visitor clicks the button (no contact with Meta just
+// for opening the page: GDPR, § 25 TDDDG). The first click loads the SDK; Facebook's window
+// then opens from the next click, straight from the click so popup blockers let it through.
+// Once loaded, one click is enough for the rest of the visit.
 
 const SDK_VERSION = 'v23.0';
 let sdkPromise = null;
@@ -46,25 +50,22 @@ export default function FacebookLoginButton({ appId, mode = 'signin', onSuccess,
   const { settings } = useSiteSettings();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [ready, setReady] = useState(Boolean(window.FB && sdkAppId === appId));
-  const [failed, setFailed] = useState(false);
-
-  // Load the SDK early, so the popup opens straight from the click (popup blockers)
-  useEffect(() => {
-    let alive = true;
-    loadFacebookSdk(appId, fbLocale(lang))
-      .then(() => { if (alive) setReady(true); })
-      .catch(() => {
-        if (!alive) return;
-        setFailed(true);
-        setError(t('auth.facebookUnavailable'));
-      });
-    return () => { alive = false; };
-  }, [appId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const loaded = Boolean(window.FB && sdkAppId === appId);
+  const [loading, setLoading] = useState(false);
+  const [connected, setConnected] = useState(false); // loaded by a click on this button
 
   function handleClick() {
-    if (!window.FB || busy) return;
+    if (busy || loading) return;
     setError('');
+    if (!loaded) {
+      setLoading(true);
+      loadFacebookSdk(appId, fbLocale(lang))
+        .then(() => setConnected(true))
+        .catch(() => setError(t('auth.facebookUnavailable')))
+        .finally(() => setLoading(false));
+      return;
+    }
+    setConnected(false);
     window.FB.login((response) => {
       const token = response?.authResponse?.accessToken;
       if (!token) return; // closed the popup or said no
@@ -84,12 +85,13 @@ export default function FacebookLoginButton({ appId, mode = 'signin', onSuccess,
           provider="facebook"
           shape={googleShape(settings.theme?.buttonShape)}
           label={busy ? t('login.signingIn') : t(mode === 'signup' ? 'auth.facebookSignup' : 'auth.facebookSignin')}
-          busy={busy || (!ready && !failed)}
+          busy={busy || loading}
           onClick={handleClick}
-          disabled={!ready || busy}
-          aria-busy={busy || !ready ? true : undefined}
+          disabled={busy || loading}
+          aria-busy={busy || loading ? true : undefined}
         />
       </div>
+      {connected && !busy && !error && <p className="text-center text-xs font-semibold text-slate-500" role="status">{t('auth.clickAgain')}</p>}
       {error && (
         <p className="flex items-start gap-2 rounded-xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700" role="alert">
           <AlertCircle size={17} className="mt-0.5 shrink-0" aria-hidden="true" /> {error}

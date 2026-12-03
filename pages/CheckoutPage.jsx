@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   LockKeyhole, Truck, CreditCard, ShieldCheck, ChevronRight, Loader2, TicketPercent, AlertTriangle, X,
-  ShoppingBag, CheckCircle2,
+  ShoppingBag, CheckCircle2, Banknote, Landmark, Wallet, RefreshCw,
 } from "lucide-react";
+import { Trans } from "react-i18next";
 import api, { getErrorMessage } from "../src/services/api";
 import { useAuth } from "../src/context/AuthContext";
 import { useCart } from "../src/context/CartContext";
@@ -18,6 +19,11 @@ import { usePageMeta } from "../src/i18n/seo";
 import { translateServerMessage } from "../src/i18n/serverMessages";
 import i18n from "../src/i18n";
 import { PluginSlot } from "../src/plugins";
+import { useSiteSettings } from "../src/settings/SiteSettingsContext";
+import { usePaymentOptions, isOnlineMethod, takesCurrency, methodKey, startOnlinePayment } from "../src/utils/payments";
+
+const METHOD_ICONS = { cash: Banknote, bank_transfer: Landmark, stripe: CreditCard, paypal: Wallet, mollie: CreditCard };
+const LEGAL_LINK = "font-semibold text-primary-600 underline-offset-2 hover:underline";
 
 const PHONE_PATTERN = /^[+\d][\d\s()./-]{3,29}$/;
 const COUNTRY_SUGGESTIONS = ["DE", "AT", "CH", "NL", "BE", "FR", "IT", "ES", "EG"]; // shown in the visitor's language
@@ -74,6 +80,9 @@ export default function CheckoutPage() {
   const [quoteError, setQuoteError] = useState("");
   const [quoting, setQuoting] = useState(true);
   const [placing, setPlacing] = useState(false);
+  const { settings } = useSiteSettings();
+  const { options: payments, loading: paymentsLoading, error: paymentsError, retry: retryPayments } = usePaymentOptions();
+  const [method, setMethod] = useState("");
 
   // Editing a field clears its error message
   const set = (key) => (e) => {
@@ -151,6 +160,11 @@ export default function CheckoutPage() {
       toast.error(translateServerMessage(quote?.problems?.[0]?.message) || t("checkout.reviewCart"));
       return;
     }
+    if (!method) {
+      toast.error(t("checkout.chooseMethod"));
+      document.getElementById("checkout-payment")?.scrollIntoView({ block: "center" });
+      return;
+    }
 
     const shippingAddress = {
       fullName: form.fullName.trim(),
@@ -166,7 +180,7 @@ export default function CheckoutPage() {
       const res = await api.post("/api/orders", {
         items: lines,
         shippingAddress,
-        paymentMethod: "cash",
+        paymentMethod: method,
         notes: form.notes.trim() || undefined,
         couponCode: couponCode || undefined,
         currency: currencyCode,
@@ -178,6 +192,15 @@ export default function CheckoutPage() {
           .catch(() => {});
       }
       clearCart();
+      if (isOnlineMethod(method)) {
+        // Straight on to the payment page; if it can't open, the order page offers "Pay now"
+        try {
+          await startOnlinePayment(res.data._id);
+          return; // the browser is leaving
+        } catch (err) {
+          toast.error(getErrorMessage(err));
+        }
+      }
       navigate(`/orders/${res.data._id}?placed=1`, { replace: true });
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -186,6 +209,18 @@ export default function CheckoutPage() {
       setPlacing(false);
     }
   }
+
+  // Online methods are charged in the currency shown at checkout; some providers don't take
+  // every currency
+  const chargeCurrency = quote?.display?.code || (quote ? BASE_CURRENCY : currencyCode);
+  const methods = (payments?.methods || []).filter((m) => !isOnlineMethod(m.id) || takesCurrency(m, chargeCurrency));
+  const methodIds = methods.map((m) => m.id).join(",");
+  useEffect(() => {
+    if (!methodIds) return;
+    if (!method || !methodIds.split(",").includes(method)) setMethod(methodIds.split(",")[0]);
+  }, [methodIds, method]);
+  const online = isOnlineMethod(method);
+  const [deliveryMin, deliveryMax] = [settings.product?.deliveryMin ?? 7, settings.product?.deliveryMax ?? 21];
 
   const unavailableCount = items.length - buyable.length;
   // Amounts as priced by the server: in the display currency when it converted them,
@@ -291,22 +326,43 @@ export default function CheckoutPage() {
                   <p className="text-xs text-slate-400">{t("checkout.paymentText")}</p>
                 </div>
               </div>
-              <div className="space-y-3" role="radiogroup" aria-labelledby="checkout-payment">
-                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-primary-300 bg-primary-50/50 p-4">
-                  <input type="radio" name="payment" value="cash" defaultChecked className="accent-primary" />
-                  <span className="flex-1">
-                    <strong className="block text-sm text-secondary">{t("footer.cod")}</strong>
-                    <span className="text-xs text-slate-500">{t("checkout.codText")}</span>
-                  </span>
-                </label>
-                <label className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 opacity-60">
-                  <input type="radio" name="payment" value="card" disabled />
-                  <span className="flex-1">
-                    <strong className="block text-sm text-secondary">{t("checkout.card")}</strong>
-                    <span className="text-xs text-slate-500">{t("checkout.comingSoon")}</span>
-                  </span>
-                </label>
-              </div>
+              {paymentsLoading && !payments && (
+                <div className="grid h-24 place-items-center" role="status">
+                  <Loader2 className="h-6 w-6 animate-spin text-primary-500" aria-hidden="true" />
+                  <span className="sr-only">{t("checkout.loadingMethods")}</span>
+                </div>
+              )}
+              {paymentsError && !payments && (
+                <div className="flex flex-wrap items-center gap-3 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert">
+                  <span className="flex-1">{getErrorMessage(paymentsError)}</span>
+                  <button type="button" onClick={retryPayments} className="btn-outline btn-sm"><RefreshCw className="h-4 w-4" aria-hidden="true" /> {t("common.retry")}</button>
+                </div>
+              )}
+              {payments && methods.length === 0 && (
+                <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900" role="alert">{t("checkout.noMethods")}</p>
+              )}
+              {methods.length > 0 && (
+                <div className="space-y-3" role="radiogroup" aria-labelledby="checkout-payment">
+                  {methods.map((m) => {
+                    const Icon = METHOD_ICONS[m.id] || CreditCard;
+                    const key = methodKey(m.id);
+                    const selected = method === m.id;
+                    return (
+                      <label key={m.id} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors ${selected ? "border-primary-300 bg-primary-50/50" : "border-slate-200 hover:border-slate-300"}`}>
+                        <input type="radio" name="payment" value={m.id} checked={selected} onChange={() => setMethod(m.id)} className="accent-primary" />
+                        <Icon className="h-5 w-5 shrink-0 text-primary-500" aria-hidden="true" />
+                        <span className="flex-1">
+                          <strong className="flex flex-wrap items-center gap-2 text-sm text-secondary">
+                            {t(`payment.methods.${key}`)}
+                            {m.test && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-800">{t("payment.testMode")}</span>}
+                          </strong>
+                          <span className="text-xs text-slate-500">{t(`payment.hints.${key}`)}</span>
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
             </section>
           </div>
 
@@ -402,6 +458,14 @@ export default function CheckoutPage() {
               </strong>
             </div>
 
+            <p className="mt-1 text-end text-xs text-slate-500">
+              {settings.legal?.smallBusiness ? t("checkout.vatSmallBusiness") : t("checkout.vatIncluded")}
+            </p>
+            <p className="mt-3 flex items-center gap-2 text-xs text-slate-500">
+              <Truck size={15} className="shrink-0 text-primary-500" aria-hidden="true" />
+              {t("checkout.deliveryTime", { min: deliveryMin, max: deliveryMax })}
+            </p>
+
             {quoteError && (
               <p className="mt-4 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700" role="alert">{quoteError}</p>
             )}
@@ -416,12 +480,25 @@ export default function CheckoutPage() {
             )}
 
             <PluginSlot name="checkout.summary" items={buyable} lines={lines} quote={quote} />
-            <button type="submit" disabled={placing || quoting || !quote?.ok || lines.length === 0} className="btn-primary mt-6 w-full py-3.5">
-              {placing ? <><Loader2 size={17} className="animate-spin" aria-hidden="true" /> {t("checkout.placing")}</> : <>{t("checkout.place", { total: money("total") })} <ChevronRight size={17} aria-hidden="true" /></>}
-            </button>
-            <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-slate-400">
-              <LockKeyhole size={14} aria-hidden="true" /> {t("checkout.payOnArrival")}
+            <p className="mt-5 text-xs leading-5 text-slate-500">
+              <Trans
+                i18nKey="checkout.legalNotice"
+                components={{
+                  terms: <Link to="/terms" target="_blank" className={LEGAL_LINK} />,
+                  privacy: <Link to="/privacy" target="_blank" className={LEGAL_LINK} />,
+                  withdrawal: <Link to="/withdrawal" target="_blank" className={LEGAL_LINK} />,
+                }}
+              />
             </p>
+            {/* § 312j BGB: the button that places the order says only that it costs money */}
+            <button type="submit" disabled={placing || quoting || !quote?.ok || lines.length === 0 || !method} className="btn-primary mt-4 w-full py-3.5">
+              {placing ? <><Loader2 size={17} className="animate-spin" aria-hidden="true" /> {online ? t("checkout.toPayment") : t("checkout.placing")}</> : <>{t("checkout.placeOrder")} <ChevronRight size={17} aria-hidden="true" /></>}
+            </button>
+            {method && (
+              <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-slate-400">
+                <LockKeyhole size={14} className="shrink-0" aria-hidden="true" /> {t(`checkout.after.${methodKey(method)}`)}
+              </p>
+            )}
             <p className="mt-3 flex items-center gap-2 text-xs text-slate-500">
               <ShieldCheck size={15} className="text-primary-500" aria-hidden="true" /> {t("checkout.protection")}
             </p>

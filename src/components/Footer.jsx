@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Loader2, CheckCircle2, Banknote, Truck, Facebook, Instagram, Youtube, Linkedin, Twitter, Send, Music2, Pin, Ghost, Phone, MapPin } from 'lucide-react';
+import { Mail, Loader2, CheckCircle2, Banknote, Truck, Facebook, Instagram, Youtube, Linkedin, Twitter, Send, Music2, Pin, Ghost, Phone, MapPin, Landmark, CreditCard, Wallet, FileX2 } from 'lucide-react';
 import bagLogo from '../data/trend_gr_bag_icon.svg';
 import { useAuth } from '../context/AuthContext';
 import api, { getErrorMessage, getServerMessage } from '../services/api';
@@ -8,6 +8,9 @@ import useLanguage from '../i18n/useLanguage';
 import { useSiteSettings, useStoreInfo } from '../settings/SiteSettingsContext';
 import { getImageUrl } from '../utils/product';
 import { PluginSlot } from '../plugins';
+import { WhatsAppIcon, whatsappLink } from './BrandIcons';
+import { usePaymentOptions, methodKey } from '../utils/payments';
+import { adsenseClientOf, openCookieSettings } from '../utils/adsense';
 
 // Social profiles (Admin > Appearance > Footer)
 const SOCIAL = [
@@ -36,6 +39,18 @@ const CARE_LINKS = [
   { to: '/faq', label: 'footer.shippingInfo' },
   { to: '/faq#payments', label: 'footer.paymentProtection' },
   { to: '/contact', label: 'footer.helpReturns' },
+];
+
+// Payment methods the checkout offers (Admin > Payments)
+const PAYMENT_ICONS = { cash: Banknote, bank_transfer: Landmark, stripe: CreditCard, paypal: Wallet, mollie: CreditCard };
+
+// Required on every page in Germany: imprint, privacy, terms, withdrawal policy, and the
+// withdrawal function ("Withdraw from contract", § 356a BGB), which must stand out
+const LEGAL_LINKS = [
+  { to: '/imprint', label: 'footer.imprint' },
+  { to: '/privacy', label: 'footer.privacy' },
+  { to: '/terms', label: 'footer.terms' },
+  { to: '/withdrawal', label: 'footer.withdrawalPolicy' },
 ];
 
 // Footer newsletter sign-up (POST /api/newsletter)
@@ -100,6 +115,10 @@ export default function Footer() {
   const { branding } = settings;
   const socials = SOCIAL.filter(([key]) => settings.social[key]);
   const extraLinks = (f.links || []).map((link) => ({ to: link.url, text: text(link.label), newTab: link.newTab }));
+  const { options: payments } = usePaymentOptions();
+  const methods = payments?.methods || [];
+  const adsense = Boolean(adsenseClientOf(settings));
+  const whatsapp = whatsappLink(store.whatsapp);
 
   const companyLinks = [
     { to: '/about', label: 'footer.aboutUs' },
@@ -170,23 +189,36 @@ export default function Footer() {
           <ul className="mt-3 space-y-1.5 text-xs text-slate-400">
             {store.email && <li><a href={`mailto:${store.email}`} className="inline-flex items-center gap-1.5 link-muted"><Mail className="h-3.5 w-3.5" aria-hidden="true" />{store.email}</a></li>}
             {store.phone && <li><a href={`tel:${store.phone.replace(/[^\d+]/g, '')}`} className="inline-flex items-center gap-1.5 link-muted" dir="ltr"><Phone className="h-3.5 w-3.5" aria-hidden="true" />{store.phone}</a></li>}
+            {whatsapp && <li><a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 link-muted"><WhatsAppIcon size={14} />{t('footer.whatsapp')}</a></li>}
             {store.address && <li className="inline-flex items-start gap-1.5"><MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />{store.mapUrl ? <a href={store.mapUrl} target="_blank" rel="noopener noreferrer" className="link-muted">{store.address}</a> : store.address}</li>}
           </ul>
         </div>
       </div>
 
       <div className="border-t border-white/10">
+        <nav aria-label={t('footer.legal')} className="container-page flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-4 text-xs sm:justify-start">
+          <Link to="/withdrawal#withdraw" className="inline-flex items-center gap-1.5 rounded-full border border-white/40 bg-white/10 px-3 py-1.5 font-bold text-white transition-colors hover:bg-white hover:text-secondary">
+            <FileX2 className="h-3.5 w-3.5" aria-hidden="true" /> {t('footer.withdraw')}
+          </Link>
+          {LEGAL_LINKS.map((link) => <Link key={link.to} to={link.to} className="link-muted">{t(link.label)}</Link>)}
+          {adsense && <button type="button" onClick={() => openCookieSettings(settings)} className="link-muted">{t('footer.cookieSettings')}</button>}
+        </nav>
         <div className="container-page py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
           <div>{text(f.copyright) ? text(f.copyright).replace('{{year}}', new Date().getFullYear()) : t('footer.copyright', { year: new Date().getFullYear() })}</div>
           <PluginSlot name="footer.bottom" />
-          {f.showPayments && <div className="flex items-center gap-3" aria-label={t('footer.paymentDelivery')}>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/10 text-slate-200 font-semibold">
-              <Banknote className="w-3.5 h-3.5" aria-hidden="true" /> {t('footer.cod')}
-            </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/10 text-slate-200 font-semibold">
+          {f.showPayments && <ul className="flex flex-wrap items-center justify-center gap-2" aria-label={t('footer.paymentDelivery')}>
+            {methods.map(({ id }) => {
+              const Icon = PAYMENT_ICONS[id] || CreditCard;
+              return (
+                <li key={id} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/10 text-slate-200 font-semibold">
+                  <Icon className="w-3.5 h-3.5" aria-hidden="true" /> {t(`payment.short.${methodKey(id)}`)}
+                </li>
+              );
+            })}
+            <li className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/10 text-slate-200 font-semibold">
               <Truck className="w-3.5 h-3.5" aria-hidden="true" /> {t('footer.freeShipping')}
-            </span>
-          </div>}
+            </li>
+          </ul>}
         </div>
       </div>
     </footer>

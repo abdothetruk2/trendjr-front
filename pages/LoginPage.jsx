@@ -8,6 +8,13 @@ import { usePageMeta } from "../src/i18n/seo";
 import { useAuthOptions } from "../src/components/GoogleSignInButton";
 import SocialLogin from "../src/components/SocialLogin";
 import { PluginSlot } from "../src/plugins";
+import { Trans } from "react-i18next";
+
+// Terms and privacy policy, opened in a new tab so the form stays filled in
+const LEGAL_LINKS = {
+  terms: <Link to="/terms" target="_blank" className="font-bold text-primary-600 hover:underline" />,
+  privacy: <Link to="/privacy" target="_blank" className="font-bold text-primary-600 hover:underline" />,
+};
 
 export default function LoginPage() {
   const { user, login } = useAuth();
@@ -99,7 +106,7 @@ export default function LoginPage() {
             </p>
           )}
           <PluginSlot name="login.after" />
-          <p className="mt-8 text-center text-[11px] leading-5 text-slate-400">{t("login.terms")}</p>
+          <p className="mt-8 text-center text-[11px] leading-5 text-slate-400"><Trans i18nKey="login.terms" components={LEGAL_LINKS} /></p>
         </div>
       </div>
     </main>

@@ -9,6 +9,10 @@ import SocialButtonFace, { LastUsedBadge, googleShape } from './SocialButtonFace
 // "Continue with Google" (Google Identity Services). Shown only when Google sign-in is
 // turned on in Admin > Sign-in & services, with a client ID.
 // The button gives an ID token; the backend checks it (POST /api/auth/google).
+// Nothing is loaded from Google until the visitor clicks our look-alike button (no contact
+// with Google just for opening the page: GDPR, § 25 TDDDG). That click loads Google's script,
+// which draws the real button in the same place; a second click on it opens Google's window.
+// Once loaded, the real button shows straight away for the rest of the visit.
 // Google draws the button itself: first a quick stand-in, then its frame. Until the button is
 // in the page's language, a look-alike holds the place.
 
@@ -79,11 +83,14 @@ export default function GoogleSignInButton({ mode = 'signin', onSuccess, divider
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [drawn, setDrawn] = useState(false); // Google's button is showing
+  // Google's script may load: after a click here, or when it is already in the page
+  const [armed, setArmed] = useState(() => Boolean(window.google?.accounts?.id));
+  const [clicked, setClicked] = useState(false); // armed by a click on this button
   const clientId = options?.google?.clientId;
   const shape = googleShape(settings.theme?.buttonShape);
 
   useEffect(() => {
-    if (!clientId) return undefined;
+    if (!clientId || !armed) return undefined;
     let alive = true;
     let timer = null;
     setDrawn(false);
@@ -139,21 +146,25 @@ export default function GoogleSignInButton({ mode = 'signin', onSuccess, divider
       })
       .catch(() => { if (alive) setError(t('auth.googleUnavailable')); });
     return () => { alive = false; clearTimeout(timer); };
-  }, [clientId, mode, lang, shape]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [clientId, mode, lang, shape, armed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!clientId) return null;
   const failed = Boolean(error) && !drawn;
+  const label = t(mode === 'signup' ? 'auth.googleSignup' : 'auth.googleSignin');
 
   return (
     <div className="space-y-3">
       <div className="relative">
         {lastUsed && <LastUsedBadge label={t('auth.lastUsed')} />}
-        {!drawn && !failed && (
+        {!armed && (
+          <SocialButtonFace provider="google" shape={shape} label={label} onClick={() => { setClicked(true); setArmed(true); }} />
+        )}
+        {armed && !drawn && !failed && (
           <div className="absolute inset-0">
-            <SocialButtonFace provider="google" shape={shape} label={t(mode === 'signup' ? 'auth.googleSignup' : 'auth.googleSignin')} busy />
+            <SocialButtonFace provider="google" shape={shape} label={label} busy />
           </div>
         )}
-        <div ref={boxRef} className={`${failed ? 'hidden' : 'flex'} min-h-10 w-full justify-center [color-scheme:light] ${drawn ? '' : 'opacity-0'}`} />
+        <div ref={boxRef} className={`${failed || !armed ? 'hidden' : 'flex'} min-h-10 w-full justify-center [color-scheme:light] ${drawn ? '' : 'opacity-0'}`} />
         {busy && (
           <span className="absolute inset-0" role="status">
             <SocialButtonFace provider="google" shape={shape} label={t('login.signingIn')} busy />
@@ -161,6 +172,7 @@ export default function GoogleSignInButton({ mode = 'signin', onSuccess, divider
           </span>
         )}
       </div>
+      {clicked && drawn && !busy && !error && <p className="text-center text-xs font-semibold text-slate-500" role="status">{t('auth.clickAgain')}</p>}
       {error && (
         <p className="flex items-start gap-2 rounded-xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700" role="alert">
           <AlertCircle size={17} className="mt-0.5 shrink-0" aria-hidden="true" /> {error}

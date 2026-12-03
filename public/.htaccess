@@ -1,0 +1,11 @@
+# Single-page app on Apache / LiteSpeed (e.g. Hostinger): every address that is not a
+# file is answered with index.html, so /privacy, /terms, /orders/… also work when opened
+# directly (Google and Meta check the privacy and terms URLs this way).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>

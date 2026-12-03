@@ -21,6 +21,7 @@ import MaintenancePage, { MaintenanceNotice } from './components/MaintenancePage
 import { useAuth } from './context/AuthContext';
 import useLanguage from './i18n/useLanguage';
 import { PluginSlot, PluginPage, PLUGIN_ROUTES } from './plugins';
+import { useAdSense } from './utils/adsense';
 
 // The homepage is part of the main bundle; every other page is downloaded when
 // it's first opened (the common ones are fetched in the background, see below).
@@ -64,6 +65,7 @@ const OrderDetailPage = lazyPage(() => import('../pages/OrderDetailPage'));
 const AboutPage = lazyPage(() => import('../pages/AboutPage'));
 const ContactPage = lazyPage(() => import('../pages/ContactPage'));
 const FAQPage = lazyPage(() => import('../pages/FAQPage'));
+const LegalPage = lazyPage(() => import('../pages/LegalPage'));
 const NotFoundPage = lazyPage(() => import('../pages/NotFoundPage'));
 
 // Admin dashboard: loaded only when an admin opens it, so shoppers never download it
@@ -83,6 +85,7 @@ const AdminMediaPage = lazyPage(() => import('../pages/admin/AdminMediaPage'));
 const AdminPluginsPage = lazyPage(() => import('../pages/admin/AdminPluginsPage'));
 const AdminIntegrationsPage = lazyPage(() => import('../pages/admin/AdminIntegrationsPage'));
 const AdminLocalizationPage = lazyPage(() => import('../pages/admin/AdminLocalizationPage'));
+const AdminPaymentsPage = lazyPage(() => import('../pages/admin/AdminPaymentsPage'));
 
 // Once the first page is up, fetch the pages people open most, so going there is instant
 function usePreloadCommonPages() {
@@ -141,14 +144,29 @@ function useLanguageGuard() {
   }, [offered, defaultLanguage, detect, lang]);
 }
 
+// Other names of the legal pages (German ones, common ones); keeps ?query and #section
+function Alias({ to, hash: forcedHash }) {
+  const { search, hash } = useLocation();
+  return <Navigate to={`${to}${search}${forcedHash || hash}`} replace />;
+}
+const LEGAL_ALIASES = [
+  ['/datenschutz', '/privacy'], ['/privacy-policy', '/privacy'], ['/datenschutzerklaerung', '/privacy'],
+  ['/agb', '/terms'], ['/terms-of-service', '/terms'], ['/terms-and-conditions', '/terms'],
+  ['/impressum', '/imprint'], ['/legal-notice', '/imprint'],
+  ['/widerruf', '/withdrawal'], ['/widerrufsbelehrung', '/withdrawal'], ['/vertrag-widerrufen', '/withdrawal', '#withdraw'],
+  ['/data-deletion', '/privacy', '#data-deletion'],
+];
+
 // Header, footer and phone navigation around every store page
 function StoreLayout() {
   const { pathname } = useLocation();
   const { settings } = useSiteSettings();
   const { user, checking: authLoading } = useAuth();
+  const { preview } = useSiteSettings();
   usePreloadCommonPages();
   useAlternateLinks(settings.localization);
   useLanguageGuard();
+  useAdSense({ pathname, settings, isAdmin: user?.role === 'admin', preview });
 
   // Maintenance mode: shoppers see a notice; admins (and the sign-in page) work as usual
   const maintenance = settings.advanced.maintenance;
@@ -260,6 +278,13 @@ export default function App() {
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/faq" element={<FAQPage />} />
 
+          {/* Legal (texts: src/legal; details: Admin > Appearance > Store info) */}
+          <Route path="/privacy" element={<LegalPage doc="privacy" />} />
+          <Route path="/terms" element={<LegalPage doc="terms" />} />
+          <Route path="/imprint" element={<LegalPage doc="imprint" />} />
+          <Route path="/withdrawal" element={<LegalPage doc="withdrawal" />} />
+          {LEGAL_ALIASES.map(([from, to, hash]) => <Route key={from} path={from} element={<Alias to={to} hash={hash} />} />)}
+
           {/* Pages added by plugins (src/plugins/<name>, "routes") */}
           {PLUGIN_ROUTES.map(({ path, plugin, Component }) => (
             <Route key={`${plugin.name}:${path}`} path={path} element={<PluginPage plugin={plugin} Component={Component} NotFound={NotFoundPage} />} />
@@ -281,6 +306,7 @@ export default function App() {
           <Route path="orders" element={<AdminOrdersPage />} />
           <Route path="customers" element={<AdminCustomersPage />} />
           <Route path="coupons" element={<AdminCouponsPage />} />
+          <Route path="payments" element={<AdminPaymentsPage />} />
           <Route path="settings" element={<AdminSettingsPage />} />
           <Route path="appearance" element={<AdminAppearancePage />} />
           <Route path="import" element={<AdminImportPage />} />

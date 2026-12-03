@@ -11,6 +11,8 @@ const LANGS = ['en', 'de', 'ar', 'fr', 'es'];
 // The display currencies the server supports (its SUPPORTED_CURRENCIES; the dashboard reads
 // the server's list from the admin settings answer)
 export const CURRENCIES = ['USD', 'EUR', 'GBP', 'EGP', 'SAR', 'AED', 'KWD', 'QAR', 'CHF', 'TRY', 'CAD', 'AUD', 'XOF', 'XAF'];
+// The store's Facebook page (footer icon and "follow us" links until another one is saved)
+export const FACEBOOK_PAGE = 'https://www.facebook.com/profile.php?id=61596505505412';
 
 const f = {
   color: (d) => ({ type: 'color', default: d }),
@@ -120,7 +122,7 @@ export const SCHEMA = {
     showSocial: f.bool(true),
   },
   social: {
-    facebook: f.url(), instagram: f.url(), tiktok: f.url(), x: f.url(), youtube: f.url(),
+    facebook: { ...f.url(), default: FACEBOOK_PAGE }, instagram: f.url(), tiktok: f.url(), x: f.url(), youtube: f.url(),
     linkedin: f.url(), pinterest: f.url(), telegram: f.url(), snapchat: f.url(),
   },
   seo: {
@@ -141,6 +143,60 @@ export const SCHEMA = {
   // Outside services (Admin > Sign-in & services)
   integrations: {
     deeplApiKey: f.secret(),
+    // Google AdSense (store pages only; the publisher ID is public by design)
+    adsense: f.bool(false),
+    adsenseClient: f.text('', 30),
+  },
+  // Checkout payment methods (Admin > Payments). Not in the public settings: the storefront
+  // reads GET /api/payments/options.
+  payments: {
+    cod: f.bool(true),
+    bankTransfer: f.bool(false),
+    bankHolder: f.text('', 100),
+    bankIban: f.text('', 42),
+    bankBic: f.text('', 11),
+    bankName: f.text('', 100),
+    bankDays: f.int(1, 30, 7),
+    stripe: f.bool(false),
+    stripeSecretKey: f.secret(),
+    stripeWebhookSecret: f.secret(),
+    paypal: f.bool(false),
+    paypalMode: f.oneOf(['sandbox', 'live'], 'sandbox'),
+    paypalClientId: f.text('', 120),
+    paypalClientSecret: f.secret(),
+    mollie: f.bool(false),
+    mollieApiKey: f.secret(),
+    holdMinutes: f.int(0, 10080, 60),
+  },
+  // Outgoing order emails (Admin > Sign-in & services > Email). Not in the public settings.
+  // provider '' = MAIL_PROVIDER from the server's .env (else off).
+  mail: {
+    provider: f.oneOf(['', 'off', 'smtp', 'brevo', 'resend', 'postmark', 'mailgun', 'sendgrid'], ''),
+    from: f.email(),
+    fromName: f.text('', 100),
+    replyTo: f.email(),
+    notify: f.email(),
+    smtpHost: f.text('', 200),
+    smtpPort: f.int(1, 65535, 465),
+    smtpUser: f.text('', 200),
+    smtpPass: f.secret(),
+    apiKey: f.secret(),
+    mailgunDomain: f.text('', 200),
+    mailgunRegion: f.oneOf(['eu', 'us'], 'eu'),
+  },
+  // The seller's legal details for the imprint, privacy, terms and withdrawal pages.
+  // Address, email and phone come from `store`.
+  legal: {
+    companyName: f.text('', 120),
+    representative: f.text('', 120),
+    registerCourt: f.text('', 120),
+    registerNumber: f.text('', 60),
+    vatId: f.text('', 20),
+    smallBusiness: f.bool(false),
+    contentResponsible: f.text('', 200),
+    hostingProvider: f.text('', 300),
+    supervisoryAuthority: f.text('', 300),
+    updated: f.text('', 10),
   },
   advanced: {
     maintenance: f.bool(false),
@@ -191,6 +247,7 @@ export const FORM = [
   ] },
   { key: 'info', groups: [
     { key: 'store', section: 'store', fields: ['tagline', 'email', 'phone', 'whatsapp', 'address', 'mapUrl', 'promoCode'] },
+    { key: 'legal', section: 'legal', fields: ['companyName', 'representative', 'registerCourt', 'registerNumber', 'vatId', 'smallBusiness', 'contentResponsible', 'hostingProvider', 'supervisoryAuthority', 'updated'] },
     { key: 'seo', section: 'seo', fields: ['title', 'description', 'ogImage', 'noindex'] },
   ] },
   { key: 'texts', custom: true },
@@ -200,8 +257,9 @@ export const FORM = [
   { key: 'customCode', custom: true },
 ];
 
-// Sections with their own dashboard page (Admin > Sign-in & services, Admin > Currency & language)
-export const SERVICE_SECTIONS = ['auth', 'integrations', 'localization'];
+// Sections with their own dashboard page (Admin > Sign-in & services, Admin > Currency & language,
+// Admin > Payments)
+export const SERVICE_SECTIONS = ['auth', 'integrations', 'localization', 'payments', 'mail'];
 
 // Every section the Appearance page edits and saves
 export const EDITABLE_SECTIONS = [...Object.keys(SCHEMA).filter((s) => !SERVICE_SECTIONS.includes(s)), 'banner', 'customCode', 'texts'];
