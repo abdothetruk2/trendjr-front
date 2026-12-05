@@ -7,6 +7,7 @@ import useLanguage from "../../src/i18n/useLanguage";
 import { useSiteSettings } from "../../src/settings/SiteSettingsContext";
 import { mergeSettings } from "../../src/settings/theme";
 import { resetTranslationStatus } from "../../src/components/admin/TranslationEditor";
+import { resetGoogleSearchStatus } from "../../src/components/admin/googleSearch";
 import SocialButtonFace, { FacebookLogo, GoogleLogo, googleShape } from "../../src/components/SocialButtonFace";
 import { ServiceStatus as StatusBadge, CopyValue, Steps, SecretInput, ExternalLinkText, isMask } from "../../src/components/admin/ServiceParts";
 import { isAdsenseClient, adsTxtLine } from "../../src/utils/adsense";
@@ -14,9 +15,10 @@ import { SITE } from "../../src/config/site";
 import MailPanel from "../../src/components/admin/MailPanel";
 
 // Admin > Sign-in & services: Google and Facebook sign-in, new accounts, order emails, DeepL
-// translation, Google AdSense, and the addresses Google, Meta and AdSense ask for.
+// translation, Google search for product photos and pages (Serper.dev or SerpApi), Google
+// AdSense, and the addresses Google, Meta and AdSense ask for.
 // Saved in settings.auth, settings.integrations and settings.mail (PUT /api/admin/settings).
-// Secrets (the Facebook App Secret, the email password or API key, the DeepL key) come back
+// Secrets (the Facebook App Secret, the email password or API key, the DeepL and search keys) come back
 // as "••••••"; sending that back keeps them.
 
 const pick = (s) => ({ auth: s.auth, integrations: s.integrations, mail: s.mail });
@@ -58,21 +60,25 @@ export default function AdminIntegrationsPage() {
   const [translation, setTranslation] = useState(null); // GET /api/admin/translate/status
   const [mailStatus, setMailStatus] = useState(null); // GET /api/admin/mail
   const [test, setTest] = useState({ busy: false, result: null, error: "" });
+  const [searchStatus, setSearchStatus] = useState(null); // GET /api/admin/google-search/status
+  const [searchTest, setSearchTest] = useState({ busy: false, result: null, error: "" });
   const [adsTxt, setAdsTxt] = useState({ busy: false, found: null }); // found: true | false | null (not checked)
 
   const load = useCallback(async () => {
     setError("");
     try {
-      const [settings, status, mail] = await Promise.all([
+      const [settings, status, mail, search] = await Promise.all([
         api.get("/api/admin/settings"),
         api.get("/api/admin/translate/status").catch(() => ({ data: null })),
         api.get("/api/admin/mail").catch(() => ({ data: null })),
+        api.get("/api/admin/google-search/status").catch(() => ({ data: null })),
       ]);
       const value = pick(mergeSettings(settings.data));
       setSaved(value);
       setDraft(value);
       setTranslation(status.data);
       setMailStatus(mail.data);
+      setSearchStatus(search.data);
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -91,7 +97,9 @@ export default function AdminIntegrationsPage() {
       setSaved(value);
       setDraft(value);
       resetTranslationStatus();
+      resetGoogleSearchStatus();
       api.get("/api/admin/translate/status").then((r) => setTranslation(r.data)).catch(() => {});
+      api.get("/api/admin/google-search/status").then((r) => setSearchStatus(r.data)).catch(() => {});
       api.get("/api/admin/mail").then((r) => setMailStatus(r.data)).catch(() => {});
       await site.refresh(); // the sign-in buttons follow at once
       toast.success(t("integrations.saved"));
@@ -112,6 +120,20 @@ export default function AdminIntegrationsPage() {
       setAdsTxt({ busy: false, found: text.split(/\r?\n/).some((l) => l.replace(/\s+/g, "").toLowerCase() === want) });
     } catch {
       setAdsTxt({ busy: false, found: false });
+    }
+  }
+
+  // One real image search with the typed key (or, when masked, with the service in use)
+  async function runSearchTest() {
+    setSearchTest({ busy: true, result: null, error: "" });
+    try {
+      const res = await api.post("/api/admin/google-search/test", {
+        provider: draft.integrations.googleSearchProvider || "serper",
+        key: draft.integrations.googleSearchKey || "",
+      }, { timeout: 30000 });
+      setSearchTest({ busy: false, result: res.data, error: "" });
+    } catch (err) {
+      setSearchTest({ busy: false, result: null, error: getErrorMessage(err) });
     }
   }
 
@@ -143,6 +165,11 @@ export default function AdminIntegrationsPage() {
   const adsValid = isAdsenseClient(adsClient);
   const adsState = integrations.adsense ? (adsValid ? "on" : "setup") : "off";
   const setIntegrations = (patch) => setDraft((d) => ({ ...d, integrations: { ...d.integrations, ...patch } }));
+  const searchProvider = integrations.googleSearchProvider === "serpapi" ? "serpapi" : "serper";
+  const searchSaved = Boolean(saved.integrations.googleSearchKey);
+  const searchFromEnv = !searchSaved && searchStatus?.from === "env";
+  const searchState = searchSaved || searchFromEnv ? "on" : "off";
+  const setSearch = (patch) => { setIntegrations(patch); setSearchTest({ busy: false, result: null, error: "" }); };
 
   return (
     <div className="max-w-4xl">
@@ -283,6 +310,66 @@ export default function AdminIntegrationsPage() {
           {translation?.provider && (
             <p className="text-xs text-slate-500">{t("integrations.deepl.current", { provider: t(`translate.provider.${translation.provider}`, { defaultValue: translation.provider }) })}</p>
           )}
+        </Panel>
+
+        {/* Google search for products (photos and product pages) */}
+        <Panel
+          title={<span className="flex items-center gap-2.5"><GoogleIcon /> {t("integrations.googleSearch.title")}</span>}
+          description={t("integrations.googleSearch.text")}
+          actions={<StatusBadge state={searchState} />}
+          bodyClassName="grid gap-5 p-5 md:grid-cols-2"
+        >
+          <div className="space-y-4">
+            <Field label={t("integrations.googleSearch.service")}>
+              <select value={searchProvider} onChange={(e) => setSearch({ googleSearchProvider: e.target.value })} className="input">
+                <option value="serper">Serper.dev</option>
+                <option value="serpapi">SerpApi</option>
+              </select>
+            </Field>
+            <Field
+              label={t("integrations.googleSearch.key")}
+              hint={searchFromEnv ? t("integrations.googleSearch.fromEnv", { name: searchStatus?.name || "" }) : t("integrations.secretHint")}
+            >
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <div className="flex-1"><SecretInput value={integrations.googleSearchKey} onChange={(googleSearchKey) => setSearch({ googleSearchKey })} /></div>
+                <button type="button" onClick={runSearchTest} disabled={searchTest.busy || (!integrations.googleSearchKey && !searchFromEnv)} className="btn-outline shrink-0">
+                  {searchTest.busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <FlaskConical className="h-4 w-4" aria-hidden="true" />} {t("integrations.googleSearch.test")}
+                </button>
+              </div>
+            </Field>
+            {searchTest.error && (
+              <p className="flex items-start gap-2 rounded-xl bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700" role="alert"><XCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {searchTest.error}</p>
+            )}
+            {searchTest.result && (
+              <div className="space-y-2 rounded-xl bg-emerald-50 p-3 text-sm" role="status">
+                <p className="flex items-center gap-2 font-bold text-emerald-800"><CheckCircle2 className="h-4 w-4" aria-hidden="true" /> {t("integrations.googleSearch.works", { name: searchTest.result.name, n: searchTest.result.count })}</p>
+                {searchTest.result.sample?.length > 0 && (
+                  <div className="flex flex-wrap gap-2" aria-hidden="true">
+                    {searchTest.result.sample.map((photo) => (
+                      <img key={photo.imageUrl} src={photo.thumbnailUrl} alt="" referrerPolicy="no-referrer" loading="lazy" className="h-14 w-14 rounded-lg bg-white object-contain p-0.5 ring-1 ring-emerald-100" />
+                    ))}
+                  </div>
+                )}
+                {integrations.googleSearchKey && !isMask(integrations.googleSearchKey) && <p className="text-xs font-semibold text-amber-800">{t("integrations.googleSearch.saveToUse")}</p>}
+              </div>
+            )}
+            <p className="text-xs text-slate-500">{t("integrations.googleSearch.where")}</p>
+          </div>
+          <div className="rounded-xl bg-slate-50 p-4">
+            <p className="mb-2 text-xs font-extrabold text-secondary">{t("integrations.howTo")}</p>
+            <Steps items={searchProvider === "serpapi" ? [
+              <>{t("integrations.googleSearch.step1")} <ExternalLinkText href="https://serpapi.com/">serpapi.com</ExternalLinkText> {t("integrations.googleSearch.serpapiFree")}</>,
+              <>{t("integrations.googleSearch.step2")} <ExternalLinkText href="https://serpapi.com/manage-api-key">serpapi.com/manage-api-key</ExternalLinkText></>,
+              t("integrations.googleSearch.step3"),
+              t("integrations.googleSearch.step4"),
+            ] : [
+              <>{t("integrations.googleSearch.step1")} <ExternalLinkText href="https://serper.dev/">serper.dev</ExternalLinkText> {t("integrations.googleSearch.serperFree")}</>,
+              <>{t("integrations.googleSearch.step2")} <ExternalLinkText href="https://serper.dev/api-key">serper.dev/api-key</ExternalLinkText></>,
+              t("integrations.googleSearch.step3"),
+              t("integrations.googleSearch.step4"),
+            ]} />
+            <p className="mt-3 text-[11px] leading-4 text-slate-500">{t("integrations.googleSearch.why")}</p>
+          </div>
         </Panel>
 
         {/* Google AdSense */}

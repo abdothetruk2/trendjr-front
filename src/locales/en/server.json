@@ -87,6 +87,11 @@
  "The upload is too large (max 5 MB)": "The upload is too large (max 5 MB)",
  "The request body is not valid JSON": "The request body is not valid JSON",
  "pattern": {
+  "searchKeyRejected": "{{name}} did not accept the API key. Check the key in Sign-in & services.",
+  "searchNoCredits": "{{name}} has no searches left, or too many searches ran at once. Check your plan at {{name}}.",
+  "searchTimeout": "{{name}} did not answer in time. Please try again.",
+  "searchUnreachable": "{{name}} could not be reached. Please try again later.",
+  "searchError": "{{name}} answered with error {{status}}{{detail}}",
   "noLongerAvailable": "{{name}} is no longer available",
   "unknownCategory": "Unknown category: {{slug}}",
   "fieldLangMax": "{{field}} ({{lang}}) is too long (max {{count}} characters)",
@@ -208,5 +213,12 @@
  "A welcome coupon's end date must be in the future": "A welcome coupon's end date must be in the future",
  "A welcome coupon needs a minimum order value": "A welcome coupon needs a minimum order value",
  "A percent welcome coupon needs a maximum discount": "A percent welcome coupon needs a maximum discount",
- "A welcome coupon's discount can't be more than its minimum order value": "A welcome coupon's discount can't be more than its minimum order value"
+ "A welcome coupon's discount can't be more than its minimum order value": "A welcome coupon's discount can't be more than its minimum order value",
+ "Enter the product name or other search words": "Enter the product name or other search words",
+ "Use at most 200 characters to search": "Use at most 200 characters to search",
+ "No Google search service is set up yet (Admin > Sign-in & services)": "No Google search service is set up yet (Admin > Sign-in & services)",
+ "This doesn't look like an API key of the search service": "This doesn't look like an API key of the search service",
+ "Enter the API key of the search service first": "Enter the API key of the search service first",
+ "Too many Google searches at once. Please wait a few minutes.": "Too many Google searches at once. Please wait a few minutes.",
+ "Too many tests at once. Please wait a few minutes.": "Too many tests at once. Please wait a few minutes."
 }

@@ -88,6 +88,11 @@
  "The request body is not valid JSON": "La solicitud no es válida",
  "Exchange rates are not available right now": "Los tipos de cambio no están disponibles en este momento",
  "pattern": {
+  "searchKeyRejected": "{{name}} no aceptó la clave API. Revisa la clave en Inicio de sesión y servicios.",
+  "searchNoCredits": "{{name}}: no quedan búsquedas o hay demasiadas a la vez. Revisa tu plan en {{name}}.",
+  "searchTimeout": "{{name}} no respondió a tiempo. Inténtalo de nuevo.",
+  "searchUnreachable": "No se pudo conectar con {{name}}. Inténtalo más tarde.",
+  "searchError": "{{name}} respondió con el error {{status}}{{detail}}",
   "noLongerAvailable": "{{name}} ya no está disponible",
   "unknownCategory": "Categoría desconocida: {{slug}}",
   "fieldLangMax": "{{field}} ({{lang}}) es demasiado largo (máx. {{count}} caracteres)",
@@ -217,5 +222,12 @@
  "A welcome coupon's end date must be in the future": "La fecha de fin de un cupón de bienvenida debe ser futura",
  "A welcome coupon needs a minimum order value": "Un cupón de bienvenida necesita un importe mínimo de pedido",
  "A percent welcome coupon needs a maximum discount": "Un cupón de bienvenida de porcentaje necesita un descuento máximo",
- "A welcome coupon's discount can't be more than its minimum order value": "El descuento de un cupón de bienvenida no puede superar su importe mínimo de pedido"
+ "A welcome coupon's discount can't be more than its minimum order value": "El descuento de un cupón de bienvenida no puede superar su importe mínimo de pedido",
+ "Enter the product name or other search words": "Escribe el nombre del producto u otras palabras de búsqueda",
+ "Use at most 200 characters to search": "Usa como máximo 200 caracteres para buscar",
+ "No Google search service is set up yet (Admin > Sign-in & services)": "Todavía no hay ningún servicio de búsqueda de Google configurado (Admin › Inicio de sesión y servicios)",
+ "This doesn't look like an API key of the search service": "Esto no parece una clave API del servicio de búsqueda",
+ "Enter the API key of the search service first": "Escribe primero la clave API del servicio de búsqueda",
+ "Too many Google searches at once. Please wait a few minutes.": "Demasiadas búsquedas en Google a la vez. Espera unos minutos.",
+ "Too many tests at once. Please wait a few minutes.": "Demasiadas pruebas a la vez. Espera unos minutos."
 }

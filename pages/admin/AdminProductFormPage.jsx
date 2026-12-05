@@ -8,6 +8,7 @@ import { useConfirm } from "../../src/components/admin/ConfirmDialog";
 import ImageField from "../../src/components/admin/ImageField";
 import GalleryField, { MAX_GALLERY_IMAGES } from "../../src/components/admin/GalleryField";
 import ProductFromUrl from "../../src/components/admin/ProductFromUrl";
+import GooglePhotoSearch from "../../src/components/admin/GooglePhotoSearch";
 import { Field, Panel, Toggle, ErrorState } from "../../src/components/admin/AdminUI";
 import { categoryOptions } from "../../src/utils/categories";
 import { formatPrice, isStockTracked, productPath, toNumber } from "../../src/utils/product";
@@ -111,7 +112,10 @@ export default function AdminProductFormPage() {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [importing, setImporting] = useState(false); // photos are being copied from a product page
+  // Photos being copied in (from a product page or from Google): saving waits for them
+  const [importJobs, setImportJobs] = useState(0);
+  const importing = importJobs > 0;
+  const trackImport = (on) => setImportJobs((n) => Math.max(0, n + (on ? 1 : -1)));
   const [textSource, setTextSource] = useState({ version: 0, lang: "en" }); // text filled from a product page
   const formRef = useRef(form);
   formRef.current = form;
@@ -169,7 +173,7 @@ export default function AdminProductFormPage() {
       return next;
     });
   }
-  // A photo copied from the page: the main image while there is none, then the gallery
+  // A photo copied from a page or from Google: the main image while there is none, then the gallery
   const addImportedPhoto = (path) => setForm((f) => {
     if (!f.image) return { ...f, image: path };
     if (f.images.includes(path) || f.images.length >= MAX_GALLERY_IMAGES) return f;
@@ -343,7 +347,7 @@ export default function AdminProductFormPage() {
             onApply={applyImport}
             onPhoto={addImportedPhoto}
             onTranslations={applyTranslations}
-            onBusy={setImporting}
+            onBusy={trackImport}
           />
 
           <Panel title={t("productForm.basic")} bodyClassName="space-y-4 p-5">
@@ -438,6 +442,7 @@ export default function AdminProductFormPage() {
           </Panel>
 
           <Panel title={t("productForm.images")} bodyClassName="space-y-6 p-5">
+            <GooglePhotoSearch form={form} onPhoto={addImportedPhoto} onBusy={trackImport} />
             <ImageField value={form.image} onChange={set("image")} label={t("productForm.mainImage")} />
             <GalleryField
               value={form.images}

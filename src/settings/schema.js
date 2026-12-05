@@ -90,6 +90,8 @@ export const SCHEMA = {
     perPage: f.int(8, 60, 20),
     gridColumns: f.oneOf(['auto', '3', '4', '5', '6'], 'auto'),
     gridColumnsPhone: f.oneOf(['1', '2'], '2'),
+    hideWithoutImage: f.bool(false), // the server leaves these products out of store lists
+    searchGoogleLink: f.bool(false), // ProductGrid: Google button when a search finds nothing
     cardImageFit: f.oneOf(['cover', 'contain'], 'cover'),
     cardRatio: f.oneOf(['square', 'portrait', 'landscape'], 'square'),
     cardShowBrand: f.bool(true),
@@ -143,6 +145,9 @@ export const SCHEMA = {
   // Outside services (Admin > Sign-in & services)
   integrations: {
     deeplApiKey: f.secret(),
+    // Google search by a product's name in the product form (Serper.dev or SerpApi)
+    googleSearchProvider: f.oneOf(['serper', 'serpapi'], 'serper'),
+    googleSearchKey: f.secret(),
     // Google AdSense (store pages only; the publisher ID is public by design)
     adsense: f.bool(false),
     adsenseClient: f.text('', 30),
@@ -240,7 +245,7 @@ export const FORM = [
     { key: 'home', section: 'home', fields: ['sections', 'productsEyebrow', 'productsTitle'] },
   ] },
   { key: 'products', groups: [
-    { key: 'grid', section: 'product', fields: ['perPage', 'gridColumns', 'gridColumnsPhone'] },
+    { key: 'grid', section: 'product', fields: ['perPage', 'gridColumns', 'gridColumnsPhone', 'hideWithoutImage', 'searchGoogleLink'] },
     { key: 'card', section: 'product', fields: ['cardImageFit', 'cardRatio', 'cardShowBrand', 'cardShowRating', 'cardShowDiscount', 'cardShowWishlist', 'cardShowQuickView', 'cardShowAddToCart', 'cardHoverPhoto'] },
     { key: 'page', section: 'product', fields: ['pageShowSku', 'pageShowStock', 'pageShowRewards', 'pageShowDelivery', 'deliveryMin', 'deliveryMax', 'pageShowShare', 'pageShowTrust', 'pageShowRelated'] },
   ] },

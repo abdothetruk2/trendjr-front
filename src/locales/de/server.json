@@ -87,6 +87,11 @@
  "The upload is too large (max 5 MB)": "Die Datei ist zu groß (max. 5 MB)",
  "The request body is not valid JSON": "Die Anfrage ist ungültig",
  "pattern": {
+  "searchKeyRejected": "{{name}} hat den API-Schlüssel nicht akzeptiert. Prüfen Sie den Schlüssel unter Anmeldung & Dienste.",
+  "searchNoCredits": "{{name}}: keine Suchen mehr übrig oder zu viele auf einmal. Prüfen Sie Ihren Tarif bei {{name}}.",
+  "searchTimeout": "{{name}} hat nicht rechtzeitig geantwortet. Bitte erneut versuchen.",
+  "searchUnreachable": "{{name}} ist nicht erreichbar. Bitte später erneut versuchen.",
+  "searchError": "{{name}} hat mit Fehler {{status}} geantwortet{{detail}}",
   "noLongerAvailable": "{{name}} ist nicht mehr verfügbar",
   "unknownCategory": "Unbekannte Kategorie: {{slug}}",
   "fieldLangMax": "{{field}} ({{lang}}) ist zu lang (max. {{count}} Zeichen)",
@@ -208,5 +213,12 @@
  "A welcome coupon's end date must be in the future": "Das Enddatum eines Willkommensgutscheins muss in der Zukunft liegen",
  "A welcome coupon needs a minimum order value": "Ein Willkommensgutschein braucht einen Mindestbestellwert",
  "A percent welcome coupon needs a maximum discount": "Ein Prozent-Willkommensgutschein braucht einen Höchstrabatt",
- "A welcome coupon's discount can't be more than its minimum order value": "Der Rabatt eines Willkommensgutscheins darf nicht höher sein als sein Mindestbestellwert"
+ "A welcome coupon's discount can't be more than its minimum order value": "Der Rabatt eines Willkommensgutscheins darf nicht höher sein als sein Mindestbestellwert",
+ "Enter the product name or other search words": "Gib den Produktnamen oder andere Suchbegriffe ein",
+ "Use at most 200 characters to search": "Verwende höchstens 200 Zeichen für die Suche",
+ "No Google search service is set up yet (Admin > Sign-in & services)": "Es ist noch kein Google-Suchdienst eingerichtet (Admin › Anmeldung & Dienste)",
+ "This doesn't look like an API key of the search service": "Das sieht nicht wie ein API-Schlüssel des Suchdienstes aus",
+ "Enter the API key of the search service first": "Geben Sie zuerst den API-Schlüssel des Suchdienstes ein",
+ "Too many Google searches at once. Please wait a few minutes.": "Zu viele Google-Suchen auf einmal. Bitte warte ein paar Minuten.",
+ "Too many tests at once. Please wait a few minutes.": "Zu viele Tests auf einmal. Bitte warte ein paar Minuten."
 }

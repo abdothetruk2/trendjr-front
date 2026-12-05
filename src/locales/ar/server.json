@@ -87,6 +87,11 @@
  "The upload is too large (max 5 MB)": "الملف كبير جداً (الحد الأقصى 5 ميجابايت)",
  "The request body is not valid JSON": "الطلب غير صالح",
  "pattern": {
+  "searchKeyRejected": "لم تقبل {{name}} مفتاح API. تحقّق من المفتاح في تسجيل الدخول والخدمات.",
+  "searchNoCredits": "{{name}}: لم يتبقَّ رصيد بحث، أو هناك عمليات بحث كثيرة في وقت واحد. تحقّق من خطتك لدى {{name}}.",
+  "searchTimeout": "لم تردّ {{name}} في الوقت المناسب. حاول مرة أخرى.",
+  "searchUnreachable": "تعذّر الوصول إلى {{name}}. حاول مرة أخرى لاحقاً.",
+  "searchError": "ردّت {{name}} بالخطأ {{status}}{{detail}}",
   "noLongerAvailable": "{{name}} لم يعد متوفراً",
   "unknownCategory": "قسم غير معروف: {{slug}}",
   "fieldLangMax": "{{field}} ({{lang}}) طويل جداً (الحد الأقصى {{count}} حرف)",
@@ -244,5 +249,12 @@
  "A welcome coupon's end date must be in the future": "يجب أن يكون تاريخ انتهاء قسيمة الترحيب في المستقبل",
  "A welcome coupon needs a minimum order value": "قسيمة الترحيب تحتاج إلى حد أدنى لقيمة الطلب",
  "A percent welcome coupon needs a maximum discount": "قسيمة الترحيب بالنسبة المئوية تحتاج إلى حد أقصى للخصم",
- "A welcome coupon's discount can't be more than its minimum order value": "لا يمكن أن يزيد خصم قسيمة الترحيب على الحد الأدنى لقيمة الطلب"
+ "A welcome coupon's discount can't be more than its minimum order value": "لا يمكن أن يزيد خصم قسيمة الترحيب على الحد الأدنى لقيمة الطلب",
+ "Enter the product name or other search words": "أدخل اسم المنتج أو كلمات بحث أخرى",
+ "Use at most 200 characters to search": "استخدم 200 حرف كحد أقصى للبحث",
+ "No Google search service is set up yet (Admin > Sign-in & services)": "لم يتم إعداد خدمة بحث Google بعد (الإدارة › تسجيل الدخول والخدمات)",
+ "This doesn't look like an API key of the search service": "لا يبدو هذا مفتاح API لخدمة البحث",
+ "Enter the API key of the search service first": "أدخل مفتاح API لخدمة البحث أولاً",
+ "Too many Google searches at once. Please wait a few minutes.": "عمليات بحث كثيرة جداً في Google دفعة واحدة. يرجى الانتظار بضع دقائق.",
+ "Too many tests at once. Please wait a few minutes.": "اختبارات كثيرة جداً دفعة واحدة. يرجى الانتظار بضع دقائق."
 }

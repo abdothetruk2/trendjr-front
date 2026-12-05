@@ -88,6 +88,11 @@
  "The request body is not valid JSON": "La requête n'est pas valide",
  "Exchange rates are not available right now": "Les taux de change ne sont pas disponibles pour le moment",
  "pattern": {
+  "searchKeyRejected": "{{name}} n’a pas accepté la clé API. Vérifiez la clé dans Connexion et services.",
+  "searchNoCredits": "{{name}} : plus de recherches disponibles, ou trop de recherches à la fois. Vérifiez votre forfait chez {{name}}.",
+  "searchTimeout": "{{name}} n’a pas répondu à temps. Veuillez réessayer.",
+  "searchUnreachable": "{{name}} est injoignable. Veuillez réessayer plus tard.",
+  "searchError": "{{name}} a répondu avec l’erreur {{status}}{{detail}}",
   "noLongerAvailable": "{{name}} n'est plus disponible",
   "unknownCategory": "Catégorie inconnue : {{slug}}",
   "fieldLangMax": "{{field}} ({{lang}}) est trop long ({{count}} caractères max.)",
@@ -217,5 +222,12 @@
  "A welcome coupon's end date must be in the future": "La date de fin d’un bon de bienvenue doit être dans le futur",
  "A welcome coupon needs a minimum order value": "Un bon de bienvenue doit avoir un montant minimum de commande",
  "A percent welcome coupon needs a maximum discount": "Un bon de bienvenue en pourcentage doit avoir une réduction maximale",
- "A welcome coupon's discount can't be more than its minimum order value": "La réduction d’un bon de bienvenue ne peut pas dépasser son montant minimum de commande"
+ "A welcome coupon's discount can't be more than its minimum order value": "La réduction d’un bon de bienvenue ne peut pas dépasser son montant minimum de commande",
+ "Enter the product name or other search words": "Saisissez le nom du produit ou d’autres mots de recherche",
+ "Use at most 200 characters to search": "Utilisez au maximum 200 caractères pour la recherche",
+ "No Google search service is set up yet (Admin > Sign-in & services)": "Aucun service de recherche Google n’est encore configuré (Admin › Connexion et services)",
+ "This doesn't look like an API key of the search service": "Ceci ne ressemble pas à une clé API du service de recherche",
+ "Enter the API key of the search service first": "Saisissez d’abord la clé API du service de recherche",
+ "Too many Google searches at once. Please wait a few minutes.": "Trop de recherches Google d’un coup. Veuillez patienter quelques minutes.",
+ "Too many tests at once. Please wait a few minutes.": "Trop de tests d’un coup. Veuillez patienter quelques minutes."
 }

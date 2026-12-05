@@ -1,7 +1,7 @@
 import { useSiteSettings } from '../settings/SiteSettingsContext';
 import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { SlidersHorizontal, PackageSearch, RotateCw, ChevronLeft, ChevronRight } from 'lucide-react';
+import { SlidersHorizontal, PackageSearch, RotateCw, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import ProductCard, { ProductCardSkeleton } from './ProductCard';
 import useApi from '../hooks/useApi';
 import SectionHeader from './SectionHeader';
@@ -222,6 +222,17 @@ export default function ProductGrid({
                 <button type="button" onClick={() => setPriceDraft(PRICE_MAX)} className="btn-outline btn-sm mt-4">
                   {t('grid.clearPrice')}
                 </button>
+              )}
+              {/* Admin > Appearance > Products: "Offer a Google search when nothing is found" */}
+              {search && !priceFiltered && settings.product.searchGoogleLink && (
+                <a
+                  href={`https://www.google.com/search?q=${encodeURIComponent(search)}`}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  className="btn-outline btn-sm mt-4"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" /> {t('grid.searchGoogle', { q: search })}
+                </a>
               )}
             </>
           )}

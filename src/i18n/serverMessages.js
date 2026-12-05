@@ -33,6 +33,12 @@ const PATTERNS = [
   [/^Route (\w+) (.+) not found$/, 'pattern.routeNotFound', () => ({})],
   [/^The website answered with error (\d+)$/, 'pattern.remoteError', (m) => ({ status: m[1] })],
   [/^The website did not let the store read this page \(error (\d+)\)$/, 'pattern.pageRefused', (m) => ({ status: m[1] })],
+  // The Google search service of the product form (Serper.dev or SerpApi)
+  [/^(Serper\.dev|SerpApi) did not accept the API key/, 'pattern.searchKeyRejected', (m) => ({ name: m[1] })],
+  [/^(Serper\.dev|SerpApi): no searches left, or too many at once/, 'pattern.searchNoCredits', (m) => ({ name: m[1] })],
+  [/^(Serper\.dev|SerpApi) did not answer in time/, 'pattern.searchTimeout', (m) => ({ name: m[1] })],
+  [/^(Serper\.dev|SerpApi) could not be reached/, 'pattern.searchUnreachable', (m) => ({ name: m[1] })],
+  [/^(Serper\.dev|SerpApi) answered with error (\d+)(?:: (.+))?$/, 'pattern.searchError', (m) => ({ name: m[1], status: m[2], detail: m[3] ? `: ${m[3]}` : '' })],
 ];
 
 const options = { ns: 'server', keySeparator: false, nsSeparator: false };

@@ -270,6 +270,7 @@
   "emptyPrice": "Rien à moins de {{price}} ici — essayez un prix plus élevé.",
   "emptyHint": "Essayez une autre catégorie ou un autre terme de recherche.",
   "clearPrice": "Effacer le filtre de prix",
+  "searchGoogle": "Rechercher « {{q}} » sur Google",
   "pages": "Pages de produits",
   "prev": "Précédent",
   "next": "Suivant",

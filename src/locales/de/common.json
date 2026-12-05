@@ -264,6 +264,7 @@
   "emptyPrice": "Nichts unter {{price}} – versuche einen höheren Preis.",
   "emptyHint": "Versuche eine andere Kategorie oder einen anderen Suchbegriff.",
   "clearPrice": "Preisfilter entfernen",
+  "searchGoogle": "Bei Google nach „{{q}}“ suchen",
   "pages": "Produktseiten",
   "prev": "Zurück",
   "next": "Weiter",

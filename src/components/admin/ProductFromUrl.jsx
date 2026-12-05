@@ -1,5 +1,5 @@
 import React, { useId, useRef, useState } from 'react';
-import { Check, ChevronDown, ExternalLink, Globe, ImageOff, Loader2, TriangleAlert } from 'lucide-react';
+import { Check, ChevronDown, ExternalLink, Globe, ImageOff, Loader2, Plus, Search, TriangleAlert } from 'lucide-react';
 import api, { getErrorMessage } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { LANGUAGES } from '../../i18n/languages';
@@ -8,6 +8,8 @@ import { formatPrice } from '../../utils/product';
 import { copyFromUrl, isWebUrl } from './ImageField';
 import { MAX_GALLERY_IMAGES } from './GalleryField';
 import { AUTO_KEY, LANGS, useAiStatus } from './TranslationEditor';
+import { GoogleLogo } from '../SocialButtonFace';
+import { cleanWords, googleUrl, searchGoogle, searchWordsFor, useGoogleSearchStatus } from './googleSearch';
 
 // "Fill from a product page" in the product form: paste a product's link on another shop
 // (or AliExpress), the server reads the page (POST /api/admin/products/from-url) and the
@@ -17,6 +19,9 @@ import { AUTO_KEY, LANGS, useAiStatus } from './TranslationEditor';
 // Text goes into the page's language; with auto-translate on, the other languages are
 // drafted from it (English text is translated by the TranslationEditor itself).
 // Ratings and reviews are never read.
+// No link at hand: "Find the product on Google" searches the product's name (with a search
+// service from Admin > Sign-in & services; else Google opens in a new tab), and "Use this
+// page" reads the page that was picked.
 //
 //   form             the product form values (to see what is filled in)
 //   onApply(changes) { lang, name?, description?, brand?, sku?, price?, old_price? }
@@ -60,9 +65,10 @@ function moneyText(amount, currency, locale) {
 }
 
 export default function ProductFromUrl({ form, defaultOpen = true, onApply, onPhoto, onTranslations, onBusy }) {
-  const { t, locale } = useLanguage('admin');
+  const { t, locale, lang: uiLang } = useLanguage('admin');
   const toast = useToast();
   const ai = useAiStatus();
+  const google = useGoogleSearchStatus();
   const baseId = useId();
   const resultRef = useRef(null);
   const [open, setOpen] = useState(defaultOpen);
@@ -75,13 +81,18 @@ export default function ProductFromUrl({ form, defaultOpen = true, onApply, onPh
   const [broken, setBroken] = useState(() => new Set()); // previews that did not load
   const [textLang, setTextLang] = useState('en');
   const [progress, setProgress] = useState(null); // { done, total } while photos are copied
+  const [query, setQuery] = useState(null); // Google search words; null: the product's name
+  const [web, setWeb] = useState(null); // Google's answer: { q, page, more, results }
+  const [webLoading, setWebLoading] = useState(false);
+  const [webError, setWebError] = useState('');
   const busy = reading || progress !== null;
+  const suggested = searchWordsFor(form, uiLang);
+  const words = cleanWords(query ?? suggested.q);
 
   // Room for photos in this product: the main image (if empty) and the gallery
   const room = (isEmpty(form.image) ? 1 : 0) + Math.max(0, MAX_GALLERY_IMAGES - form.images.length);
 
-  async function read() {
-    const address = url.trim();
+  async function read(address = url.trim()) {
     if (busy) return;
     if (!isWebUrl(address)) {
       setError(t('fromPage.badUrl'));
@@ -107,6 +118,33 @@ export default function ProductFromUrl({ form, defaultOpen = true, onApply, onPh
     } finally {
       setReading(false);
     }
+  }
+
+  // Product pages on Google for the product's name (page > 1: more of the same search)
+  async function searchWeb(page = 1, q = words) {
+    if (webLoading || q.length < 2) return;
+    setWebLoading(true);
+    setWebError('');
+    try {
+      const data = await searchGoogle({ q, type: 'web', lang: suggested.lang, page });
+      setWeb((prev) => {
+        if (page > 1 && prev?.q === q) {
+          const known = new Set(prev.results.map((r) => r.url));
+          return { ...prev, page, more: data.more, results: [...prev.results, ...data.results.filter((r) => !known.has(r.url))] };
+        }
+        return { q, page, more: data.more, results: data.results };
+      });
+    } catch (err) {
+      setWebError(err.message);
+    } finally {
+      setWebLoading(false);
+    }
+  }
+
+  // "Use this page": read it like a pasted link
+  function readResult(address) {
+    setUrl(address);
+    read(address);
   }
 
   function togglePhoto(address) {
@@ -294,7 +332,7 @@ export default function ProductFromUrl({ form, defaultOpen = true, onApply, onPh
               aria-describedby={error ? `${baseId}-error` : `${baseId}-hint`}
               disabled={busy}
             />
-            <button type="button" onClick={read} disabled={busy || !url.trim()} className="btn-primary shrink-0">
+            <button type="button" onClick={() => read()} disabled={busy || !url.trim()} className="btn-primary shrink-0">
               {reading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Globe className="h-4 w-4" aria-hidden="true" />}
               {reading ? t('fromPage.reading') : t('fromPage.read')}
             </button>
@@ -307,6 +345,95 @@ export default function ProductFromUrl({ form, defaultOpen = true, onApply, onPh
           ) : (
             <p id={`${baseId}-hint`} className="mt-1.5 text-xs text-slate-400">{t('fromPage.hint')}</p>
           )}
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+          <label htmlFor={`${baseId}-google`} className="mb-1.5 flex items-center gap-2 text-xs font-bold text-slate-600">
+            <GoogleLogo className="h-4 w-4" /> {t('fromPage.google.title')}
+          </label>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <input
+              id={`${baseId}-google`}
+              type="search"
+              value={query ?? suggested.q}
+              onChange={(e) => { setQuery(e.target.value); if (webError) setWebError(''); }}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter') return;
+                e.preventDefault(); // the product form must not be sent
+                if (google?.enabled) searchWeb(1);
+                else if (words.length >= 2) window.open(googleUrl(words), '_blank', 'noopener,noreferrer');
+              }}
+              placeholder={t('fromPage.google.placeholder')}
+              maxLength={200}
+              dir="auto"
+              className="input min-w-0 flex-1 bg-white"
+              aria-describedby={`${baseId}-google-hint`}
+            />
+            {google?.enabled ? (
+              <button type="button" onClick={() => searchWeb(1)} disabled={webLoading || words.length < 2} className="btn-outline shrink-0 bg-white">
+                {webLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Search className="h-4 w-4" aria-hidden="true" />}
+                {webLoading ? t('googlePhotos.searching') : t('fromPage.google.search')}
+              </button>
+            ) : (
+              <a
+                href={googleUrl(words)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-disabled={!google ? true : undefined}
+                tabIndex={!google ? -1 : undefined}
+                className={`btn-outline shrink-0 bg-white ${!google ? 'pointer-events-none opacity-50' : ''}`}
+              >
+                <ExternalLink className="h-4 w-4" aria-hidden="true" /> {t('fromPage.google.search')}
+              </a>
+            )}
+          </div>
+          <p id={`${baseId}-google-hint`} className="mt-1.5 text-xs text-slate-400">
+            {google && !google.enabled ? t('fromPage.google.notSetUp') : t('fromPage.google.hint')}
+          </p>
+
+          {webError && (
+            <p role="alert" className="mt-2 rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">{webError}</p>
+          )}
+
+          {web && (
+            web.results.length === 0 ? (
+              <p className="mt-3 text-xs font-semibold text-slate-500" role="status">{t('fromPage.google.noResults')}</p>
+            ) : (
+              <ul className="mt-3 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white" aria-label={t('fromPage.google.results', { q: web.q })}>
+                {web.results.map((result) => (
+                  <li key={result.url} className="flex flex-col gap-2 px-3 py-2.5 sm:flex-row sm:items-start sm:gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold text-secondary" dir="auto" title={result.title}>{result.title || result.site}</p>
+                      <p className="truncate text-[11px] font-semibold text-emerald-700" dir="ltr">{result.site}</p>
+                      {result.snippet && <p className="mt-0.5 line-clamp-2 text-xs text-slate-500" dir="auto">{result.snippet}</p>}
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <a
+                        href={result.url}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                        className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                        aria-label={t('googlePhotos.openSite', { site: result.site })}
+                        title={t('googlePhotos.openSite', { site: result.site })}
+                      >
+                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                      </a>
+                      <button type="button" onClick={() => readResult(result.url)} disabled={busy} className="btn-primary btn-sm">
+                        {reading && url === result.url ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Globe className="h-4 w-4" aria-hidden="true" />}
+                        {t('fromPage.google.use')}
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )
+          )}
+          {web?.more && web.results.length > 0 && (
+            <button type="button" onClick={() => searchWeb(web.page + 1, web.q)} disabled={webLoading} className="link-primary mt-2 inline-flex items-center gap-1 text-xs">
+              {webLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Plus className="h-3.5 w-3.5" aria-hidden="true" />} {t('fromPage.google.more')}
+            </button>
+          )}
+          {web && <p className="mt-2 text-[11px] leading-4 text-slate-400">{t('fromPage.google.rights')}</p>}
         </div>
 
         {progress && (
