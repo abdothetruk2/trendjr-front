@@ -31,6 +31,8 @@ const PATTERNS = [
   [/^Duplicate value for: (.+)$/, 'pattern.duplicate', (m) => ({ field: m[1] })],
   [/^At most (\d+) fields at once$/, 'pattern.maxFields', (m) => ({ count: Number(m[1]) })],
   [/^Route (\w+) (.+) not found$/, 'pattern.routeNotFound', () => ({})],
+  [/^The website answered with error (\d+)$/, 'pattern.remoteError', (m) => ({ status: m[1] })],
+  [/^The website did not let the store read this page \(error (\d+)\)$/, 'pattern.pageRefused', (m) => ({ status: m[1] })],
 ];
 
 const options = { ns: 'server', keySeparator: false, nsSeparator: false };

@@ -189,7 +189,7 @@
     "title": "Products inspected",
     "subtitle": "before shipping"
    },
-   "shipping": {
+   "shipping": {    
     "title": "Reliable shipping",
     "subtitle": ""
    },
@@ -366,20 +366,10 @@
   "viewCart": "View cart"
  },
  "gift": {
-  "toggle": "Order as a gift",
-  "toggleHint": "Optionally with gift wrapping and a personal message",
-  "wrap": "Add gift wrapping",
-  "messageLabel": "Gift message",
-  "messagePlaceholder": "Personal gift message (optional, max. 200 characters)",
-  "counter": "{{count}} of {{max}} characters used",
+  "toggle": "This is a gift",
+  "toggleHint": "No extra charge – our packing team will see it when packing.",
+  "toggleNamed": "{{name}} is a gift",
   "badge": "Gift",
-  "wrapped": "Gift wrapped",
-  "noMessage": "No gift message",
-  "edit": "Edit",
-  "editNamed": "Edit gift options for {{name}}",
-  "makeGift": "Send as a gift",
-  "makeGiftNamed": "Send {{name}} as a gift",
-  "options": "Gift options",
   "addedToCart": "Added to cart as a gift"
  },
  "account": {
@@ -960,5 +950,25 @@
   "message": "Hello! I have a question:",
   "whatsapp": "Chat with us on WhatsApp",
   "label": "Chat with us"
+ },
+ "welcome": {
+  "titlePercent": "{{value}} off your first order",
+  "titleFixed": "{{amount}} off your first order",
+  "body": "Get your coupon for your first order now.",
+  "cta": "Get my coupon",
+  "close": "No, thanks",
+  "terms": "On orders of {{minOrder}} or more. Valid until {{date}}. Once per customer.",
+  "termsMany_one": "On orders of {{minOrder}} or more. Valid until {{date}}. Once per customer.",
+  "termsMany_other": "On orders of {{minOrder}} or more. Valid until {{date}}. Up to {{count}} times per customer.",
+  "termsCap": "Up to {{amount}} off.",
+  "claimedTitle": "Your coupon is saved",
+  "claimedBody": "It comes off automatically in your cart and at checkout.",
+  "claimedCta": "Continue shopping",
+  "cartLine": "Welcome coupon",
+  "cartMissing": "Add {{amount}} more to use your welcome coupon (from {{minOrder}}).",
+  "unavailable": "Your welcome coupon can't be used: {{reason}}",
+  "checkoutApplied": "Welcome coupon applied automatically: you save {{amount}}",
+  "checkoutMissing": "Your welcome coupon applies from {{minOrder}}: add {{amount}} more.",
+  "useAgain": "Use my welcome coupon"
  }
 }

@@ -56,7 +56,7 @@ export default function CategorySidebar({ active = 'all', hrefFor }) {
       {/* Desktop */}
       <aside className="hidden lg:block" aria-label={t('nav.categories')}>
         <div className="card sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto p-3">
-          <p className="px-3 pb-2 pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">{t('nav.categories')}</p>
+          <p className="px-3 pb-2 pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">{t('nav.categories')}</p>
           {list}
         </div>
       </aside>

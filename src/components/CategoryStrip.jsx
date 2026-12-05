@@ -96,7 +96,7 @@ export default function CategoryStrip({
                         Array.from({ length: 8 }, (_, i) => (
                             <div
                                 key={i}
-                                className={`h-8 shrink-0 rounded-full bg-slate-200 animate-pulse ${i === 0 ? 'w-12' : 'w-28'}`}
+                                className={`h-7 sm:h-8 shrink-0 rounded-full bg-slate-200 animate-pulse ${i === 0 ? 'w-12' : 'w-28'}`}
                                 aria-hidden="true"
                             />
                         ))

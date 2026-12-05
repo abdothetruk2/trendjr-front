@@ -372,20 +372,10 @@
   "viewCart": "Voir le panier"
  },
  "gift": {
-  "toggle": "Commander comme cadeau",
-  "toggleHint": "Avec emballage cadeau et message personnel, au choix",
-  "wrap": "Ajouter un emballage cadeau",
-  "messageLabel": "Message cadeau",
-  "messagePlaceholder": "Message cadeau personnel (facultatif, 200 caractères max.)",
-  "counter": "{{count}} caractères utilisés sur {{max}}",
+  "toggle": "C’est un cadeau",
+  "toggleHint": "Sans frais supplémentaires – notre équipe d’emballage le verra lors de la préparation.",
+  "toggleNamed": "{{name}} est un cadeau",
   "badge": "Cadeau",
-  "wrapped": "Emballage cadeau",
-  "noMessage": "Sans message cadeau",
-  "edit": "Modifier",
-  "editNamed": "Modifier les options cadeau de {{name}}",
-  "makeGift": "Envoyer comme cadeau",
-  "makeGiftNamed": "Envoyer {{name}} comme cadeau",
-  "options": "Options cadeau",
   "addedToCart": "Ajouté au panier comme cadeau"
  },
  "account": {
@@ -978,5 +968,25 @@
   "message": "Bonjour ! J'ai une question :",
   "whatsapp": "Écrivez-nous sur WhatsApp",
   "label": "Écrivez-nous"
+ },
+ "welcome": {
+  "titlePercent": "{{value}} de réduction sur votre première commande",
+  "titleFixed": "{{amount}} de réduction sur votre première commande",
+  "body": "Profitez dès maintenant de votre bon pour votre première commande.",
+  "cta": "Obtenir mon bon",
+  "close": "Non, merci",
+  "terms": "Dès {{minOrder}} d’achat. Valable jusqu’au {{date}}. Une fois par client.",
+  "termsMany_one": "Dès {{minOrder}} d’achat. Valable jusqu’au {{date}}. Une fois par client.",
+  "termsMany_other": "Dès {{minOrder}} d’achat. Valable jusqu’au {{date}}. Jusqu’à {{count}} fois par client.",
+  "termsCap": "Réduction de {{amount}} maximum.",
+  "claimedTitle": "Votre bon est enregistré",
+  "claimedBody": "Il est déduit automatiquement dans votre panier et au paiement.",
+  "claimedCta": "Continuer mes achats",
+  "cartLine": "Bon de bienvenue",
+  "cartMissing": "Encore {{amount}} pour profiter de votre bon de bienvenue (dès {{minOrder}}).",
+  "unavailable": "Votre bon de bienvenue ne peut pas être utilisé : {{reason}}",
+  "checkoutApplied": "Bon de bienvenue appliqué automatiquement : vous économisez {{amount}}",
+  "checkoutMissing": "Votre bon de bienvenue s’applique dès {{minOrder}} : il manque {{amount}}.",
+  "useAgain": "Utiliser mon bon de bienvenue"
  }
 }

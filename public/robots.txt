@@ -1,0 +1,16 @@
+# trend-gr.de
+# The store's pages, pictures and API answers stay crawlable: search engines render the
+# pages with them. Only the dashboard and personal pages (account, cart, checkout) are kept out.
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /cart
+Disallow: /wishlist
+Disallow: /profile
+Disallow: /orders
+Disallow: /login
+Disallow: /register
+Disallow: /search
+
+Sitemap: https://www.trend-gr.de/sitemap.xml

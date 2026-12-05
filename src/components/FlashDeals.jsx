@@ -45,13 +45,20 @@ export default function FlashDeals({ products = [], loading = false, error = '',
               </div>
             </div>
 
-            {hasDeals && isFlash && <Countdown />}
+            {/* While the deals load, the countdown and the link keep their place (invisible),
+                so the cards don't jump down when they arrive */}
+            {(hasDeals || busy) && isFlash && <Countdown placeholder={busy} />}
           </div>
 
           {hasDeals && (
             <Link to="/offers" className="link-primary py-1 text-xs sm:text-sm">
               {t('deals.seeAll')} <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </Link>
+          )}
+          {busy && (
+            <span className="link-primary invisible py-1 text-xs sm:text-sm" aria-hidden="true">
+              {t('deals.seeAll')} <ChevronRight className="w-4 h-4" />
+            </span>
           )}
         </div>
 
@@ -95,7 +102,7 @@ function DealCard({ product }) {
     <article className="group relative rounded-2xl border border-slate-100 hover:border-primary-200 hover:shadow-md bg-white overflow-hidden flex flex-col transition-all">
       <div className="relative">
         <Link to={url} tabIndex={-1} aria-hidden="true">
-          <ProductImage src={image} fallbackSrc={imageFallback} alt={title} sizes="(min-width: 1536px) 230px, (min-width: 1024px) 16vw, (min-width: 640px) 33vw, 50vw" className="aspect-square" imgClassName={`transition-transform duration-500 group-hover:scale-105 ${view.inStock ? '' : 'opacity-60'}`} />
+          <ProductImage src={image} fallbackSrc={imageFallback} alt={title} sizes="(min-width: 1536px) 230px, (min-width: 1024px) 16vw, (min-width: 640px) 30vw, calc(50vw - 46px)" className="aspect-square" imgClassName={`transition-transform duration-500 group-hover:scale-105 ${view.inStock ? '' : 'opacity-60'}`} />
         </Link>
         {discount > 0 && view.inStock && (
           <span className="absolute top-2 start-2 inline-flex items-center rounded-full bg-sale px-2 py-0.5 text-[11px] font-extrabold text-white shadow-sm">
@@ -204,7 +211,7 @@ const pad = (n) => String(n).padStart(2, '0');
 
 // Counts down to midnight: these are "today's" deals (the API has no end time).
 // Only this small component re-renders every second.
-function Countdown() {
+function Countdown({ placeholder = false }) {
   const { t } = useLanguage();
   const [now, setNow] = useState(() => Date.now());
 
@@ -219,12 +226,17 @@ function Countdown() {
   const parts = [Math.floor(left / 3600), Math.floor((left % 3600) / 60), left % 60];
 
   return (
-    <div className="flex items-center gap-1.5 ps-1" role="timer" aria-label={t('deals.timeLeft')}>
+    <div
+      className={`flex items-center gap-1.5 ps-1 ${placeholder ? 'invisible' : ''}`}
+      role={placeholder ? undefined : 'timer'}
+      aria-label={placeholder ? undefined : t('deals.timeLeft')}
+      aria-hidden={placeholder || undefined}
+    >
       <span className="text-xs font-semibold text-slate-500 me-1">{t('deals.endsIn')}</span>
       <span className="flex items-center gap-1.5" dir="ltr">
       {parts.map((value, i) => (
         <React.Fragment key={i}>
-          {i > 0 && <span className="font-bold text-slate-400">:</span>}
+          {i > 0 && <span className="font-bold text-slate-500">:</span>}
           <span className="min-w-[28px] text-center px-1.5 py-1 rounded-lg bg-secondary text-white font-mono text-xs font-bold">
             {pad(value)}
           </span>

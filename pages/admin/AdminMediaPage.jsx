@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "react-router-dom";
 import {
   CheckCircle2, Copy, ExternalLink, FileVideo, ImageOff, Images, Loader2, RefreshCw, Replace, ScanSearch, Search, Trash2,
-  UploadCloud, Link2, CloudDownload, Square,
+  UploadCloud, Link2,
 } from "lucide-react";
 import { ALLOWED_MEDIA_TYPES, uploadMedia } from "../../src/components/admin/ImageField";
 import api, { getErrorMessage } from "../../src/services/api";
@@ -14,10 +14,8 @@ import VideoThumb from "../../src/components/VideoThumb";
 import { useToast } from "../../src/context/ToastContext";
 import { useConfirm } from "../../src/components/admin/ConfirmDialog";
 import useLanguage from "../../src/i18n/useLanguage";
-import { getImageUrl, getVideoPoster, isExternalUrl, isVideoPath } from "../../src/utils/product";
+import { getImageUrl, isExternalUrl, isVideoPath } from "../../src/utils/product";
 import { formatNumber } from "../../src/utils/format";
-import { useSiteSettings } from "../../src/settings/SiteSettingsContext";
-import { translateServerMessage } from "../../src/i18n/serverMessages";
 
 const CONCURRENCY = 10;
 const TIMEOUT = 15000;
@@ -52,11 +50,9 @@ const formatSize = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1
 export default function AdminMediaPage() {
   const { t } = useLanguage("admin");
   const [tab, setTab] = useState("broken");
-  const [version, setVersion] = useState(0); // reloads the tab after images were moved
   return (
     <div className="max-w-6xl">
       <PageHeader title={t("layout.nav.media")} description={t("media.intro")} />
-      <CloudinaryImport onMoved={() => setVersion((v) => v + 1)} />
       <div role="tablist" className="mb-5 inline-flex rounded-xl border border-slate-200 bg-white p-1">
         {[["broken", ScanSearch], ["files", Images]].map(([key, Icon]) => (
           <button
@@ -71,110 +67,7 @@ export default function AdminMediaPage() {
           </button>
         ))}
       </div>
-      {tab === "broken" ? <BrokenImages key={version} /> : <FileLibrary key={version} />}
-    </div>
-  );
-}
-
-// ---------- images still on Cloudinary ----------
-
-const CLOUDINARY_FILE = /^https:\/\/res\.cloudinary\.com\/[^/\s]+\/(image|video)\/upload\/\S+$/i;
-
-// Images the store uses that are still on Cloudinary (from before uploads were kept on
-// this server): moved here a few at a time (POST /api/admin/media/import-cloudinary).
-function CloudinaryImport({ onMoved }) {
-  const { t } = useLanguage("admin");
-  const toast = useToast();
-  const { settings, refresh } = useSiteSettings();
-  const [count, setCount] = useState(0);
-  const [run, setRun] = useState(null); // { moved, failed: [{ from, message }], remaining, running }
-  const stopRef = useRef(false);
-
-  // Products and categories (references) plus the logo, favicon, sharing image and banner slides
-  useEffect(() => {
-    let alive = true;
-    api.get("/api/admin/media/references").then((res) => {
-      const urls = new Set(res.data.map((ref) => ref.path).filter((p) => CLOUDINARY_FILE.test(p || "")));
-      const own = [settings.branding.logo, settings.branding.favicon, settings.seo.ogImage, ...settings.banner.slides.flatMap((slide) => [slide.image, slide.mobileImage])];
-      own.forEach((p) => { if (CLOUDINARY_FILE.test(p || "")) urls.add(p); });
-      if (alive) setCount(urls.size);
-    }).catch(() => {});
-    return () => { alive = false; };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  async function start() {
-    stopRef.current = false;
-    const failed = [];
-    let moved = 0;
-    setRun({ moved, failed, remaining: count, running: true });
-    try {
-      for (;;) {
-        const res = await api.post("/api/admin/media/import-cloudinary", { limit: 5, skip: failed.map((f) => f.from) }, { timeout: 600000 });
-        moved += res.data.moved.length;
-        failed.push(...res.data.failed);
-        setRun({ moved, failed: [...failed], remaining: res.data.remaining, running: true });
-        if (!res.data.remaining || stopRef.current || (!res.data.moved.length && !res.data.failed.length)) {
-          setCount(res.data.remaining + failed.length);
-          break;
-        }
-      }
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-    }
-    setRun((r) => ({ ...r, running: false }));
-    if (moved) {
-      toast.success(t("media.cloudinary.done", { count: moved }));
-      refresh(); // the logo or banner may have moved too
-      onMoved();
-    }
-  }
-
-  if (!count && !run) return null;
-  const finished = run && !run.running;
-  const left = run ? run.remaining + run.failed.length : count; // still on Cloudinary
-  return (
-    <div className="mb-5 rounded-2xl border border-sky-200 bg-sky-50/70 p-4" role="region" aria-label={t("media.cloudinary.title", { count })}>
-      <div className="flex flex-wrap items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-sky-600 ring-1 ring-sky-200">
-          <CloudDownload className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <div className="min-w-0 flex-1 basis-64">
-          <p className="text-sm font-extrabold text-secondary">
-            {finished && !left ? t("media.cloudinary.allMoved") : t("media.cloudinary.title", { count: left })}
-          </p>
-          <p className="mt-0.5 text-xs leading-5 text-slate-600">{t("media.cloudinary.text")}</p>
-          {run && (
-            <p className="mt-2 text-xs font-bold text-slate-700" aria-live="polite">
-              {t("media.cloudinary.progress", { moved: formatNumber(run.moved), left: formatNumber(run.remaining) })}
-              {run.failed.length > 0 && <span className="text-rose-600"> · {t("media.cloudinary.failed", { count: run.failed.length })}</span>}
-            </p>
-          )}
-        </div>
-        {run?.running ? (
-          <button type="button" onClick={() => { stopRef.current = true; }} className="btn-outline btn-sm">
-            <Square className="h-3.5 w-3.5" aria-hidden="true" /> {t("media.cloudinary.stop")}
-          </button>
-        ) : left > 0 && (
-          <button type="button" onClick={start} className="btn-primary btn-sm">
-            <CloudDownload className="h-4 w-4" aria-hidden="true" /> {run?.failed.length ? t("media.cloudinary.retry") : t("media.cloudinary.start")}
-          </button>
-        )}
-      </div>
-      {run?.running && (
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white" role="progressbar" aria-valuemin={0} aria-valuemax={run.moved + run.failed.length + run.remaining} aria-valuenow={run.moved + run.failed.length}>
-          <div className="h-full bg-sky-500 transition-all" style={{ width: `${((run.moved + run.failed.length) / Math.max(1, run.moved + run.failed.length + run.remaining)) * 100}%` }} />
-        </div>
-      )}
-      {finished && run.failed.length > 0 && (
-        <ul className="mt-3 max-h-40 space-y-1 overflow-y-auto rounded-xl bg-white p-3 text-[11px]">
-          {run.failed.slice(0, 50).map((f) => (
-            <li key={f.from} className="flex gap-2">
-              <span className="min-w-0 flex-1 truncate font-mono text-slate-500" dir="ltr" title={f.from}>{f.from}</span>
-              <span className="shrink-0 font-semibold text-rose-600">{translateServerMessage(f.message)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      {tab === "broken" ? <BrokenImages /> : <FileLibrary />}
     </div>
   );
 }
@@ -529,7 +422,7 @@ function FileLibrary() {
   return (
     <Panel
       title={t("media.filesTitle", { count: data.files.length, size: formatSize(totalSize) })}
-      description={data.storage === "cloudinary" ? t("media.storageCloud") : t("media.storageLocal")}
+      description={t("media.storageLocal")}
       actions={(
         <div className="flex flex-wrap items-center gap-2">
           {picked.size > 0 && (
@@ -616,7 +509,7 @@ function FileLibrary() {
                 className="absolute start-2 top-2 z-10 h-4 w-4 cursor-pointer accent-[var(--color-primary-500)]"
               />
               {file.kind === "video"
-                ? <VideoThumb src={getImageUrl(file.path)} poster={getVideoPoster(file.path)} className="aspect-square" />
+                ? <VideoThumb src={getImageUrl(file.path)} className="aspect-square" />
                 : <ProductImage src={getImageUrl(file.path)} alt={file.name} fit="contain" className="aspect-square" />}
               <div className="space-y-1.5 border-t border-slate-100 p-2">
                 <p className="truncate font-mono text-[10px] text-slate-500" title={file.name} dir="ltr">{file.name}</p>

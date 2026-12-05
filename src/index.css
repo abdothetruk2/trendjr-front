@@ -33,6 +33,10 @@
   /* Background */
   --color-surface: rgb(246 247 251);
 
+  /* Muted text: a little darker than Tailwind's slate-500 (#62748e), so small grey text
+     reaches the 4.5:1 contrast of WCAG AA on white, the page background and tinted panels */
+  --color-slate-500: #58697f;
+
   /* Shadows */
   --shadow-card: 0 4px 18px rgb(17 26 46 / 8%);
   --shadow-soft: 0 8px 30px rgb(15 23 42 / 6%);
@@ -277,7 +281,7 @@
 
   .eyebrow {
     @apply text-[11px] font-semibold uppercase
-           tracking-wide text-slate-400;
+           tracking-wide text-slate-500;
   }
 
   .price {
@@ -285,7 +289,7 @@
   }
 
   .price-old {
-    @apply text-slate-400 line-through;
+    @apply text-slate-500 line-through;
   }
 
 

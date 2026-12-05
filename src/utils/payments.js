@@ -60,11 +60,12 @@ export function offeredPayments(options) {
   };
 }
 
-// Opens the provider's payment page for an order (method: switch to another online method)
+// Opens the provider's payment page for an order (method: switch to another online method).
+// No page (url null) means nothing is left to pay: an earlier attempt went through meanwhile,
+// or the total is 0. Then the order page opens and shows it as paid.
 export async function startOnlinePayment(orderId, method) {
   const res = await api.post(`/api/payments/orders/${orderId}/checkout`, method ? { method } : {});
-  if (!res.data?.url) throw new Error('No payment page');
-  window.location.assign(res.data.url);
+  window.location.assign(res.data?.url || `/orders/${orderId}?payment=return`);
   return res.data;
 }
 

@@ -38,8 +38,12 @@ export function preloadSettings(timeout = 2500) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeout);
       try {
-        const res = await fetch(`${API_URL}/api/settings`, { signal: controller.signal });
-        if (!res.ok) return null;
+        // index.html starts this request while the app's code is still downloading
+        const early = typeof window !== 'undefined' ? window.__trendjrSettings : null;
+        const res = await (early
+          ? Promise.race([early, new Promise((_, reject) => controller.signal.addEventListener('abort', () => reject(new Error('timeout'))))])
+          : fetch(`${API_URL}/api/settings`, { signal: controller.signal }));
+        if (!res || !res.ok) return null;
         const data = await res.json();
         rememberSettings(data);
         fetchedAt = Date.now();

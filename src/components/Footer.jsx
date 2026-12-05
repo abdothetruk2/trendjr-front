@@ -9,6 +9,7 @@ import { useSiteSettings, useStoreInfo } from '../settings/SiteSettingsContext';
 import { getImageUrl } from '../utils/product';
 import { PluginSlot } from '../plugins';
 import { WhatsAppIcon, whatsappLink } from './BrandIcons';
+import { logoWidthFor } from './BrandLogo';
 import { usePaymentOptions, methodKey } from '../utils/payments';
 import { adsenseClientOf, openCookieSettings } from '../utils/adsense';
 
@@ -113,6 +114,8 @@ export default function Footer() {
   const store = useStoreInfo();
   const f = settings.footer;
   const { branding } = settings;
+  const logoHeight = Math.min(64, branding.logoHeight || 40);
+  const logoWidth = logoWidthFor(branding, logoHeight);
   const socials = SOCIAL.filter(([key]) => settings.social[key]);
   const extraLinks = (f.links || []).map((link) => ({ to: link.url, text: text(link.label), newTab: link.newTab }));
   const { options: payments } = usePaymentOptions();
@@ -149,7 +152,7 @@ export default function Footer() {
         <div className="lg:col-span-4">
           <Link to="/" className="flex items-center gap-2 w-fit">
             {branding.logo ? (
-              <img src={getImageUrl(branding.logo)} alt="" style={{ height: Math.min(64, branding.logoHeight || 40) }} className="w-auto max-w-[12rem] rounded bg-white/95 object-contain p-1" />
+              <img src={getImageUrl(branding.logo)} alt="" width={logoWidth} height={logoWidth ? logoHeight : undefined} style={{ height: logoHeight }} className="w-auto max-w-[12rem] rounded bg-white/95 object-contain p-1" />
             ) : (
               <div className="logo-mark bg-white p-0.5">
                 <img src={bagLogo} alt="" className="w-full h-full" />

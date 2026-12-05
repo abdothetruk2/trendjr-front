@@ -13,6 +13,9 @@ import useLanguage from '../../i18n/useLanguage';
 //   onChange(key, lang, value)
 //   drafts:   Set of "key.lang" filled by AI and not reviewed yet
 //   onDrafts(nextSet)
+//   sourceVersion, sourceLang: text set from outside (e.g. "Fill from a product page"): each
+//             new version shows that language's tab, and English text is auto-translated
+//             like typed text
 //
 // Each language has its own tab with a "missing" indicator. Machine translation (Claude,
 // or a free service when no API key is set) only fills EMPTY fields (existing translations
@@ -32,7 +35,7 @@ export function missingTranslations(fields, values, lang) {
   return fields.filter((f) => (f.translate !== false) && values[f.key]?.en?.trim() && !values[f.key]?.[lang]?.trim()).map((f) => f.key);
 }
 
-const AUTO_KEY = 'trendjr_autotranslate'; // "off" when the admin turned auto-translate off
+export const AUTO_KEY = 'trendjr_autotranslate'; // "off" when the admin turned auto-translate off
 
 // Is translation available on the server, and which service? (asked once per page load)
 let aiStatus = null;
@@ -40,7 +43,7 @@ let aiStatus = null;
 export function resetTranslationStatus() {
   aiStatus = null;
 }
-function useAiStatus() {
+export function useAiStatus() {
   const [status, setStatus] = useState(aiStatus);
   useEffect(() => {
     if (aiStatus) return undefined;
@@ -54,7 +57,7 @@ function useAiStatus() {
   return status;
 }
 
-export default function TranslationEditor({ fields, values, onChange, drafts, onDrafts, errors = {}, title, description }) {
+export default function TranslationEditor({ fields, values, onChange, drafts, onDrafts, errors = {}, title, description, sourceVersion = 0, sourceLang = 'en' }) {
   const { t } = useLanguage('admin');
   const toast = useToast();
   const ai = useAiStatus();
@@ -180,6 +183,13 @@ export default function TranslationEditor({ fields, values, onChange, drafts, on
       }
     }
   }
+
+  // Text set from outside: show it, and translate English text like typed text
+  useEffect(() => {
+    if (!sourceVersion) return;
+    setActive(LANGS.includes(sourceLang) ? sourceLang : 'en');
+    if (sourceLang === 'en') setEnEdits((n) => n + 1);
+  }, [sourceVersion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Auto-translate 1.5 s after the admin stops typing in English
   useEffect(() => {

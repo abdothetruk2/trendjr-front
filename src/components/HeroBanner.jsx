@@ -12,6 +12,10 @@ import { getImageUrl, getText } from "../utils/product";
 // Admin > Appearance > Texts (hero.address, hero.features.*). The picture is shown whole
 // (nothing is cut off) and the banner is kept narrower than the page on big screens.
 const BANNER = { width: 1744, height: 504, src: "/banner.jpg" };
+// Also preloaded by index.html on the homepage (keep both the same)
+// (the width of .container-page minus its padding)
+const BANNER_SRCSET = "/banner-720.webp 720w, /banner-900.webp 900w, /banner-1240.webp 1240w, /banner.webp 1744w";
+const BANNER_SIZES = "(min-width: 1536px) 1392px, (min-width: 1280px) 1232px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)";
 
 const BANNER_BUTTONS = [
   { key: "easy", icon: ShoppingCart, to: "/shop" },
@@ -26,7 +30,7 @@ function DefaultBanner({ onShopNow }) {
   const mapHref = store.mapUrl || (store.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(store.address)}` : "");
   const picture = (
     <picture>
-      <source type="image/webp" srcSet="/banner-900.webp 900w, /banner.webp 1744w" sizes="(min-width: 1024px) 1024px, 100vw" />
+      <source type="image/webp" srcSet={BANNER_SRCSET} sizes={BANNER_SIZES} />
       <img
         src={BANNER.src}
         width={BANNER.width}

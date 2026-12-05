@@ -143,6 +143,11 @@ export default function AdminPaymentsPage() {
     return state === "live" || state === "test" ? t(`payments.mode.${state}`) : undefined;
   };
   const bankReady = draft.bankTransfer && draft.bankIban && draft.bankHolder;
+  // A PayPal key pair is there: typed here, saved, or in the server's .env
+  const paypalHasKeys = (env) => {
+    const Env = env === "live" ? "Live" : "Sandbox";
+    return Boolean(draft[`paypal${Env}ClientId`] && draft[`paypal${Env}ClientSecret`]) || Boolean(p.paypal?.keys?.[env]);
+  };
 
   return (
     <div className="max-w-4xl">
@@ -234,40 +239,72 @@ export default function AdminPaymentsPage() {
           </div>
         </Panel>
 
-        {/* PayPal */}
+        {/* PayPal: a Sandbox app and a Live app, each with its own Client ID and Secret */}
         <Panel
           title={<span className="flex items-center gap-2.5"><Wallet className="h-5 w-5 text-[#003087]" aria-hidden="true" /> PayPal</span>}
           description={t("payments.paypal.text")}
           actions={<ServiceStatus state={providerState("paypal")} label={stateLabel("paypal")} />}
-          bodyClassName="grid gap-5 p-5 md:grid-cols-2"
+          bodyClassName="space-y-5 p-5"
         >
-          <div className="space-y-4">
+          <div className="grid gap-4 md:grid-cols-2">
             <Toggle checked={draft.paypal} onChange={(paypal) => set({ paypal })} label={t("payments.paypal.toggle")} />
-            <Field label={t("payments.paypal.mode")}>
+            <Field label={t("payments.paypal.mode")} hint={t("payments.paypal.modeHint")}>
               <select value={draft.paypalMode} onChange={(e) => set({ paypalMode: e.target.value })} className="input">
                 <option value="sandbox">{t("payments.paypal.sandbox")}</option>
                 <option value="live">{t("payments.paypal.live")}</option>
               </select>
             </Field>
-            <Field label={<>Client ID<FromEnv source={sources.paypalClientId} /></>}>
-              <input value={draft.paypalClientId || ""} onChange={(e) => set({ paypalClientId: e.target.value.trim() })} maxLength={120} dir="ltr" className="input font-mono text-xs" />
-            </Field>
-            <Field label={<>Secret<FromEnv source={sources.paypalClientSecret} /></>} hint={t("integrations.secretHint")}>
-              <SecretInput value={draft.paypalClientSecret} onChange={(paypalClientSecret) => set({ paypalClientSecret })} />
-            </Field>
-            <KeyTest
-              provider="paypal"
-              body={{ paypalClientId: draft.paypalClientId || undefined, paypalClientSecret: typed(draft.paypalClientSecret), paypalMode: draft.paypalMode }}
-              disabled={!(draft.paypalClientId || p.paypal?.configured)}
-            />
           </div>
+          {draft.paypal && !(draft.paypalMode === "live" ? paypalHasKeys("live") : paypalHasKeys("sandbox")) && (
+            <p className="flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900" role="alert">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {t(draft.paypalMode === "live" ? "payments.paypal.missingLive" : "payments.paypal.missingSandbox")}
+            </p>
+          )}
+
+          <div className="grid gap-4 md:grid-cols-2">
+            {["sandbox", "live"].map((env) => {
+              const Env = env === "live" ? "Live" : "Sandbox";
+              const idKey = `paypal${Env}ClientId`;
+              const secretKey = `paypal${Env}ClientSecret`;
+              const active = draft.paypalMode === env;
+              return (
+                <fieldset key={env} className={`space-y-3 rounded-xl border p-4 ${active ? "border-primary-300 bg-primary-50/40" : "border-slate-200"}`}>
+                  <legend className="flex flex-wrap items-center gap-2 px-1 text-sm font-extrabold text-secondary">
+                    {t(`payments.paypal.${env}App`)}
+                    {active && <span className="rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-bold text-primary-700">{t("payments.paypal.usedNow")}</span>}
+                  </legend>
+                  <Field label={<>Client ID<FromEnv source={sources[idKey]} /></>}>
+                    <input value={draft[idKey] || ""} onChange={(e) => set({ [idKey]: e.target.value.trim() })} maxLength={120} dir="ltr" className="input font-mono text-xs" autoComplete="off" spellCheck={false} />
+                  </Field>
+                  <Field label={<>Secret<FromEnv source={sources[secretKey]} /></>} hint={t("integrations.secretHint")}>
+                    <SecretInput value={draft[secretKey]} onChange={(value) => set({ [secretKey]: value })} />
+                  </Field>
+                  <KeyTest
+                    provider="paypal"
+                    body={{ paypalMode: env, paypalClientId: draft[idKey] || undefined, paypalClientSecret: typed(draft[secretKey]) }}
+                    disabled={!(draft[idKey] || paypalHasKeys(env))}
+                  />
+                </fieldset>
+              );
+            })}
+          </div>
+
           <div className="rounded-xl bg-slate-50 p-4">
+            <p className="mb-1 text-xs font-extrabold text-secondary">{t("payments.paypal.needTitle")}</p>
+            <ul className="mb-3 list-disc space-y-1 ps-5 text-xs leading-5 text-slate-600">
+              <li>{t("payments.paypal.need1")}</li>
+              <li>{t("payments.paypal.need2")}</li>
+              <li>{t("payments.paypal.need3")}</li>
+            </ul>
             <p className="mb-2 text-xs font-extrabold text-secondary">{t("integrations.howTo")}</p>
             <Steps items={[
               <>{t("payments.paypal.step1")} <ExternalLinkText href="https://developer.paypal.com/dashboard/applications">developer.paypal.com</ExternalLinkText></>,
               t("payments.paypal.step2"),
-              <>{t("payments.paypal.step3")}{p.paypal?.webhookUrl && <CopyValue value={p.paypal.webhookUrl} />}<EventList events={PAYPAL_EVENTS} /></>,
-              t("payments.paypal.step4"),
+              t("payments.paypal.step3"),
+              <>{t("payments.paypal.step4")}{p.paypal?.webhookUrl && <CopyValue value={p.paypal.webhookUrl} />}<EventList events={PAYPAL_EVENTS} /></>,
+              t("payments.paypal.step5"),
+              <>{t("payments.paypal.step6")} <ExternalLinkText href="https://developer.paypal.com/dashboard/accounts">{t("payments.paypal.sandboxAccounts")}</ExternalLinkText></>,
+              t("payments.paypal.step7"),
             ]} />
           </div>
         </Panel>

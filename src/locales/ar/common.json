@@ -390,20 +390,10 @@
   "viewCart": "عرض السلة"
  },
  "gift": {
-  "toggle": "اطلبه كهدية",
-  "toggleHint": "مع تغليف هدايا ورسالة شخصية حسب رغبتك",
-  "wrap": "إضافة تغليف الهدايا",
-  "messageLabel": "رسالة الهدية",
-  "messagePlaceholder": "رسالة هدية شخصية (اختيارية، 200 حرف كحد أقصى)",
-  "counter": "تم استخدام {{count}} من {{max}} حرف",
+  "toggle": "هذه هدية",
+  "toggleHint": "بدون أي تكلفة إضافية، وسيرى فريق التغليف ذلك عند تجهيز طلبك.",
+  "toggleNamed": "{{name}} هدية",
   "badge": "هدية",
-  "wrapped": "مع تغليف الهدايا",
-  "noMessage": "بدون رسالة هدية",
-  "edit": "تعديل",
-  "editNamed": "تعديل خيارات الهدية لـ {{name}}",
-  "makeGift": "أرسله كهدية",
-  "makeGiftNamed": "أرسل {{name}} كهدية",
-  "options": "خيارات الهدية",
   "addedToCart": "تمت الإضافة إلى السلة كهدية"
  },
  "account": {
@@ -1032,5 +1022,29 @@
   "message": "مرحباً! لدي سؤال:",
   "whatsapp": "راسلنا عبر واتساب",
   "label": "تواصل معنا"
+ },
+ "welcome": {
+  "titlePercent": "خصم {{value}} على طلبك الأول",
+  "titleFixed": "خصم {{amount}} على طلبك الأول",
+  "body": "احصل الآن على قسيمتك لطلبك الأول.",
+  "cta": "احصل على القسيمة",
+  "close": "لا، شكراً",
+  "terms": "للطلبات من {{minOrder}} فأكثر. صالحة حتى {{date}}. مرة واحدة لكل عميل.",
+  "termsMany_zero": "للطلبات من {{minOrder}} فأكثر. صالحة حتى {{date}}.",
+  "termsMany_one": "للطلبات من {{minOrder}} فأكثر. صالحة حتى {{date}}. مرة واحدة لكل عميل.",
+  "termsMany_two": "للطلبات من {{minOrder}} فأكثر. صالحة حتى {{date}}. حتى مرتين لكل عميل.",
+  "termsMany_few": "للطلبات من {{minOrder}} فأكثر. صالحة حتى {{date}}. حتى {{count}} مرات لكل عميل.",
+  "termsMany_many": "للطلبات من {{minOrder}} فأكثر. صالحة حتى {{date}}. حتى {{count}} مرة لكل عميل.",
+  "termsMany_other": "للطلبات من {{minOrder}} فأكثر. صالحة حتى {{date}}. حتى {{count}} مرة لكل عميل.",
+  "termsCap": "الحد الأقصى للخصم {{amount}}.",
+  "claimedTitle": "تم حفظ قسيمتك",
+  "claimedBody": "ستُخصم تلقائياً في سلة التسوق وعند الدفع.",
+  "claimedCta": "متابعة التسوق",
+  "cartLine": "قسيمة الترحيب",
+  "cartMissing": "أضف {{amount}} لتستفيد من قسيمة الترحيب (من {{minOrder}}).",
+  "unavailable": "لا يمكن استخدام قسيمة الترحيب: {{reason}}",
+  "checkoutApplied": "طُبقت قسيمة الترحيب تلقائياً: توفر {{amount}}",
+  "checkoutMissing": "تُطبق قسيمة الترحيب من {{minOrder}}: أضف {{amount}}.",
+  "useAgain": "استخدام قسيمة الترحيب"
  }
 }

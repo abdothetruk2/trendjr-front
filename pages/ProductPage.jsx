@@ -42,8 +42,7 @@ import {
 } from "../src/utils/product";
 import { useCart } from "../src/context/CartContext";
 import { useWishlist } from "../src/context/WishlistContext";
-import GiftOptions from "../src/components/GiftOptions";
-import { NOT_A_GIFT } from "../src/utils/gift";
+import GiftToggle from "../src/components/GiftToggle";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta, toMetaDescription } from "../src/i18n/seo";
 import { currentLocale } from "../src/i18n";
@@ -164,7 +163,7 @@ function ProductDetails({ product }) {
     <main className="min-h-screen bg-surface pb-12 pt-4 sm:pt-6">
       <div className="container-page">
         <nav className="mb-4 sm:mb-6" aria-label={t("productPage.breadcrumb")}>
-          <ol className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-slate-400">
+          <ol className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-slate-500">
             <li><Link to="/" className="hover:text-primary-500">{t("nav.home")}</Link></li>
             <BreadcrumbSep />
             {category.trail.length > 0 ? (
@@ -261,13 +260,13 @@ function StockStatus({ view }) {
   }
   if (view.stock <= LOW_STOCK) {
     return (
-      <p className="flex items-center gap-2 text-sm font-bold text-amber-600">
+      <p className="flex items-center gap-2 text-sm font-bold text-amber-700">
         <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" /> {t("productPage.lowStock", { count: view.stock })}
       </p>
     );
   }
   return (
-    <p className="flex items-center gap-2 text-sm font-bold text-emerald-600">
+    <p className="flex items-center gap-2 text-sm font-bold text-emerald-700">
       <CheckCircle2 size={17} aria-hidden="true" /> {t("productPage.inStock")}
     </p>
   );
@@ -302,14 +301,14 @@ function ProductHeadline({ product, view, rewardPoints }) {
             <strong className="text-sm text-secondary">
               <span className="sr-only">{t("product.rated")} </span>{rating.toFixed(1)}<span className="sr-only"> {t("product.outOf5")}</span>
             </strong>
-            {reviews > 0 && <span className="text-sm text-slate-400">({t("product.reviewsCount", { count: reviews, formatted: formatNumber(reviews) })})</span>}
+            {reviews > 0 && <span className="text-sm text-slate-500">({t("product.reviewsCount", { count: reviews, formatted: formatNumber(reviews) })})</span>}
           </>
         ) : (
-          <span className="text-sm text-slate-400">{t("product.noReviews")}</span>
+          <span className="text-sm text-slate-500">{t("product.noReviews")}</span>
         )}
         {sold > 0 && <span className="text-sm font-semibold text-slate-500">· {t("product.soldCount", { count: sold, formatted: formatNumber(sold) })}</span>}
         {opts.pageShowSku && product.sku && (
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-slate-500">
             <span className="mx-1 text-slate-300" aria-hidden="true">|</span> {t("productPage.sku")}: <span className="font-semibold text-slate-500">{product.sku}</span>
           </span>
         )}
@@ -319,7 +318,7 @@ function ProductHeadline({ product, view, rewardPoints }) {
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <strong className="text-3xl font-black text-primary-600">{formatPrice(price)}</strong>
           {oldPrice > 0 && (
-            <span className="text-lg text-slate-400 line-through">
+            <span className="text-lg text-slate-500 line-through">
               <span className="sr-only">{t("product.was")} </span>{formatPrice(oldPrice)}
             </span>
           )}
@@ -328,7 +327,7 @@ function ProductHeadline({ product, view, rewardPoints }) {
           )}
         </div>
         {oldPrice > 0 && (
-          <p className="mt-1.5 text-sm font-semibold text-emerald-600">{t("product.youSave", { amount: formatPrice(oldPrice - price) })}</p>
+          <p className="mt-1.5 text-sm font-semibold text-emerald-700">{t("product.youSave", { amount: formatPrice(oldPrice - price) })}</p>
         )}
         {opts.pageShowStock && (
           <div className="mt-3 empty:hidden">
@@ -427,7 +426,7 @@ function BuyBox({ product, view, saved, onToggleSaved }) {
   const { title, price, inStock } = view;
   const opts = useSiteSettings().settings.product;
   const [quantity, setQuantity] = useState(1);
-  const [gift, setGift] = useState(NOT_A_GIFT); // { isGift, giftWrap, giftMessage }, for every product
+  const [isGift, setIsGift] = useState(false); // "This is a gift", for every product (off by default)
   const { addItem } = useCart();
   const navigate = useNavigate();
   const maxQuantity = Math.max(1, view.maxQuantity);
@@ -441,7 +440,7 @@ function BuyBox({ product, view, saved, onToggleSaved }) {
             <Store size={19} aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="text-xs text-slate-400">{t("productPage.soldBy")}</p>
+            <p className="text-xs text-slate-500">{t("productPage.soldBy")}</p>
             <p className="flex items-center gap-1 text-sm font-extrabold text-secondary">
               {STORE_NAME} <BadgeCheck size={15} className="text-primary-500" aria-hidden="true" />
             </p>
@@ -482,18 +481,15 @@ function BuyBox({ product, view, saved, onToggleSaved }) {
             </p>
           )}
 
-          <fieldset disabled={!inStock} className="disabled:opacity-60">
-            <legend className="sr-only">{t("gift.options")}</legend>
-            <GiftOptions value={gift} onChange={setGift} />
-          </fieldset>
+          <GiftToggle checked={isGift} onChange={setIsGift} disabled={!inStock} />
 
           <div className="grid gap-2.5">
-            <button type="button" onClick={() => addItem(product, quantity, gift)} disabled={!inStock} className="btn-primary rounded-2xl py-3.5 text-base">
+            <button type="button" onClick={() => addItem(product, quantity, isGift)} disabled={!inStock} className="btn-primary rounded-2xl py-3.5 text-base">
               <ShoppingBag size={19} aria-hidden="true" /> {inStock ? t("product.addToCart") : t("product.outOfStock")}
             </button>
             <button
               type="button"
-              onClick={() => { if (addItem(product, quantity, gift)) navigate("/cart"); }}
+              onClick={() => { if (addItem(product, quantity, isGift)) navigate("/cart"); }}
               disabled={!inStock}
               className="btn-secondary rounded-2xl py-3.5 text-base"
             >
@@ -556,7 +552,7 @@ function ShareRow({ title }) {
         href={whatsapp}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#25D366] px-3 text-xs font-bold text-white hover:bg-[#1da851]"
+        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0f7b56] px-3 text-xs font-bold text-white hover:bg-[#0b6647]"
       >
         <WhatsAppIcon /> WhatsApp
       </a>
@@ -569,7 +565,7 @@ function ShareRow({ title }) {
           const popup = window.open(facebook, "fb-share", "width=600,height=520");
           if (popup) { e.preventDefault(); popup.opener = null; }
         }}
-        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1877F2] px-3 text-xs font-bold text-white hover:bg-[#0d65d9]"
+        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#166fe5] px-3 text-xs font-bold text-white hover:bg-[#0f5ec7]"
         aria-label={t("productPage.shareFacebook")}
       >
         <FacebookIcon /> Facebook

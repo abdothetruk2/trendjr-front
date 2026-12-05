@@ -1,14 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ShoppingBag, Trash2, ArrowRight, ShieldCheck, Truck, Minus, Plus, AlertTriangle, RefreshCw } from "lucide-react";
 import { useCart } from "../src/context/CartContext";
 import ProductImage from "../src/components/ProductImage";
-import { CartGiftOptions, GiftSummary } from "../src/components/GiftLine";
+import { CartGiftToggle, LineGiftBadge } from "../src/components/GiftLine";
 import { formatMoney, formatPrice, getText, productPath } from "../src/utils/product";
 import { convertLines, convertPrice, displayCurrency } from "../src/currency";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta } from "../src/i18n/seo";
 import { PluginSlot } from "../src/plugins";
+import { giftFields } from "../src/utils/gift";
+import { quoteWelcome, welcomeClaim } from "../src/utils/welcomeCoupon";
+import { translateServerMessage } from "../src/i18n/serverMessages";
 
 export default function CartPage() {
   const { items, buyable, count, setQuantity, removeItem, clearCart, refresh, maxFor, subtotal } = useCart();
@@ -21,6 +24,25 @@ export default function CartPage() {
   const { t } = useLanguage();
   usePageMeta({ title: t("cartPage.title") });
   const itemTitle = (item) => getText(item.name) || item.title; // in the visitor's language
+
+  // The welcome coupon this visitor claimed: checked by the server against the store's own
+  // prices for this cart (applied by itself at checkout)
+  const welcome = useMemo(() => welcomeClaim(), []);
+  const [welcomeQuote, setWelcomeQuote] = useState(null);
+  const welcomeLines = JSON.stringify(buyable.map((item) => ({ product: item.id, quantity: item.quantity, ...giftFields(item) })));
+  useEffect(() => {
+    const lines = JSON.parse(welcomeLines);
+    if (!welcome || lines.length === 0) {
+      setWelcomeQuote(null);
+      return undefined;
+    }
+    const controller = new AbortController();
+    quoteWelcome(welcome.code, lines, code, controller.signal)
+      .then((data) => setWelcomeQuote(data))
+      .catch(() => { if (!controller.signal.aborted) setWelcomeQuote(null); });
+    return () => controller.abort();
+  }, [welcome, welcomeLines, code]);
+  const welcomeDiscount = welcomeQuote?.ok ? (welcomeQuote.display?.discount ?? welcomeQuote.discount) : 0;
 
   // Current prices and stock from the store (the saved cart is only a snapshot)
   useEffect(() => {
@@ -79,7 +101,7 @@ export default function CartPage() {
                           <Link to={url} className="line-clamp-2 font-extrabold text-secondary hover:text-primary-600">{title}</Link>
                           <p className="mt-1 text-sm text-slate-500">
                             {formatPrice(item.price)}
-                            {item.oldPrice > item.price && <span className="ms-2 text-xs text-slate-400 line-through">{formatPrice(item.oldPrice)}</span>}
+                            {item.oldPrice > item.price && <span className="ms-2 text-xs text-slate-500 line-through">{formatPrice(item.oldPrice)}</span>}
                           </p>
                           {problem && <p className="mt-1 text-xs font-bold text-rose-600">{problem}</p>}
                           {!problem && item.priceChanged && (
@@ -95,7 +117,7 @@ export default function CartPage() {
                           <Trash2 size={18} />
                         </button>
                       </div>
-                      {problem ? <GiftSummary item={item} compact className="" /> : <CartGiftOptions item={item} name={title} className="" />}
+                      {problem ? <LineGiftBadge item={item} className="self-start" /> : <CartGiftToggle item={item} name={title} />}
                       {!problem && (
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="inline-flex items-center overflow-hidden rounded-xl border border-slate-200 bg-white">
@@ -116,7 +138,7 @@ export default function CartPage() {
               })}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <Link to="/shop" className="link-primary text-sm"><span aria-hidden="true" className="inline-block rtl:-scale-x-100">←</span> {t("cartPage.continue")}</Link>
-                <button type="button" onClick={clearCart} className="text-sm font-bold text-slate-400 hover:text-rose-500">{t("cartPage.clear")}</button>
+                <button type="button" onClick={clearCart} className="text-sm font-bold text-slate-500 hover:text-rose-500">{t("cartPage.clear")}</button>
               </div>
             </section>
 
@@ -124,14 +146,22 @@ export default function CartPage() {
               <h2 className="text-lg font-black text-secondary">{t("cartPage.summary")}</h2>
               <div className="mt-5 space-y-3 border-b border-slate-100 pb-5 text-sm">
                 <div className="flex justify-between text-slate-500"><span>{t("cartPage.subtotalItems", { count: buyable.reduce((n, i) => n + i.quantity, 0) })}</span><strong className="text-secondary">{formatMoney(displaySubtotal, code)}</strong></div>
-                {savings > 0 && <div className="flex justify-between text-slate-500"><span>{t("cartPage.youSave")}</span><strong className="text-emerald-600"><bdi dir="ltr">−{formatMoney(savings, code)}</bdi></strong></div>}
-                <div className="flex justify-between text-slate-500"><span>{t("cartPage.shipping")}</span><strong className="text-emerald-600">{t("cartPage.free")}</strong></div>
+                {savings > 0 && <div className="flex justify-between text-slate-500"><span>{t("cartPage.youSave")}</span><strong className="text-emerald-700"><bdi dir="ltr">−{formatMoney(savings, code)}</bdi></strong></div>}
+                {welcomeDiscount > 0 && <div className="flex justify-between text-slate-500"><span>{t("welcome.cartLine")}</span><strong className="text-emerald-700"><bdi dir="ltr">−{formatMoney(welcomeDiscount, code)}</bdi></strong></div>}
+                <div className="flex justify-between text-slate-500"><span>{t("cartPage.shipping")}</span><strong className="text-emerald-700">{t("cartPage.free")}</strong></div>
               </div>
               <div className="mt-5 flex justify-between">
                 <strong className="text-secondary">{t("productPage.total")}</strong>
-                <strong className="text-2xl font-black text-primary-600">{formatMoney(displaySubtotal, code)}</strong>
+                <strong className="text-2xl font-black text-primary-600">{formatMoney(Math.max(0, displaySubtotal - welcomeDiscount), code)}</strong>
               </div>
-              <p className="mt-1 text-xs text-slate-400">{checking ? t("cartPage.checking") : t("cartPage.couponHint")}</p>
+              {welcomeQuote && !welcomeQuote.ok && (
+                <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800" role="status">
+                  {welcomeQuote.status === "active" && welcomeQuote.missing > 0
+                    ? t("welcome.cartMissing", { amount: formatPrice(welcomeQuote.missing), minOrder: formatPrice(welcomeQuote.minOrder) })
+                    : t("welcome.unavailable", { reason: translateServerMessage(welcomeQuote.reason) })}
+                </p>
+              )}
+              <p className="mt-1 text-xs text-slate-500">{checking ? t("cartPage.checking") : t("cartPage.couponHint")}</p>
               <PluginSlot name="cart.summary" items={buyable} subtotal={subtotal} />
               {blocked.length > 0 || buyable.length === 0 ? (
                 <button type="button" disabled className="btn-primary mt-6 w-full py-3.5">{t("cartPage.proceed")} <ArrowRight size={17} aria-hidden="true" /></button>

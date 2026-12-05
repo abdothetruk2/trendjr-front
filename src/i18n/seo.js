@@ -70,13 +70,19 @@ export function usePageMeta({ title = '', description = '', image = '' } = {}) {
   }, [title, description, image, lang]);
 }
 
+// The ?lang= the page was opened with (read before main.jsx takes it out of the address bar)
+const ENTRY_LANG = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('lang') : null;
+
 // Canonical + hreflang alternates for the current URL (rendered once in each layout), for
-// the languages the store offers. The address without ?lang= is the store's main language.
+// the languages the store offers. Each language has its own address (?lang=xx); the address
+// without ?lang= is the x-default one, shown in the visitor's own language. Every address is
+// its own canonical: a page opened with ?lang=de says ?lang=de, one opened without says so
+// too (a canonical pointing at another language version tells search engines to drop this one).
 // localization: settings.localization (Admin > Currency & language)
 export function useAlternateLinks(localization) {
   const { pathname, search } = useLocation();
   const lang = currentLanguage();
-  const { languages, main } = storeLanguages(localization);
+  const { languages } = storeLanguages(localization);
   const offered = languages.join(',');
   useEffect(() => {
     const base = SITE.url || window.location.origin;
@@ -88,8 +94,9 @@ export function useAlternateLinks(localization) {
       const qs = p.toString();
       return `${base}${pathname}${qs ? `?${qs}` : ''}`;
     };
-    setLink('link[rel="canonical"]', { rel: 'canonical', href: urlFor(lang === main ? '' : lang) });
     const shown = LANGUAGES.filter(({ code }) => offered.split(',').includes(code));
+    const explicit = ENTRY_LANG && ENTRY_LANG === lang && shown.some(({ code }) => code === lang) ? lang : '';
+    setLink('link[rel="canonical"]', { rel: 'canonical', href: urlFor(explicit) });
     document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => {
       const code = el.getAttribute('hreflang');
       if (code !== 'x-default' && !shown.some((l) => l.hreflang === code)) el.remove();
@@ -98,5 +105,5 @@ export function useAlternateLinks(localization) {
       setLink(`link[rel="alternate"][hreflang="${hreflang}"]`, { rel: 'alternate', hreflang, href: urlFor(code) });
     });
     setLink('link[rel="alternate"][hreflang="x-default"]', { rel: 'alternate', hreflang: 'x-default', href: urlFor('') });
-  }, [pathname, search, lang, offered, main]);
+  }, [pathname, search, lang, offered]);
 }

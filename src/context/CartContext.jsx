@@ -4,18 +4,20 @@ import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 import api from '../services/api';
 import { useTranslation } from 'react-i18next';
 import { getProductView } from '../utils/product';
-import { cleanGift, lineKey } from '../utils/gift';
+import { isGiftLine, lineKey } from '../utils/gift';
 
 const CartContext = createContext(null);
 const KEY = 'trendjr_cart';
 const MAX_QTY = 10; // per line, when the product's stock isn't tracked
 
-// A line's gift options and its `key`: the product id, plus the gift options when it is a
-// gift (the same product with other gift options is a line of its own). Lines saved
-// before gift options existed are plain lines.
+// A line's gift flag and its `key`: the product id, plus "|gift" when it is a gift (the
+// same product as a gift and not as a gift is two lines). Lines saved before the flag
+// existed are plain lines; wrapping and message saved by an older version are dropped.
 function withKey(item) {
-    const gift = cleanGift(item);
-    return { ...item, ...gift, key: lineKey(item.id, gift) };
+    // eslint-disable-next-line no-unused-vars
+    const { giftWrap, giftMessage, ...line } = item;
+    const isGift = isGiftLine(item);
+    return { ...line, isGift, key: lineKey(item.id, { isGift }) };
 }
 
 function readCart() {
@@ -90,16 +92,16 @@ export function CartProvider({ children }) {
         toastTimer.current = setTimeout(() => setToast(null), 2800);
     }, []);
 
-    // gift: { isGift, giftWrap, giftMessage } (optional; without it a plain line).
+    // isGift: the "This is a gift" switch (optional; without it a plain line).
     // Returns false (and says why) when the product can't be added.
-    const addItem = useCallback((product, quantity = 1, gift) => {
+    const addItem = useCallback((product, quantity = 1, isGift = false) => {
         const view = getProductView(product);
         if (!view.inStock) {
             showToast({ type: 'error', title: ['product.outOfStock'], text: view.title });
             return false;
         }
-        const options = cleanGift(gift);
-        const line = { ...snapshot(product), ...options, key: lineKey(view.id, options) };
+        const gift = isGift === true;
+        const line = { ...snapshot(product), isGift: gift, key: lineKey(view.id, { isGift: gift }) };
         const existing = itemsRef.current.find((item) => item.key === line.key);
         if (lineMax(line, itemsRef.current) - (existing?.quantity || 0) <= 0) {
             showToast({ type: 'error', title: ['cart.maxReached', { count: line.tracked ? Math.max(0, Number(line.stock) || 0) : MAX_QTY }], text: view.title });
@@ -115,7 +117,7 @@ export function CartProvider({ children }) {
             }
             return [...list, { ...line, quantity: Math.max(1, Math.min(max, quantity)) }];
         });
-        showToast({ type: 'added', title: [options.isGift ? 'gift.addedToCart' : 'cart.added'], text: view.title });
+        showToast({ type: 'added', title: [gift ? 'gift.addedToCart' : 'cart.added'], text: view.title });
         return true;
     }, [showToast]);
 
@@ -126,14 +128,14 @@ export function CartProvider({ children }) {
             : item)));
     }, []);
 
-    // New gift options for a line. A line that then matches another line of the same
-    // product (the same options) is merged into it.
-    const updateGift = useCallback((key, gift) => {
-        const options = cleanGift(gift);
+    // Turns a line's gift flag on or off. A line that then matches the other line of the
+    // same product (the same flag) is merged into it.
+    const updateGift = useCallback((key, isGift) => {
+        const gift = isGift === true;
         setItems((list) => {
             const line = list.find((item) => item.key === String(key));
             if (!line) return list;
-            const next = { ...line, ...options, key: lineKey(line.id, options) };
+            const next = { ...line, isGift: gift, key: lineKey(line.id, { isGift: gift }) };
             if (next.key === line.key) return list;
             const target = list.find((item) => item.key === next.key);
             if (!target) return list.map((item) => (item === line ? next : item));

@@ -68,10 +68,10 @@ function QuickViewBody({ product, onClose }) {
             <span className="text-base text-slate-400 line-through"><span className="sr-only">{t('product.was')} </span>{formatPrice(view.oldPrice)}</span>
           )}
         </div>
-        {view.oldPrice > 0 && <p className="mt-1 text-sm font-bold text-emerald-600">{t('product.youSave', { amount: formatPrice(view.oldPrice - view.price) })}</p>}
+        {view.oldPrice > 0 && <p className="mt-1 text-sm font-bold text-emerald-700">{t('product.youSave', { amount: formatPrice(view.oldPrice - view.price) })}</p>}
 
         {view.tracked && (
-          <p className={`mt-3 flex items-center gap-1.5 text-sm font-bold ${view.stock <= 0 ? 'text-rose-600' : view.lowStock ? 'text-amber-600' : 'text-emerald-600'}`}>
+          <p className={`mt-3 flex items-center gap-1.5 text-sm font-bold ${view.stock <= 0 ? 'text-rose-600' : view.lowStock ? 'text-amber-700' : 'text-emerald-700'}`}>
             {view.stock <= 0
               ? <><PackageX className="h-4 w-4" aria-hidden="true" /> {t('product.outOfStock')}</>
               : view.lowStock

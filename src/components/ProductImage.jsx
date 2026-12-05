@@ -55,7 +55,7 @@ export default function ProductImage({
         <div
           role="img"
           aria-label={alt || i18n.t('product.noImageLabel')}
-          className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-slate-400"
+          className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-slate-500"
         >
           <ImageOff className="w-7 h-7" aria-hidden="true" />
           <span className="text-[11px] font-semibold">{i18n.t('product.noImage')}</span>

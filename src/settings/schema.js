@@ -162,8 +162,11 @@ export const SCHEMA = {
     stripeWebhookSecret: f.secret(),
     paypal: f.bool(false),
     paypalMode: f.oneOf(['sandbox', 'live'], 'sandbox'),
-    paypalClientId: f.text('', 120),
-    paypalClientSecret: f.secret(),
+    // Sandbox and Live are separate PayPal apps: both key pairs can be saved, paypalMode picks one
+    paypalSandboxClientId: f.text('', 120),
+    paypalSandboxClientSecret: f.secret(),
+    paypalLiveClientId: f.text('', 120),
+    paypalLiveClientSecret: f.secret(),
     mollie: f.bool(false),
     mollieApiKey: f.secret(),
     holdMinutes: f.int(0, 10080, 60),

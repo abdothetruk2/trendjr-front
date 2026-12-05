@@ -2,7 +2,7 @@ import React from 'react';
 import { Play } from 'lucide-react';
 
 // Still preview of a video with a play badge (thumbnails, admin gallery tiles).
-// poster: a still image (Cloudinary); otherwise the video's first frame is shown.
+// poster: an optional still image; otherwise the video's first frame is shown.
 export default function VideoThumb({ src, poster = '', className = '', small = false }) {
   return (
     <div className={`relative overflow-hidden bg-slate-900 ${className}`}>

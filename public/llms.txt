@@ -1,0 +1,24 @@
+# trend-gr.de
+
+> Online shop (Germany) for trending gadgets, beauty and skin-care tools, jewelry, accessories, pet supplies and home and kitchen essentials. Prices in euros by default; the store is available in English, German, Arabic, French and Spanish (add `?lang=en`, `de`, `ar`, `fr` or `es` to any address).
+
+The store is a web app: product and category pages are rendered in the browser from the store's public API. Every public page is listed in the sitemap.
+
+## Shop
+
+- [All products](https://www.trend-gr.de/shop): the full catalog, with filters by category
+- [Offers](https://www.trend-gr.de/offers): products on sale
+- [Sitemap](https://www.trend-gr.de/sitemap.xml): every category and product page, with its language versions
+
+## Help
+
+- [FAQ](https://www.trend-gr.de/faq): ordering, payment, shipping and returns
+- [Contact](https://www.trend-gr.de/contact): how to reach the store
+- [About us](https://www.trend-gr.de/about)
+
+## Legal
+
+- [Imprint](https://www.trend-gr.de/imprint)
+- [Terms and conditions](https://www.trend-gr.de/terms)
+- [Privacy policy](https://www.trend-gr.de/privacy)
+- [Right of withdrawal](https://www.trend-gr.de/withdrawal)

@@ -266,7 +266,7 @@ export function Pagination({ page, totalPages, onChange }) {
 
       {pageList(page, totalPages).map((p, i) =>
         p === '…' ? (
-          <span key={`gap-${i}`} className="px-1 text-slate-400" aria-hidden="true">…</span>
+          <span key={`gap-${i}`} className="px-1 text-slate-500" aria-hidden="true">…</span>
         ) : (
           <button
             key={p}

@@ -21,6 +21,7 @@ import MaintenancePage, { MaintenanceNotice } from './components/MaintenancePage
 import { useAuth } from './context/AuthContext';
 import useLanguage from './i18n/useLanguage';
 import { PluginSlot, PluginPage, PLUGIN_ROUTES } from './plugins';
+import WelcomeCoupon from './components/WelcomeCoupon';
 import { useAdSense } from './utils/adsense';
 
 // The homepage is part of the main bundle; every other page is downloaded when
@@ -197,6 +198,7 @@ function StoreLayout() {
       <MobileBottomNav />
 
       <PluginSlot name="store.overlay" />
+      <WelcomeCoupon />
 
     </div>
   );

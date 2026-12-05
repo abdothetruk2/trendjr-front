@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Loader2, Save, Trash2, ExternalLink, Search as SearchIcon } from "lucide-react";
 import useApi from "../../src/hooks/useApi";
@@ -6,7 +6,8 @@ import api, { getErrorMessage } from "../../src/services/api";
 import { useToast } from "../../src/context/ToastContext";
 import { useConfirm } from "../../src/components/admin/ConfirmDialog";
 import ImageField from "../../src/components/admin/ImageField";
-import GalleryField from "../../src/components/admin/GalleryField";
+import GalleryField, { MAX_GALLERY_IMAGES } from "../../src/components/admin/GalleryField";
+import ProductFromUrl from "../../src/components/admin/ProductFromUrl";
 import { Field, Panel, Toggle, ErrorState } from "../../src/components/admin/AdminUI";
 import { categoryOptions } from "../../src/utils/categories";
 import { formatPrice, isStockTracked, productPath, toNumber } from "../../src/utils/product";
@@ -110,6 +111,10 @@ export default function AdminProductFormPage() {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [importing, setImporting] = useState(false); // photos are being copied from a product page
+  const [textSource, setTextSource] = useState({ version: 0, lang: "en" }); // text filled from a product page
+  const formRef = useRef(form);
+  formRef.current = form;
 
   // Fill the form once the product has loaded
   useEffect(() => {
@@ -139,8 +144,57 @@ export default function AdminProductFormPage() {
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
   const setText = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
+  // "Fill from a product page": what the admin chose to use
+  function applyImport({ lang, name, description, brand, sku, price, old_price }) {
+    if (name !== undefined) changeText("name", lang, name);
+    if (description !== undefined) changeText("description", lang, description);
+    setForm((f) => ({
+      ...f,
+      ...(brand !== undefined && { brand }),
+      ...(sku !== undefined && { sku }),
+      ...(price !== undefined && { price: String(price) }),
+      ...(old_price !== undefined && { old_price: String(old_price) }),
+    }));
+    if (name !== undefined || description !== undefined) {
+      // The admin chose this text: it is no AI draft (anymore)
+      setAiDrafts((d) => new Set([...d].filter((id) => !(id === `name.${lang}` && name !== undefined) && !(id === `description.${lang}` && description !== undefined))));
+      setTextSource((s) => ({ version: s.version + 1, lang }));
+    }
+    setErrors((e) => {
+      const next = { ...e };
+      if (name !== undefined && lang === "en") delete next.name;
+      if (price !== undefined) delete next.price;
+      if (old_price !== undefined) delete next.old_price;
+      if (sku !== undefined) delete next.sku;
+      return next;
+    });
+  }
+  // A photo copied from the page: the main image while there is none, then the gallery
+  const addImportedPhoto = (path) => setForm((f) => {
+    if (!f.image) return { ...f, image: path };
+    if (f.images.includes(path) || f.images.length >= MAX_GALLERY_IMAGES) return f;
+    return { ...f, images: [...f.images, path] };
+  });
+  // Drafts of the other languages, made from the page's text: only fields still empty
+  function applyTranslations(translations) {
+    const filled = [];
+    for (const [lang, texts] of Object.entries(translations)) {
+      for (const [key, text] of Object.entries(texts)) {
+        if (formRef.current[key]?.[lang]?.trim()) continue;
+        changeText(key, lang, text);
+        filled.push(`${key}.${lang}`);
+      }
+    }
+    if (filled.length) setAiDrafts((d) => new Set([...d, ...filled]));
+    return filled.length;
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
+    if (importing) {
+      toast.info(t("fromPage.waitForPhotos"));
+      return;
+    }
     const found = validate(form);
     setErrors(found);
     setServerError("");
@@ -270,7 +324,7 @@ export default function AdminProductFormPage() {
             </a>
           )}
           <button type="button" onClick={handleCancel} className="btn-outline">{t("common.cancel")}</button>
-          <button type="submit" disabled={saving} className="btn-primary">
+          <button type="submit" disabled={saving || importing} className="btn-primary">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save className="h-4 w-4" aria-hidden="true" />}
             {isEdit ? t("form.saveChanges") : t("productForm.create")}
           </button>
@@ -283,6 +337,15 @@ export default function AdminProductFormPage() {
 
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
+          <ProductFromUrl
+            form={form}
+            defaultOpen={!isEdit}
+            onApply={applyImport}
+            onPhoto={addImportedPhoto}
+            onTranslations={applyTranslations}
+            onBusy={setImporting}
+          />
+
           <Panel title={t("productForm.basic")} bodyClassName="space-y-4 p-5">
             <TranslationEditor
               fields={textFields}
@@ -291,6 +354,8 @@ export default function AdminProductFormPage() {
               drafts={aiDrafts}
               onDrafts={setAiDrafts}
               errors={{ name: errors.name }}
+              sourceVersion={textSource.version}
+              sourceLang={textSource.lang}
             />
             <p className="flex items-start gap-1.5 text-xs text-slate-400">
               <SearchIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {t("productForm.specsHint")}

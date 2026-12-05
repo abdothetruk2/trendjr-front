@@ -7,6 +7,7 @@ import api, { getErrorMessage } from "../../src/services/api";
 import { useToast } from "../../src/context/ToastContext";
 import { useConfirm } from "../../src/components/admin/ConfirmDialog";
 import Modal from "../../src/components/admin/Modal";
+import ImageField from "../../src/components/admin/ImageField";
 import {
   PageHeader, Panel, Toolbar, SearchBox, FilterSelect, StatusBadge, EmptyState, ErrorState, TableSkeleton, ListFooter, Field, Toggle,
 } from "../../src/components/admin/AdminUI";
@@ -142,6 +143,7 @@ export default function AdminCouponsPage() {
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-1.5">
                           <span className="rounded-lg border border-dashed border-primary-300 bg-primary-50 px-2 py-1 font-mono text-xs font-bold tracking-wider text-primary-700">{c.code}</span>
+                          {c.isWelcome && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">{t("coupons.welcomeBadge")}</span>}
                           <button type="button" onClick={() => copyCode(c.code)} className="grid h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label={t("coupons.copyNamed", { code: c.code })} title={t("coupons.copyCode")}>
                             <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
@@ -153,6 +155,7 @@ export default function AdminCouponsPage() {
                         <p className="text-xs text-slate-400">
                           {c.minOrderAmount > 0 ? t("coupons.ordersFrom", { amount: formatPrice(c.minOrderAmount) }) : t("coupons.noMinimum")}
                           {c.type === "percent" && c.maxDiscount ? ` · ${t("coupons.max", { amount: formatPrice(c.maxDiscount) })}` : ""}
+                          {c.perCustomerLimit ? ` · ${t("coupons.perCustomerShort", { count: c.perCustomerLimit })}` : ""}
                         </p>
                       </td>
                       <td className="px-4 py-3 text-end tabular-nums text-slate-700">
@@ -215,7 +218,10 @@ function CouponForm({ coupon, onClose, onSaved }) {
     startsAt: toDateInput(coupon.startsAt),
     expiresAt: toDateInput(coupon.expiresAt),
     usageLimit: coupon.usageLimit ? String(coupon.usageLimit) : "",
+    perCustomerLimit: coupon.perCustomerLimit ? String(coupon.perCustomerLimit) : "",
     isActive: coupon.isActive !== false,
+    isWelcome: coupon.isWelcome === true,
+    image: coupon.image || "",
   }));
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -232,6 +238,18 @@ function CouponForm({ coupon, onClose, onSaved }) {
     if (form.maxDiscount && !(Number(form.maxDiscount) > 0)) found.maxDiscount = t("coupons.errors.above0");
     if (form.usageLimit && !(Number.isInteger(Number(form.usageLimit)) && Number(form.usageLimit) >= 1)) found.usageLimit = t("coupons.errors.usage");
     if (form.startsAt && form.expiresAt && form.expiresAt < form.startsAt) found.expiresAt = t("coupons.errors.dates");
+    if (form.perCustomerLimit && !(Number.isInteger(Number(form.perCustomerLimit)) && Number(form.perCustomerLimit) >= 1)) found.perCustomerLimit = t("coupons.errors.usage");
+    // The welcome coupon is one clear offer: an end date, a minimum order, and a discount
+    // that is never more than that minimum (the same rules as the server)
+    if (form.isWelcome) {
+      const minimum = Number(form.minOrderAmount) || 0;
+      if (!form.expiresAt) found.expiresAt = t("coupons.errors.welcomeEnd");
+      else if (fromDateInput(form.expiresAt, { endOfDay: true }) <= new Date().toISOString()) found.expiresAt = t("coupons.errors.welcomeFuture");
+      if (!(minimum > 0)) found.minOrderAmount = t("coupons.errors.welcomeMin");
+      if (form.type === "percent" && !form.maxDiscount) found.maxDiscount = t("coupons.errors.welcomeCap");
+      const largest = form.type === "percent" ? Number(form.maxDiscount) : Number(form.value);
+      if (minimum > 0 && largest > minimum) found[form.type === "percent" ? "maxDiscount" : "value"] = t("coupons.errors.welcomeTooBig");
+    }
     return found;
   }
 
@@ -251,7 +269,10 @@ function CouponForm({ coupon, onClose, onSaved }) {
       startsAt: fromDateInput(form.startsAt),
       expiresAt: fromDateInput(form.expiresAt, { endOfDay: true }),
       usageLimit: form.usageLimit ? Number(form.usageLimit) : null,
+      perCustomerLimit: form.perCustomerLimit ? Number(form.perCustomerLimit) : null,
       isActive: form.isActive,
+      isWelcome: form.isWelcome,
+      image: form.image.trim(),
     };
 
     setSaving(true);
@@ -334,8 +355,24 @@ function CouponForm({ coupon, onClose, onSaved }) {
         </Field>
       </div>
 
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Field label={t("coupons.perCustomer")} hint={t("coupons.perCustomerHint")} error={errors.perCustomerLimit}>
+          <input type="number" inputMode="numeric" min="1" step="1" value={form.perCustomerLimit} onChange={setText("perCustomerLimit")} className="input" placeholder={form.isWelcome ? "1" : t("coupons.unlimited")} />
+        </Field>
+      </div>
+
       <div className="rounded-2xl border border-slate-200 p-4">
         <Toggle checked={form.isActive} onChange={set("isActive")} label={t("coupons.isOn")} description={t("coupons.isOnText")} />
+      </div>
+
+      <div className="space-y-4 rounded-2xl border border-slate-200 p-4">
+        <Toggle checked={form.isWelcome} onChange={set("isWelcome")} label={t("coupons.welcome")} description={t("coupons.welcomeText")} />
+        {form.isWelcome && (
+          <>
+            <p className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">{t("coupons.welcomeRules")}</p>
+            <ImageField value={form.image} onChange={set("image")} label={t("coupons.welcomeImage")} />
+          </>
+        )}
       </div>
 
       <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">

@@ -61,7 +61,8 @@ export default function AdminPluginsPage() {
     const AdminPage = current?.frontend?.adminPage;
     return (
       <div className="max-w-5xl">
-        <Link to="/admin/plugins" className="mb-4 inline-flex items-center gap-1 text-sm font-bold text-primary-600 hover:underline"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> {t("layout.nav.plugins")}</Link>
+        {/* A plugin page with its own place in the sidebar (adminMenu.section) stands on its own */}
+        {!current?.frontend?.adminMenu?.section && <Link to="/admin/plugins" className="mb-4 inline-flex items-center gap-1 text-sm font-bold text-primary-600 hover:underline"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> {t("layout.nav.plugins")}</Link>}
         {AdminPage ? <AdminPage config={current.config} /> : <div className="card"><EmptyState icon={Puzzle} title={t("plugins.noPage")} /></div>}
       </div>
     );

@@ -33,7 +33,8 @@ export function PriceTag({ value, className = '' }) {
 }
 
 // How wide a card photo is shown (2 columns on phones ... 6 on wide screens)
-const CARD_IMAGE_SIZES = '(min-width: 1536px) 240px, (min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw';
+// Phones: two columns between 16 px page margins and a 12 px gap
+const CARD_IMAGE_SIZES = '(min-width: 1536px) 240px, (min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, calc(50vw - 24px)';
 
 // The product's second photo, shown over the first while the card is hovered.
 // Stays invisible until it has loaded, so there is never a grey flash.
@@ -238,7 +239,7 @@ export default function ProductCard({
       <div className="flex flex-1 flex-col p-3 sm:p-3.5">
 
         {o.cardShowBrand && brand && (
-          <p className="truncate text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+          <p className="truncate text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
             {brand}
           </p>
         )}
@@ -279,15 +280,15 @@ export default function ProductCard({
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <PriceTag value={price} className="text-lg sm:text-xl" />
             {oldPrice > 0 && (
-              <span className="text-xs font-medium text-slate-400 line-through">
+              <span className="text-xs font-medium text-slate-500 line-through">
                 <span className="sr-only">{t('product.was')} </span>{formatPrice(oldPrice)}
               </span>
             )}
           </div>
 
           <div className="mt-0.5 flex min-h-4 flex-wrap items-center gap-x-2 text-[11px] font-bold">
-            {oldPrice > 0 && <span className="text-emerald-600">{t('product.save', { amount: formatPrice(oldPrice - price) })}</span>}
-            {view.lowStock && <span className="text-amber-600">{t('product.onlyLeft', { count: view.stock })}</span>}
+            {oldPrice > 0 && <span className="text-emerald-700">{t('product.save', { amount: formatPrice(oldPrice - price) })}</span>}
+            {view.lowStock && <span className="text-amber-700">{t('product.onlyLeft', { count: view.stock })}</span>}
           </div>
 
           {/* ADD TO CART */}

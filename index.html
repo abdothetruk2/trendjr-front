@@ -2,28 +2,101 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="facebook-domain-verification" content="so8xrausso2wmffjzbzt27jaqzkdil" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Shop trending gadgets, beauty tools, jewelry, accessories and home essentials at Trend Jr. Clear prices, free shipping and cash on delivery." />
-    <script>
-      // Language and text direction before the first paint (same rules as src/i18n/languages.js)
+   <script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1689694882688414');
+fbq('track', 'PageView');
+</script>
+
+<!-- End Meta Pixel Code -->
+   <script>
+      // Runs before the first paint:
+      //  - the visitor's language and text direction (same rules as detectLanguage() in
+      //    src/i18n/languages.js, with the store settings kept from the last visit);
+      //  - starts what the app needs first while its code is still downloading: the store
+      //    settings (first visit only, read by src/settings/cache.js), this language's texts
+      //    (file names filled in at build time by vite.config.js) and, on the homepage, the
+      //    banner picture (same srcset/sizes as src/components/HeroBanner.jsx) and the splash
+      //    screen's font (src/components/Loader.css).
       (function () {
-        try {
-          var ok = { en: 1, de: 1, ar: 1, fr: 1, es: 1 };
-          var lang = new URLSearchParams(location.search).get('lang');
-          if (!ok[lang]) lang = localStorage.getItem('trendjr_lang');
-          if (!ok[lang]) {
-            var nav = String(navigator.language || '').toLowerCase();
-            lang = nav.slice(0, 2);
-            if (!ok[lang]) lang = 'en';
+        var API_URL = __TRENDJR_API_URL__;
+        var TEXTS = __TRENDJR_LOCALE_CHUNKS__;
+        var CODES = ['en', 'de', 'ar', 'fr', 'es'];
+        var d = document;
+        var has = function (list, code) { return !!list && list.indexOf(code) !== -1; };
+        var read = function (key) { try { return localStorage.getItem(key); } catch (e) { return null; } };
+        var add = function (attrs) {
+          var link = d.createElement('link');
+          for (var k in attrs) link.setAttribute(k, attrs[k]);
+          d.head.appendChild(link);
+        };
+
+        var store = null;
+        try { store = JSON.parse(read('trendjr_site_settings') || 'null'); } catch (e) {}
+        var loc = (store && store.localization) || {};
+        var adv = (store && store.advanced) || {};
+        var offered = (loc.languages && loc.languages.length ? loc.languages : adv.languages) || [];
+        var languages = [];
+        for (var i = 0; i < offered.length; i++) if (has(CODES, offered[i])) languages.push(offered[i]);
+        if (!languages.length) languages = CODES;
+        var wantedMain = loc.defaultLanguage || adv.defaultLanguage;
+        var main = has(languages, wantedMain) ? wantedMain : languages[0];
+        var detect = !store || loc.detectLanguage !== false;
+        var inAdmin = location.pathname.indexOf('/admin') === 0;
+        var allowed = function (code) { return has(CODES, code) && (inAdmin || has(languages, code)); };
+        var browser = String(navigator.language || '').toLowerCase().slice(0, 2);
+
+        var saved = null;
+        var raw = read('trendjr_lang');
+        if (raw) {
+          try {
+            var parsed = JSON.parse(raw);
+            saved = parsed && typeof parsed === 'object' ? (parsed.manual ? parsed.code : null) : raw;
+          } catch (e) {
+            saved = raw !== (has(CODES, browser) ? browser : 'en') ? raw : null;
           }
-          document.documentElement.lang = lang;
-          document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-        } catch (e) {}
+        }
+        var lang = null;
+        try { lang = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+        if (!allowed(lang)) lang = allowed(saved) ? saved : (detect && allowed(browser) ? browser : main);
+        d.documentElement.lang = lang;
+        d.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+        if (!store && window.fetch) {
+          window.__trendjrSettings = fetch(API_URL + '/api/settings').catch(function () { return null; });
+        }
+        var texts = TEXTS[lang] || [];
+        for (var j = 0; j < texts.length; j++) add({ rel: 'modulepreload', href: texts[j] });
+
+        if (location.pathname === '/') {
+          var banner = (store && store.banner) || {};
+          var sections = (store && store.home && store.home.sections) || [];
+          var bannerOff = false;
+          for (var s = 0; s < sections.length; s++) if (sections[s].id === 'banner' && !sections[s].enabled) bannerOff = true;
+          if (!bannerOff && (!banner.mode || banner.mode === 'default')) {
+            add({
+              rel: 'preload', as: 'image', type: 'image/webp', fetchpriority: 'high',
+              imagesrcset: '/banner-720.webp 720w, /banner-900.webp 900w, /banner-1240.webp 1240w, /banner.webp 1744w',
+              imagesizes: '(min-width: 1536px) 1392px, (min-width: 1280px) 1232px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)'
+            });
+          }
+          add({ rel: 'stylesheet', href: 'https://fonts.bunny.net/css2?family=Poppins:wght@500;700;900&display=swap' });
+        }
       })();
     </script>
     <link rel="icon" type="image/svg+xml" href="/src/data/trend_gr_bag_icon.svg" />
     <title>Trend Jr | Direct Online Shopping for Tech, Fashion & Home</title>
-    <!-- Web fonts from Bunny Fonts (EU, no logging) instead of Google Fonts -->
+    <!-- Web fonts from Bunny Fonts (EU, no logging) instead of Google Fonts; never render-blocking -->
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin />
     <link
       rel="preload"

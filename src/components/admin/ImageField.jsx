@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { Cloud, ImagePlus, Loader2, Server, Sparkles, Trash2, UploadCloud } from 'lucide-react';
+import { Download, Globe, ImagePlus, Images, Loader2, Server, Sparkles, Trash2, UploadCloud } from 'lucide-react';
 import ProductImage from '../ProductImage';
+import MediaLibrary from './MediaLibrary';
 import api, { getErrorMessage } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { getImageUrl, isExternalUrl } from '../../utils/product';
@@ -14,7 +15,7 @@ export const ALLOWED_MEDIA_TYPES = [...ALLOWED_IMAGE_TYPES, ...ALLOWED_VIDEO_TYP
 export const MAX_IMAGE_MB = 10; // same limits as the API
 export const MAX_VIDEO_MB = 50;
 
-const formatBytes = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+export const formatBytes = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 
 // "Optimized: 3.2 MB → 410 KB" for an upload the server made smaller ('' otherwise)
 export function savingsText(upload) {
@@ -47,6 +48,43 @@ export async function uploadMediaFile(file, { allowVideo = true } = {}) {
   }
 }
 
+// A web address (not a media path): what "copy from the web" works with
+export const isWebUrl = (text) => typeof text === 'string' && /^https?:\/\/\S+$/i.test(text.trim());
+
+// Copies photos from a web address into the store (POST /api/admin/uploads/from-url): the
+// server downloads them and stores them like uploads (optimized, on this server).
+// A photo's address -> that photo. A web page (e.g. a shop's product page) -> the product
+// photos it names, at most `max`, one by one.
+//   -> { uploads: [{ path, size, originalSize, optimized, … }], page, found, failed }
+// Throws an Error with a readable message. allowVideo: also MP4, WebM or MOV (gallery).
+export async function copyFromUrl(url, { allowVideo = false, max = 1 } = {}) {
+  const post = async (address, video) => {
+    try {
+      const res = await api.post('/api/admin/uploads/from-url', { url: address.trim(), video }, { timeout: 120000 });
+      return res.data;
+    } catch (err) {
+      throw new Error(getErrorMessage(err));
+    }
+  };
+  const first = await post(url, allowVideo);
+  if (!first.page) return { uploads: [first], page: false, found: 1, failed: 0 };
+  const uploads = [];
+  let failed = 0;
+  let lastError = null;
+  for (const address of (first.images || []).slice(0, Math.max(1, max))) {
+    try {
+      const one = await post(address, false);
+      if (one.page) failed += 1;
+      else uploads.push(one);
+    } catch (err) {
+      failed += 1;
+      lastError = err;
+    }
+  }
+  if (!uploads.length) throw lastError || new Error(t('image.noPagePhotos'));
+  return { uploads, page: true, found: (first.images || []).length, failed };
+}
+
 // The same, returning only the stored path
 export const uploadMedia = async (file, options) => (await uploadMediaFile(file, options)).path;
 export const uploadImage = (file) => uploadMedia(file, { allowVideo: false });
@@ -70,24 +108,57 @@ export function useUploadStorage() {
 export function StorageNote() {
   const status = useUploadStorage();
   if (!status) return null;
-  const { storage, optimize, maxImageSize } = status;
-  const Icon = storage === 'cloudinary' ? Cloud : optimize ? Sparkles : Server;
+  const { optimize, maxImageSize } = status;
+  const Icon = optimize ? Sparkles : Server;
   return (
     <p className="flex items-start gap-1.5 text-[11px] text-slate-400">
-      <Icon className={`mt-px h-3.5 w-3.5 shrink-0 ${storage === 'cloudinary' ? 'text-sky-500' : optimize ? 'text-emerald-500' : ''}`} aria-hidden="true" />
-      {storage === 'cloudinary' ? t('image.storageCloud') : optimize ? t('image.storageOptimized', { size: maxImageSize }) : t('image.storagePlain')}
+      <Icon className={`mt-px h-3.5 w-3.5 shrink-0 ${optimize ? 'text-emerald-500' : ''}`} aria-hidden="true" />
+      {optimize ? t('image.storageOptimized', { size: maxImageSize }) : t('image.storagePlain')}
     </p>
   );
 }
 
-// Image picker (photos only): upload a file (POST /api/admin/uploads) or paste a URL / media path.
-// `value` is what gets saved in the product or category ("uploads/abc.jpg", "media/x.jpg", "https://…").
+// Image picker (photos only): upload a file (POST /api/admin/uploads), choose one from the
+// media library (uploaded files or another product's photos), or paste a photo's web address:
+// it is copied into the store (copyFromUrl), so the photo can't vanish with the other site.
+// A media path can be typed too. `value` is what gets saved in the product or category
+// ("uploads/abc.jpg", "media/x.jpg"; "https://…" when a photo stays on another website).
 export default function ImageField({ value, onChange, label, error }) {
   const toast = useToast();
   const inputRef = useRef(null);
   const pathId = useId();
   const [uploading, setUploading] = useState(false);
+  const [copying, setCopying] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const busy = uploading || copying;
+
+  // The photo at a web address -> a copy in the store. On failure the address stays, so the
+  // photo can still be used from the other website (with the "copy it" button to try again).
+  async function copy(address) {
+    if (!isWebUrl(address) || copying) return;
+    setCopying(true);
+    try {
+      const result = await copyFromUrl(address, { max: 1 });
+      const upload = result.uploads[0];
+      onChange(upload.path);
+      const saved = savingsText(upload);
+      const message = result.page ? t('image.copiedFromPage') : t('image.copied');
+      toast.success(saved ? `${message} · ${saved}` : message);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setCopying(false);
+    }
+  }
+
+  function onPaste(e) {
+    const text = e.clipboardData?.getData('text')?.trim();
+    if (!isWebUrl(text)) return; // a media path: pasted as text
+    e.preventDefault();
+    onChange(text);
+    copy(text);
+  }
 
   async function upload(file) {
     if (!file) return;
@@ -124,10 +195,10 @@ export default function ImageField({ value, onChange, label, error }) {
               <ImagePlus className="h-9 w-9" aria-hidden="true" />
             </div>
           )}
-          {uploading && (
+          {busy && (
             <div className="absolute inset-0 grid place-items-center bg-white/80" role="status">
               <Loader2 className="h-6 w-6 animate-spin text-primary-500" aria-hidden="true" />
-              <span className="sr-only">{t('image.uploading')}</span>
+              <span className="sr-only">{copying ? t('image.copying') : t('image.uploading')}</span>
             </div>
           )}
         </div>
@@ -143,9 +214,14 @@ export default function ImageField({ value, onChange, label, error }) {
           >
             <UploadCloud className="h-6 w-6 text-slate-400" aria-hidden="true" />
             <p className="text-xs text-slate-500">{t('image.drop')}</p>
-            <button type="button" onClick={() => inputRef.current?.click()} disabled={uploading} className="btn-outline btn-sm">
-              {uploading ? t('image.uploading') : t('image.choose')}
-            </button>
+            <div className="flex flex-wrap justify-center gap-2">
+              <button type="button" onClick={() => inputRef.current?.click()} disabled={busy} className="btn-outline btn-sm">
+                {uploading ? t('image.uploading') : t('image.choose')}
+              </button>
+              <button type="button" onClick={() => setLibraryOpen(true)} disabled={busy} className="btn-outline btn-sm">
+                <Images className="h-4 w-4" aria-hidden="true" /> {t('image.fromLibrary')}
+              </button>
+            </div>
             <p className="text-[11px] text-slate-400">{t('image.formats', { max: MAX_IMAGE_MB })}</p>
             <input
               ref={inputRef}
@@ -165,21 +241,37 @@ export default function ImageField({ value, onChange, label, error }) {
                 id={pathId}
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
+                onPaste={onPaste}
+                onKeyDown={(e) => { if (e.key === 'Enter' && isWebUrl(value)) { e.preventDefault(); copy(value); } }}
                 placeholder={t('image.urlPlaceholder')}
                 className="input"
+                dir="ltr"
+                disabled={copying}
                 aria-invalid={error ? true : undefined}
               />
               {value && (
-                <button type="button" onClick={() => onChange('')} className="btn-outline px-3" aria-label={t('image.remove')}>
+                <button type="button" onClick={() => onChange('')} disabled={copying} className="btn-outline px-3" aria-label={t('image.remove')}>
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}
             </div>
             {error && <p className="mt-1.5 text-xs font-semibold text-rose-600">{error}</p>}
+            {isWebUrl(value) && (
+              <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-200" aria-live="polite">
+                <Globe className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 flex-1">{copying ? t('image.copying') : t('image.external')}</span>
+                {!copying && (
+                  <button type="button" onClick={() => copy(value)} className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 font-bold text-amber-900 ring-1 ring-amber-300 hover:bg-amber-100">
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" /> {t('image.copyHere')}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
           <StorageNote />
         </div>
       </div>
+      <MediaLibrary open={libraryOpen} onClose={() => setLibraryOpen(false)} onSelect={onChange} accept="image" current={value} />
     </div>
   );
 }

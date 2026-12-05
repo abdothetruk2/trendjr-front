@@ -56,18 +56,31 @@ function Brand() {
   );
 }
 
-// Admin pages of the plugins that are on (adminPage + adminMenu)
+// Admin pages of the plugins (adminPage + adminMenu): shown while the plugin is on, or always
+// with adminMenu.always (a page where the plugin is turned on). adminMenu.label may be a
+// function (a label in the dashboard's language); adminMenu.section puts the link in one of
+// the sidebar's own sections (e.g. "sales"), else it goes under "Extensions".
 function usePluginNav() {
   const { settings } = useSiteSettings();
   return FRONTEND_PLUGINS
-    .filter((p) => p.adminPage && p.adminMenu && isPluginEnabled(p, settings.plugins))
-    .map((p) => ({ to: `/admin/plugins/${p.name}`, text: p.adminMenu.label || p.title, icon: p.adminMenu.icon || Puzzle }));
+    .filter((p) => p.adminPage && p.adminMenu && (p.adminMenu.always || isPluginEnabled(p, settings.plugins)))
+    .map((p) => ({
+      to: `/admin/plugins/${p.name}`,
+      text: (typeof p.adminMenu.label === 'function' ? p.adminMenu.label() : p.adminMenu.label) || p.title,
+      icon: p.adminMenu.icon || Puzzle,
+      section: p.adminMenu.section,
+    }));
 }
 
 function NavSections({ onNavigate }) {
   const { t } = useLanguage('admin');
   const pluginItems = usePluginNav();
-  const sections = pluginItems.length ? [...SECTIONS.slice(0, -1), { title: 'extensions', items: pluginItems }, SECTIONS[SECTIONS.length - 1]] : SECTIONS;
+  const placed = SECTIONS.map((section) => {
+    const extra = pluginItems.filter((item) => item.section === section.title);
+    return extra.length ? { ...section, items: [...section.items, ...extra] } : section;
+  });
+  const others = pluginItems.filter((item) => !SECTIONS.some((section) => section.title === item.section));
+  const sections = others.length ? [...placed.slice(0, -1), { title: 'extensions', items: others }, placed[placed.length - 1]] : placed;
   return (
     <nav aria-label={t('layout.admin')} className="space-y-5 px-3 py-4">
       {sections.map((section) => (

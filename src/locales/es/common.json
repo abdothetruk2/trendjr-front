@@ -372,20 +372,10 @@
   "viewCart": "Ver carrito"
  },
  "gift": {
-  "toggle": "Pedir como regalo",
-  "toggleHint": "Con envoltorio de regalo y mensaje personal, si quieres",
-  "wrap": "Añadir envoltorio de regalo",
-  "messageLabel": "Mensaje de regalo",
-  "messagePlaceholder": "Mensaje de regalo personal (opcional, máx. 200 caracteres)",
-  "counter": "{{count}} de {{max}} caracteres usados",
+  "toggle": "Es un regalo",
+  "toggleHint": "Sin coste adicional: nuestro equipo de embalaje lo verá al preparar el pedido.",
+  "toggleNamed": "{{name}} es un regalo",
   "badge": "Regalo",
-  "wrapped": "Envuelto para regalo",
-  "noMessage": "Sin mensaje de regalo",
-  "edit": "Editar",
-  "editNamed": "Editar las opciones de regalo de {{name}}",
-  "makeGift": "Enviar como regalo",
-  "makeGiftNamed": "Enviar {{name}} como regalo",
-  "options": "Opciones de regalo",
   "addedToCart": "Añadido al carrito como regalo"
  },
  "account": {
@@ -978,5 +968,25 @@
   "message": "¡Hola! Tengo una pregunta:",
   "whatsapp": "Escríbenos por WhatsApp",
   "label": "Escríbenos"
+ },
+ "welcome": {
+  "titlePercent": "{{value}} de descuento en tu primer pedido",
+  "titleFixed": "{{amount}} de descuento en tu primer pedido",
+  "body": "Consigue ya tu cupón para tu primer pedido.",
+  "cta": "Conseguir mi cupón",
+  "close": "No, gracias",
+  "terms": "En pedidos desde {{minOrder}}. Válido hasta el {{date}}. Un uso por cliente.",
+  "termsMany_one": "En pedidos desde {{minOrder}}. Válido hasta el {{date}}. Un uso por cliente.",
+  "termsMany_other": "En pedidos desde {{minOrder}}. Válido hasta el {{date}}. Hasta {{count}} usos por cliente.",
+  "termsCap": "Descuento máximo de {{amount}}.",
+  "claimedTitle": "Tu cupón está guardado",
+  "claimedBody": "Se descuenta automáticamente en el carrito y al pagar.",
+  "claimedCta": "Seguir comprando",
+  "cartLine": "Cupón de bienvenida",
+  "cartMissing": "Añade {{amount}} más para usar tu cupón de bienvenida (desde {{minOrder}}).",
+  "unavailable": "No se puede usar tu cupón de bienvenida: {{reason}}",
+  "checkoutApplied": "Cupón de bienvenida aplicado automáticamente: ahorras {{amount}}",
+  "checkoutMissing": "Tu cupón de bienvenida se aplica desde {{minOrder}}: te faltan {{amount}}.",
+  "useAgain": "Usar mi cupón de bienvenida"
  }
 }

@@ -10,7 +10,7 @@ import { useAuth } from "../src/context/AuthContext";
 import { useCart } from "../src/context/CartContext";
 import { useToast } from "../src/context/ToastContext";
 import ProductImage from "../src/components/ProductImage";
-import { CartGiftOptions } from "../src/components/GiftLine";
+import { LineGiftBadge } from "../src/components/GiftLine";
 import { formatMoney, formatPrice, getImageUrl, getText, isExternalUrl } from "../src/utils/product";
 import { giftFields, lineKey } from "../src/utils/gift";
 import { BASE_CURRENCY, displayCurrency } from "../src/currency";
@@ -19,8 +19,10 @@ import { usePageMeta } from "../src/i18n/seo";
 import { translateServerMessage } from "../src/i18n/serverMessages";
 import i18n from "../src/i18n";
 import { PluginSlot } from "../src/plugins";
+import GiftCodeChips from "../src/plugins/welcome-gift/GiftCodeChips";
 import { useSiteSettings } from "../src/settings/SiteSettingsContext";
 import { usePaymentOptions, isOnlineMethod, takesCurrency, methodKey, startOnlinePayment } from "../src/utils/payments";
+import { markWelcomeUsed, welcomeClaim } from "../src/utils/welcomeCoupon";
 
 const METHOD_ICONS = { cash: Banknote, bank_transfer: Landmark, stripe: CreditCard, paypal: Wallet, mollie: CreditCard };
 const LEGAL_LINK = "font-semibold text-primary-600 underline-offset-2 hover:underline";
@@ -74,7 +76,14 @@ export default function CheckoutPage() {
   const [saveAddress, setSaveAddress] = useState(!user?.addresses?.length);
   const [errors, setErrors] = useState({});
   const [couponInput, setCouponInput] = useState("");
-  const [couponCode, setCouponCode] = useState("");
+  // The welcome coupon this visitor claimed is applied by itself (the server checks it like
+  // any code). welcomeState: "auto" applied by itself · "waiting" its minimum order isn't
+  // reached (tried again when the cart changes) · "refused" the server said no for another
+  // reason · "off" the customer removed it or used another code
+  const welcome = useMemo(() => welcomeClaim(), []);
+  const [welcomeState, setWelcomeState] = useState(welcome ? "auto" : "off");
+  const [welcomeNote, setWelcomeNote] = useState("");
+  const [couponCode, setCouponCode] = useState(() => welcome?.code || "");
   const [couponNote, setCouponNote] = useState(null); // { ok, text }
   const [quote, setQuote] = useState(null);
   const [quoteError, setQuoteError] = useState("");
@@ -98,7 +107,7 @@ export default function CheckoutPage() {
     return () => controller.abort();
   }, [refresh]);
 
-  // A gift line also sends its gift options (isGift, giftWrap, giftMessage)
+  // A gift line also sends its gift flag (isGift: true)
   const lines = useMemo(() => buyable.map((item) => ({ product: item.id, quantity: item.quantity, ...giftFields(item) })), [buyable]);
   const linesKey = JSON.stringify(lines);
 
@@ -116,10 +125,20 @@ export default function CheckoutPage() {
       .then((res) => {
         setQuote(res.data);
         setQuoteError("");
-        if (couponCode && res.data.couponError) {
+        const autoWelcome = Boolean(welcome) && couponCode === welcome.code && welcomeState === "auto";
+        if (couponCode && res.data.couponError && autoWelcome) {
+          // Not an error the customer made: a note, and the order goes on without it
+          const short = res.data.subtotal < (welcome.minOrder || 0);
+          setWelcomeNote(short
+            ? t("welcome.checkoutMissing", { amount: formatPrice(welcome.minOrder - res.data.subtotal), minOrder: formatPrice(welcome.minOrder) })
+            : t("welcome.unavailable", { reason: translateServerMessage(res.data.couponError) }));
+          setWelcomeState(short ? "waiting" : "refused");
+          setCouponCode("");
+        } else if (couponCode && res.data.couponError) {
           setCouponNote({ ok: false, text: translateServerMessage(res.data.couponError) });
           setCouponCode("");
         } else if (couponCode && res.data.coupon) {
+          if (autoWelcome) setWelcomeNote("");
           setCouponNote({ ok: true, code: res.data.coupon.code });
         }
       })
@@ -133,15 +152,44 @@ export default function CheckoutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [linesKey, couponCode, currencyCode]);
 
+  // The cart changed: the welcome coupon may reach its minimum now
+  useEffect(() => {
+    if (welcomeState !== "waiting" || couponCode) return;
+    setWelcomeState("auto");
+    setCouponCode(welcome.code);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linesKey]);
+
+  // "Use my welcome coupon" after it was removed
+  function applyWelcome() {
+    setCouponInput("");
+    setCouponNote(null);
+    setWelcomeNote("");
+    setWelcomeState("auto");
+    setCouponCode(welcome.code);
+  }
+
   function applyCoupon(e) {
     e.preventDefault();
     const code = couponInput.trim().toUpperCase();
     if (!code) return;
     setCouponNote(null);
+    setWelcomeNote("");
+    if (welcome) setWelcomeState(code === welcome.code ? "auto" : "off");
+    setCouponCode(code);
+  }
+
+  // A code collected in the welcome gift popup: applied as if it had been typed
+  function applyGiftCode(code) {
+    setCouponInput(code);
+    setCouponNote(null);
+    setWelcomeNote("");
+    if (welcome) setWelcomeState(code === welcome.code ? "auto" : "off");
     setCouponCode(code);
   }
 
   function removeCoupon() {
+    if (welcome) setWelcomeState("off"); // "Use my welcome coupon" brings it back
     setCouponCode("");
     setCouponInput("");
     setCouponNote(null);
@@ -185,6 +233,7 @@ export default function CheckoutPage() {
         couponCode: couponCode || undefined,
         currency: currencyCode,
       });
+      if (welcome && couponCode === welcome.code) markWelcomeUsed(); // not tried again on this device
       if (saveAddress) {
         const { address, ...rest } = shippingAddress;
         api.patch("/api/auth/me", { address: { ...rest, street: address } })
@@ -228,7 +277,7 @@ export default function CheckoutPage() {
   const shown = quote?.display || null;
   const money = (key) => (shown ? formatMoney(shown[key], shown.code) : formatMoney(quote?.[key] ?? 0, BASE_CURRENCY));
   // The server's line for each cart line (the same product as a gift and not as a gift
-  // are two lines): matched by product and gift options. display.items has the same order.
+  // are two lines): matched by product and gift flag. display.items has the same order.
   const quoteLines = new Map((quote?.items || []).map((line, index) => [lineKey(line.product, line), { line, index }]));
   const lineMoney = ({ line, index }, key) => {
     const converted = shown?.items?.[index];
@@ -383,13 +432,12 @@ export default function CheckoutPage() {
                       <div className="flex gap-3">
                         <div className="min-w-0 flex-1">
                           <p className="line-clamp-2 text-sm font-bold text-secondary">{name}</p>
+                          <LineGiftBadge item={cartItem} className="mt-1" />
                           <p className="mt-1 text-xs text-slate-400">{t("checkout.qty", { count: line?.quantity ?? cartItem.quantity, price: found ? lineMoney(found, "price") : formatPrice(cartItem.price) })}</p>
                           {line?.problem && <p className="mt-1 text-xs font-semibold text-rose-600">{translateServerMessage(line.problem)}</p>}
                         </div>
                         <strong className="text-sm tabular-nums text-secondary">{found ? lineMoney(found, "subtotal") : formatPrice(cartItem.price * cartItem.quantity)}</strong>
                       </div>
-                      {/* Under the name and the price: the name column alone is too narrow for it */}
-                      <CartGiftOptions item={cartItem} name={name} compact />
                     </div>
                   </li>
                 );
@@ -401,9 +449,11 @@ export default function CheckoutPage() {
               {couponCode && quote?.coupon ? (
                 <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
                   <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span className="flex-1 font-semibold">{couponNote?.ok
-                    ? t("checkout.couponApplied", { code: couponNote.code, amount: money("discount") })
-                    : t("checkout.couponAppliedShort", { code: quote.coupon.code })}</span>
+                  <span className="flex-1 font-semibold">{welcome && quote.coupon.code === welcome.code
+                    ? t("welcome.checkoutApplied", { amount: money("discount") })
+                    : couponNote?.ok
+                      ? t("checkout.couponApplied", { code: couponNote.code, amount: money("discount") })
+                      : t("checkout.couponAppliedShort", { code: quote.coupon.code })}</span>
                   <button type="button" onClick={removeCoupon} className="rounded-lg p-1 hover:bg-emerald-100" aria-label={t("checkout.removeCoupon")}>
                     <X className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -428,6 +478,13 @@ export default function CheckoutPage() {
                       {t("checkout.apply")}
                     </button>
                   </div>
+                  {!couponInput.trim() && !couponCode && <GiftCodeChips onUse={applyGiftCode} disabled={quoting} />}
+                  {welcomeNote && <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800" role="status">{welcomeNote}</p>}
+                  {welcome && welcomeState === "off" && !couponCode && !couponInput.trim() && (
+                    <button type="button" onClick={applyWelcome} disabled={quoting} className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-dashed border-primary-300 bg-primary-50 px-3 py-1.5 text-xs font-bold text-primary-700 hover:bg-primary-100 disabled:opacity-50">
+                      <TicketPercent className="h-3.5 w-3.5" aria-hidden="true" /> {t("welcome.useAgain")}
+                    </button>
+                  )}
                   {couponNote && !couponNote.ok && (
                     <p id="checkout-coupon-note" className="mt-1.5 text-xs font-semibold text-rose-600" role="alert">{couponNote.text}</p>
                   )}
@@ -441,14 +498,14 @@ export default function CheckoutPage() {
                 <dd className="font-bold tabular-nums text-secondary">{quote ? money("subtotal") : "…"}</dd>
               </div>
               {quote?.discount > 0 && (
-                <div className="flex justify-between text-emerald-600">
+                <div className="flex justify-between text-emerald-700">
                   <dt>{t("checkout.discount")}{quote.coupon ? ` (${quote.coupon.code})` : ""}</dt>
                   <dd className="font-bold tabular-nums"><bdi dir="ltr">−{money("discount")}</bdi></dd>
                 </div>
               )}
               <div className="flex justify-between text-slate-500">
                 <dt>{t("cartPage.shipping")}</dt>
-                <dd className="font-bold text-emerald-600">{quote && quote.shippingFee > 0 ? money("shippingFee") : t("cartPage.free")}</dd>
+                <dd className="font-bold text-emerald-700">{quote && quote.shippingFee > 0 ? money("shippingFee") : t("cartPage.free")}</dd>
               </div>
             </dl>
             <div className="mt-5 flex items-baseline justify-between border-t border-slate-100 pt-5">
