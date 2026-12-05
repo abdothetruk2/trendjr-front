@@ -34,7 +34,7 @@ const DEVICES = [
 ];
 const PAGES = ["/", "/shop", "/offers", "/cart", "/about", "/faq", "/contact", "/login", "/register"];
 const PRESETS = [
-  { name: "Trend Jr", primary: "#4e0d6c", secondary: "#111a2e", accent: "#8ac926", background: "#f6f7fb" },
+  { name: "trend gr", primary: "#4e0d6c", secondary: "#111a2e", accent: "#8ac926", background: "#f6f7fb" },
   { name: "Ocean", primary: "#0e6ba8", secondary: "#0a2540", accent: "#22d3ee", background: "#f3f8fc" },
   { name: "Forest", primary: "#1f7a4d", secondary: "#12261b", accent: "#f4b400", background: "#f4f8f5" },
   { name: "Sunset", primary: "#e4572e", secondary: "#2b1d16", accent: "#ffc145", background: "#fff8f3" },
@@ -354,7 +354,7 @@ function BrandingEditor({ value, onChange }) {
         <RangeField label={t("appearance.logoHeight")} value={value.logoHeight} min={20} max={120} unit="px" onChange={(logoHeight) => onChange({ logoHeight })} />
         <Toggle checked={value.showName} onChange={(showName) => onChange({ showName })} label={t("appearance.showName")} description={t("appearance.showNameText")} />
         <Field label={t("appearance.siteName")} hint={t("appearance.siteNameHint")}>
-          <input value={value.siteName} maxLength={60} onChange={(e) => onChange({ siteName: e.target.value })} className="input" placeholder="Trend Jr" />
+          <input value={value.siteName} maxLength={60} onChange={(e) => onChange({ siteName: e.target.value })} className="input" placeholder="trend gr" />
         </Field>
       </Panel>
       <Panel title={t("appearance.favicon")} description={t("appearance.faviconText")} bodyClassName="p-5">

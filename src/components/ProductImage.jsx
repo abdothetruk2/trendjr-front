@@ -3,7 +3,7 @@ import { ImageOff } from 'lucide-react';
 import { webpCopies } from '../utils/product';
 import i18n from '../i18n';
 
-// Image with a skeleton while it loads and a placeholder when it can't be shown.
+// Image with a grey box while it loads and a placeholder when it can't be shown.
 // Tries the WebP copies first, then `src`, then `fallbackSrc` (if given), so no
 // broken-image icon ever appears.
 // Give the wrapper its size (e.g. "aspect-square") so nothing shifts while loading.
@@ -33,8 +33,10 @@ export default function ProductImage({
 
   return (
     <div className={`relative overflow-hidden ${fit === 'contain' ? 'bg-white' : 'bg-slate-100'} ${className}`}>
+      {/* (still, not pulsing: a page shows many images at once, and every animation costs
+          the browser work of its own while the page starts) */}
       {current && !loaded && (
-        <div className="absolute inset-0 animate-pulse bg-slate-200" aria-hidden="true" />
+        <div className="absolute inset-0 bg-slate-200" aria-hidden="true" />
       )}
 
       {current ? (

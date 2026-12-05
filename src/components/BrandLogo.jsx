@@ -25,7 +25,7 @@ export default function BrandLogo({ size = 'md', subtitle = null, className = ''
   return (
     <span className={`flex min-w-0 items-center gap-2 ${className}`}>
       {custom ? (
-        <img src={getImageUrl(logo)} alt={name || 'Trend Jr'} width={width} height={width ? height : undefined} style={{ height, maxWidth: size === 'sm' ? 160 : 220 }} className="w-auto shrink-0 object-contain" />
+        <img src={getImageUrl(logo)} alt={name || 'trend gr'} width={width} height={width ? height : undefined} style={{ height, maxWidth: size === 'sm' ? 160 : 220 }} className="w-auto shrink-0 object-contain" />
       ) : (
         <span className={`logo-mark bg-white ${size === 'sm' ? 'ring-1 ring-slate-200' : ''}`}>
           <img src={bagLogo} alt="" className={size === 'sm' ? 'h-8 w-8' : 'h-9 w-9'} />

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   LockKeyhole, Truck, CreditCard, ShieldCheck, ChevronRight, Loader2, TicketPercent, AlertTriangle, X,
@@ -13,7 +13,7 @@ import ProductImage from "../src/components/ProductImage";
 import { LineGiftBadge } from "../src/components/GiftLine";
 import { formatMoney, formatPrice, getImageUrl, getText, isExternalUrl } from "../src/utils/product";
 import { giftFields, lineKey } from "../src/utils/gift";
-import { BASE_CURRENCY, displayCurrency } from "../src/currency";
+import { BASE_CURRENCY, displayCurrency, getCurrencyState } from "../src/currency";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta } from "../src/i18n/seo";
 import { translateServerMessage } from "../src/i18n/serverMessages";
@@ -21,7 +21,8 @@ import i18n from "../src/i18n";
 import { PluginSlot } from "../src/plugins";
 import GiftCodeChips from "../src/plugins/welcome-gift/GiftCodeChips";
 import { useSiteSettings } from "../src/settings/SiteSettingsContext";
-import { usePaymentOptions, isOnlineMethod, takesCurrency, methodKey, startOnlinePayment } from "../src/utils/payments";
+import { usePaymentOptions, isOnlineMethod, takesCurrency, methodKey, startOnlinePayment, startPayPalCheckout } from "../src/utils/payments";
+import PayPalButton from "../src/components/PayPalButton";
 import { markWelcomeUsed, welcomeClaim } from "../src/utils/welcomeCoupon";
 
 const METHOD_ICONS = { cash: Banknote, bank_transfer: Landmark, stripe: CreditCard, paypal: Wallet, mollie: CreditCard };
@@ -51,7 +52,7 @@ export default function CheckoutPage() {
   const { items, buyable, refresh, clearCart } = useCart();
   const toast = useToast();
   const navigate = useNavigate();
-  const { t, locale } = useLanguage();
+  const { t, locale, lang } = useLanguage();
   const currencyCode = displayCurrency();
   usePageMeta({ title: t("checkout.title") });
   const countryNames = useMemo(() => {
@@ -86,12 +87,26 @@ export default function CheckoutPage() {
   const [couponCode, setCouponCode] = useState(() => welcome?.code || "");
   const [couponNote, setCouponNote] = useState(null); // { ok, text }
   const [quote, setQuote] = useState(null);
+  const [quotedIn, setQuotedIn] = useState(""); // the currency the quote was asked for in
   const [quoteError, setQuoteError] = useState("");
   const [quoting, setQuoting] = useState(true);
   const [placing, setPlacing] = useState(false);
   const { settings } = useSiteSettings();
   const { options: payments, loading: paymentsLoading, error: paymentsError, retry: retryPayments } = usePaymentOptions();
   const [method, setMethod] = useState("");
+
+  // The currency the order is placed and paid in: the shopper's own, or, for a payment
+  // provider that doesn't take it (PayPal takes no EGP, SAR, AED, TRY …), the store's main
+  // currency, else USD. A provider that takes neither isn't offered.
+  const { main: mainCurrency, rates } = getCurrencyState();
+  const storeCurrency = rates[mainCurrency] ? mainCurrency : BASE_CURRENCY;
+  const payCurrency = (m) => {
+    if (!isOnlineMethod(m.id) || takesCurrency(m, currencyCode)) return currencyCode;
+    return [storeCurrency, BASE_CURRENCY].find((code) => takesCurrency(m, code)) || null;
+  };
+  const methods = (payments?.methods || []).filter((m) => payCurrency(m));
+  const chosen = methods.find((m) => m.id === method) || null;
+  const orderCurrency = chosen ? payCurrency(chosen) : currencyCode;
 
   // Editing a field clears its error message
   const set = (key) => (e) => {
@@ -121,9 +136,10 @@ export default function CheckoutPage() {
     const controller = new AbortController();
     setQuoting(true);
     // The server converts to the display currency with its own exchange rate
-    api.post("/api/orders/quote", { items: lines, couponCode: couponCode || undefined, currency: currencyCode }, { signal: controller.signal })
+    api.post("/api/orders/quote", { items: lines, couponCode: couponCode || undefined, currency: orderCurrency }, { signal: controller.signal })
       .then((res) => {
         setQuote(res.data);
+        setQuotedIn(orderCurrency);
         setQuoteError("");
         const autoWelcome = Boolean(welcome) && couponCode === welcome.code && welcomeState === "auto";
         if (couponCode && res.data.couponError && autoWelcome) {
@@ -150,7 +166,7 @@ export default function CheckoutPage() {
       });
     return () => controller.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [linesKey, couponCode, currencyCode]);
+  }, [linesKey, couponCode, orderCurrency]);
 
   // The cart changed: the welcome coupon may reach its minimum now
   useEffect(() => {
@@ -195,25 +211,29 @@ export default function CheckoutPage() {
     setCouponNote(null);
   }
 
-  async function placeOrder(e) {
-    e.preventDefault();
+  // The details are complete and the cart can be ordered; otherwise says what's missing
+  function readyToOrder() {
     const found = validate(form);
     setErrors(found);
     if (Object.keys(found).length) {
       toast.error(t("checkout.completeDetails"));
       document.getElementById(`checkout-${Object.keys(found)[0]}`)?.focus();
-      return;
+      return false;
     }
     if (!quote?.ok) {
       toast.error(translateServerMessage(quote?.problems?.[0]?.message) || t("checkout.reviewCart"));
-      return;
+      return false;
     }
     if (!method) {
       toast.error(t("checkout.chooseMethod"));
       document.getElementById("checkout-payment")?.scrollIntoView({ block: "center" });
-      return;
+      return false;
     }
+    return true;
+  }
 
+  // Places the order (stock is reserved, the coupon used) and returns it
+  async function createShopOrder() {
     const shippingAddress = {
       fullName: form.fullName.trim(),
       phone: form.phone.trim(),
@@ -223,52 +243,115 @@ export default function CheckoutPage() {
       country: form.country.trim(),
     };
 
-    setPlacing(true);
-    try {
-      const res = await api.post("/api/orders", {
-        items: lines,
-        shippingAddress,
-        paymentMethod: method,
-        notes: form.notes.trim() || undefined,
-        couponCode: couponCode || undefined,
-        currency: currencyCode,
-      });
-      if (welcome && couponCode === welcome.code) markWelcomeUsed(); // not tried again on this device
-      if (saveAddress) {
-        const { address, ...rest } = shippingAddress;
-        api.patch("/api/auth/me", { address: { ...rest, street: address } })
-          .then((r) => updateUser(r.data.user))
-          .catch(() => {});
-      }
-      clearCart();
-      if (isOnlineMethod(method)) {
-        // Straight on to the payment page; if it can't open, the order page offers "Pay now"
-        try {
-          await startOnlinePayment(res.data._id);
-          return; // the browser is leaving
-        } catch (err) {
-          toast.error(getErrorMessage(err));
-        }
-      }
-      navigate(`/orders/${res.data._id}?placed=1`, { replace: true });
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-      // Stock or prices may have changed: show the current state
-      refresh().catch(() => {});
-      setPlacing(false);
+    const res = await api.post("/api/orders", {
+      items: lines,
+      shippingAddress,
+      paymentMethod: method,
+      notes: form.notes.trim() || undefined,
+      couponCode: couponCode || undefined,
+      currency: orderCurrency,
+    });
+    if (welcome && couponCode === welcome.code) markWelcomeUsed(); // not tried again on this device
+    if (saveAddress) {
+      const { address, ...rest } = shippingAddress;
+      api.patch("/api/auth/me", { address: { ...rest, street: address } })
+        .then((r) => updateUser(r.data.user))
+        .catch(() => {});
     }
+    return res.data;
   }
 
-  // Online methods are charged in the currency shown at checkout; some providers don't take
-  // every currency
-  const chargeCurrency = quote?.display?.code || (quote ? BASE_CURRENCY : currencyCode);
-  const methods = (payments?.methods || []).filter((m) => !isOnlineMethod(m.id) || takesCurrency(m, chargeCurrency));
+  // The order could not be placed: stock or prices may have changed, show the current state
+  function orderFailed(message) {
+    toast.error(message);
+    refresh().catch(() => {});
+    setPlacing(false);
+  }
+
+  async function placeOrder(e) {
+    e.preventDefault();
+    if (!readyToOrder()) return;
+    setPlacing(true);
+    let order;
+    try {
+      order = await createShopOrder();
+    } catch (err) {
+      orderFailed(getErrorMessage(err));
+      return;
+    }
+    clearCart();
+    if (isOnlineMethod(method)) {
+      // Straight on to the payment page; if it can't open, the order page offers "Pay now"
+      try {
+        await startOnlinePayment(order._id);
+        return; // the browser is leaving
+      } catch (err) {
+        toast.error(getErrorMessage(err));
+      }
+    }
+    navigate(`/orders/${order._id}?placed=1`, { replace: true });
+  }
+
+  // The PayPal button: its click places the order (its label says "Buy now", § 312j BGB) and
+  // PayPal opens in a window over the shop. Afterwards the order page has the server check
+  // and capture the payment, as after PayPal's own page; when the window is closed or PayPal
+  // fails, the order page offers to pay again.
+  const paypalOrder = useRef(null); // the order placed with the button
+  const paypalFailure = useRef(null); // why createOrder failed (PayPal passes on its own error)
+  const toOrderPage = (query) => {
+    if (!paypalOrder.current) { // closed before the order was placed: nothing happened
+      setPlacing(false);
+      return;
+    }
+    clearCart();
+    navigate(`/orders/${paypalOrder.current._id}?${query}`, { replace: true });
+  };
+  const paypalHandlers = {
+    onClick: () => !placing && readyToOrder(),
+    createOrder: async () => {
+      paypalFailure.current = null;
+      paypalOrder.current = null;
+      setPlacing(true);
+      try {
+        paypalOrder.current = await createShopOrder();
+        const reference = await startPayPalCheckout(paypalOrder.current._id);
+        if (!reference) throw Object.assign(new Error("Nothing to pay"), { nothingToPay: true });
+        return reference;
+      } catch (err) {
+        paypalFailure.current = err;
+        throw err;
+      }
+    },
+    onApprove: () => toOrderPage("placed=1&payment=return"),
+    onCancel: () => toOrderPage("placed=1&payment=cancelled"),
+    onError: (err) => {
+      const failure = paypalFailure.current || err;
+      const message = failure?.isAxiosError ? getErrorMessage(failure) : t("payment.paypalError");
+      if (!paypalOrder.current) {
+        orderFailed(message);
+        return;
+      }
+      // The order is placed; nothing to pay (a total of 0) needs no message
+      if (failure?.nothingToPay) {
+        toOrderPage("placed=1&payment=return");
+        return;
+      }
+      toast.error(message);
+      toOrderPage("placed=1");
+    },
+  };
+
   const methodIds = methods.map((m) => m.id).join(",");
   useEffect(() => {
     if (!methodIds) return;
     if (!method || !methodIds.split(",").includes(method)) setMethod(methodIds.split(",")[0]);
   }, [methodIds, method]);
   const online = isOnlineMethod(method);
+  // PayPal's own button replaces "Place order" (needs the Client ID, from a current API). It
+  // charges in the currency of the server's quote, which the order is placed in (while the
+  // quote for another currency is on its way: in the currency asked for)
+  const paypalButton = chosen?.id === "paypal" && chosen.clientId ? chosen : null;
+  const chargeCurrency = quote && quotedIn === orderCurrency ? quote.display?.code || BASE_CURRENCY : orderCurrency;
   const [deliveryMin, deliveryMax] = [settings.product?.deliveryMin ?? 7, settings.product?.deliveryMax ?? 21];
 
   const unavailableCount = items.length - buyable.length;
@@ -396,6 +479,7 @@ export default function CheckoutPage() {
                     const Icon = METHOD_ICONS[m.id] || CreditCard;
                     const key = methodKey(m.id);
                     const selected = method === m.id;
+                    const paidIn = payCurrency(m);
                     return (
                       <label key={m.id} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-colors ${selected ? "border-primary-300 bg-primary-50/50" : "border-slate-200 hover:border-slate-300"}`}>
                         <input type="radio" name="payment" value={m.id} checked={selected} onChange={() => setMethod(m.id)} className="accent-primary" />
@@ -406,6 +490,11 @@ export default function CheckoutPage() {
                             {m.test && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-800">{t("payment.testMode")}</span>}
                           </strong>
                           <span className="text-xs text-slate-500">{t(`payment.hints.${key}`)}</span>
+                          {paidIn !== currencyCode && (
+                            <span className="mt-1 block text-xs font-semibold text-amber-800">
+                              {t("checkout.paidIn", { method: t(`payment.methods.${key}`), from: currencyCode, to: paidIn })}
+                            </span>
+                          )}
                         </span>
                       </label>
                     );
@@ -548,9 +637,27 @@ export default function CheckoutPage() {
               />
             </p>
             {/* § 312j BGB: the button that places the order says only that it costs money */}
-            <button type="submit" disabled={placing || quoting || !quote?.ok || lines.length === 0 || !method} className="btn-primary mt-4 w-full py-3.5">
-              {placing ? <><Loader2 size={17} className="animate-spin" aria-hidden="true" /> {online ? t("checkout.toPayment") : t("checkout.placing")}</> : <>{t("checkout.placeOrder")} <ChevronRight size={17} aria-hidden="true" /></>}
-            </button>
+            {(() => {
+              const submit = (
+                <button type="submit" disabled={placing || quoting || !quote?.ok || lines.length === 0 || !method} className="btn-primary mt-4 w-full py-3.5">
+                  {placing ? <><Loader2 size={17} className="animate-spin" aria-hidden="true" /> {online ? t("checkout.toPayment") : t("checkout.placing")}</> : <>{t("checkout.placeOrder")} <ChevronRight size={17} aria-hidden="true" /></>}
+                </button>
+              );
+              if (!paypalButton) return submit;
+              return (
+                <PayPalButton
+                  clientId={paypalButton.clientId}
+                  currency={chargeCurrency}
+                  lang={lang}
+                  label="buynow"
+                  disabled={placing || quoting || !quote?.ok || lines.length === 0}
+                  loadingText={t("checkout.loadingMethods")}
+                  before={<p className="mb-3 mt-4 text-xs leading-5 text-slate-600">{t("checkout.paypalHint")}</p>}
+                  fallback={submit}
+                  {...paypalHandlers}
+                />
+              );
+            })()}
             {method && (
               <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-slate-400">
                 <LockKeyhole size={14} className="shrink-0" aria-hidden="true" /> {t(`checkout.after.${methodKey(method)}`)}

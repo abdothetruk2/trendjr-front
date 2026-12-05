@@ -9,6 +9,10 @@ export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000')
 const api = axios.create({
     baseURL: API_URL,
     timeout: 15000, // a hung request should end in an error, not an endless loader
+    // fetch() costs the page much less time per request than XMLHttpRequest (the fallback)
+    adapter: ['fetch', 'xhr'],
+    // Sign-in uses the Authorization header, not cookies: no XSRF cookie to read per request
+    withXSRFToken: false,
 });
 
 // Send the signed-in user's token with every request (protected routes need it)
@@ -38,7 +42,7 @@ api.interceptors.response.use(
 // Readable message for a failed request (the backend sends { message }), in the visitor's language
 export function getErrorMessage(error) {
     if (error?.response?.data?.message) return translateServerMessage(error.response.data.message);
-    if (error?.code === 'ECONNABORTED') return i18n.t('errors.timeout');
+    if (error?.code === 'ECONNABORTED' || error?.code === 'ETIMEDOUT') return i18n.t('errors.timeout');
     if (!error?.response) return i18n.t('errors.offline');
     return i18n.t('errors.requestFailed', { status: error.response.status });
 }

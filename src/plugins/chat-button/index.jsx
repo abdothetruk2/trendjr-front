@@ -49,7 +49,7 @@ export default {
   title: 'Chat button',
   description: 'A floating button that opens a WhatsApp chat with the store (or any chat link).',
   version: '1.1.0',
-  author: 'Trend Jr',
+  author: 'trend gr',
   // On by default: it shows as soon as a WhatsApp number is entered (Store info or here)
   enabledByDefault: true,
   settings: [

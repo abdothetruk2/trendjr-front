@@ -85,7 +85,7 @@ export default function CategoryStrip({
                 <div
                     ref={scroller}
                     onScroll={updateEdges}
-                    className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2.5 snap-x scroll-px-4"
+                    className={`flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2.5 snap-x scroll-px-4 ${loading ? 'animate-pulse' : ''}`}
                     style={fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined}
                     role="toolbar"
                     aria-label={t('categories.filter')}
@@ -96,7 +96,7 @@ export default function CategoryStrip({
                         Array.from({ length: 8 }, (_, i) => (
                             <div
                                 key={i}
-                                className={`h-7 sm:h-8 shrink-0 rounded-full bg-slate-200 animate-pulse ${i === 0 ? 'w-12' : 'w-28'}`}
+                                className={`h-7 sm:h-8 shrink-0 rounded-full bg-slate-200 ${i === 0 ? 'w-12' : 'w-28'}`}
                                 aria-hidden="true"
                             />
                         ))

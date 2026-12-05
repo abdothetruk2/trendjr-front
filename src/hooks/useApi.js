@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { startTransition, useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import api, { getErrorMessage } from '../services/api';
 
@@ -6,6 +6,8 @@ import api, { getErrorMessage } from '../services/api';
 // `total` comes from the X-Total-Count header of paginated lists (null otherwise).
 // The request is cancelled if the component unmounts or the path changes.
 // A falsy path means "nothing to load (yet)".
+// The answer is shown as a transition: React renders it in small steps, so a long list
+// never holds up the page.
 export default function useApi(path) {
     const [state, setState] = useState({ data: null, total: null, loading: Boolean(path), error: '', status: 0 });
     const [attempt, setAttempt] = useState(0);
@@ -21,17 +23,17 @@ export default function useApi(path) {
         api.get(path, { signal: controller.signal })
             .then((res) => {
                 const total = Number(res.headers['x-total-count']);
-                setState({
+                startTransition(() => setState({
                     data: res.data,
                     total: res.headers['x-total-count'] != null && Number.isFinite(total) ? total : null,
                     loading: false,
                     error: '',
                     status: res.status,
-                });
+                }));
             })
             .catch((err) => {
                 if (axios.isCancel(err)) return; // path changed or component unmounted
-                setState({ data: null, total: null, loading: false, error: getErrorMessage(err), status: err.response?.status || 0 });
+                startTransition(() => setState({ data: null, total: null, loading: false, error: getErrorMessage(err), status: err.response?.status || 0 }));
             });
 
         return () => controller.abort();

@@ -127,7 +127,7 @@ export default function ProductGrid({
   const gridClass = `grid ${phoneCols} gap-3 sm:gap-4`;
 
   return (
-    <section id={id} className={`${embedded ? '' : 'container-page '}py-5 scroll-mt-24 min-w-0`}>
+    <section id={id} className={`${embedded ? '' : 'container-page render-later '}py-5 scroll-mt-24 min-w-0`}>
       {title && <SectionHeader eyebrow={eyebrow} title={title} id={`${id}-title`} />}
 
       {/* Control Toolbar */}

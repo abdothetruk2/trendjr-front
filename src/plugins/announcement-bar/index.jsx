@@ -37,7 +37,7 @@ export default {
   title: 'Announcement bar',
   description: 'A colored message strip above the store header, with an optional link.',
   version: '1.0.0',
-  author: 'Trend Jr',
+  author: 'trend gr',
   enabledByDefault: false,
   settings: [
     { key: 'text', label: 'Message', type: 'text', default: 'Free shipping on every order this week!' },

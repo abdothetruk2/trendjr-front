@@ -25,9 +25,9 @@ const MENU_LABEL = { en: 'Gift card', de: 'Geschenkkarte', ar: 'بطاقة ال�
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
-// Another dialog, an open drawer, the first-visit splash screen or the cookie consent message
+// Another dialog, an open drawer or the cookie consent message
 // (Google's, see utils/adsense.js): wait until it is gone instead of covering it
-const OTHER_LAYERS = '[aria-modal="true"]:not([inert]), .trend-loader-wrapper, .fc-consent-root';
+const OTHER_LAYERS = '[aria-modal="true"]:not([inert]), .fc-consent-root';
 function somethingOnTop() {
   if (document.body.style.overflow === 'hidden') return true;
   return [...document.querySelectorAll(OTHER_LAYERS)].some((el) => el.getClientRects().length > 0);
@@ -335,7 +335,7 @@ export default definePlugin({
   title: 'Gift card (welcome popup)',
   description: 'A popup with coupon tickets to collect, a countdown and a row of deals. Set it up under Admin > Gift card: coupons, deals, who sees it, where, when and how often.',
   version: '2.0.0',
-  author: 'Trend Jr',
+  author: 'trend gr',
   enabledByDefault: false,
   // The settings and rules are edited on the plugin's own page (Admin > Gift card); their
   // defaults are in rules.js (normalizeConfig), read by both the popup and that page.

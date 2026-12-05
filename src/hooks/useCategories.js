@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { startTransition, useCallback, useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../services/api';
 
 // The store's categories (with product counts), loaded once and shared by every
@@ -35,9 +35,10 @@ export default function useCategories() {
     }
     let alive = true;
     setState((prev) => ({ ...prev, loading: true, error: '' }));
+    // (shown as a transition, like useApi's answers)
     load()
-      .then((data) => { if (alive) setState({ data, loading: false, error: '' }); })
-      .catch((err) => { if (alive) setState({ data: null, loading: false, error: getErrorMessage(err) }); });
+      .then((data) => { if (alive) startTransition(() => setState({ data, loading: false, error: '' })); })
+      .catch((err) => { if (alive) startTransition(() => setState({ data: null, loading: false, error: getErrorMessage(err) })); });
     return () => { alive = false; };
   }, [attempt]);
 

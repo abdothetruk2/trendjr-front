@@ -68,9 +68,25 @@ function applyRates(data) {
   set(patch);
 }
 
+// The rates request index.html starts on a first visit, while the app's code downloads
+// (a response can be read once, so only the first caller gets it)
+function earlyRates(timeout) {
+  const early = typeof window !== 'undefined' ? window.__trendjrRates : null;
+  if (!early) return null;
+  window.__trendjrRates = null;
+  let timer;
+  return Promise.race([
+    early.then((res) => {
+      if (!res?.ok) throw new Error(`HTTP ${res?.status}`);
+      return res.json();
+    }),
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), timeout); }),
+  ]).finally(() => clearTimeout(timer));
+}
+
 async function loadRates(timeout) {
   try {
-    const data = await getJson('/api/currency', timeout);
+    const data = await (earlyRates(timeout) || getJson('/api/currency', timeout));
     applyRates(data);
     writeJson(RATES_KEY, { base: data.base, rates: data.rates, currencies: data.currencies, default: data.default, updatedAt: data.updatedAt, savedAt: Date.now() });
   } catch {

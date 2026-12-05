@@ -21,7 +21,7 @@
  },
  "header": {
   "openMenu": "Ouvrir le menu",
-  "homeLink": "Accueil Trend Jr",
+  "homeLink": "Accueil trend gr",
   "tagline": "Marché direct",
   "searchPlaceholder": "Rechercher gadgets, beauté, bijoux, promos...",
   "searchLabel": "Rechercher des produits",
@@ -56,7 +56,7 @@
   "help": "Aide",
   "trackOrder": "Suivre ma commande",
   "helpCenter": "Centre d'aide",
-  "sell": "Vendre sur Trend Jr"
+  "sell": "Vendre sur trend gr"
  },
  "footer": {
   "allProducts": "Tous les produits",
@@ -71,14 +71,14 @@
   "newsletterDone": "Merci ! Vous êtes inscrit(e).",
   "newsletterLabel": "Recevez chaque semaine les nouveautés et des codes exclusifs",
   "join": "S'inscrire",
-  "aboutUs": "À propos de Trend Jr",
+  "aboutUs": "À propos de trend gr",
   "contactUs": "Nous contacter",
   "createAccount": "Créer un compte",
-  "about": "Trend Jr vous propose gadgets tendance, accessoires beauté, bijoux, accessoires et essentiels de la maison à des prix clairs, avec livraison gratuite et paiement à la livraison.",
+  "about": "trend gr vous propose gadgets tendance, accessoires beauté, bijoux, accessoires et essentiels de la maison à des prix clairs, avec livraison gratuite et paiement à la livraison.",
   "shop": "Boutique",
   "customerCare": "Service client",
   "companyAccount": "Entreprise et compte",
-  "copyright": "© {{year}} Trend Jr Commerce. Tous droits réservés.",
+  "copyright": "© {{year}} trend gr Commerce. Tous droits réservés.",
   "paymentDelivery": "Paiement et livraison",
   "cod": "Paiement à la livraison",
   "freeShipping": "Livraison gratuite",
@@ -99,7 +99,7 @@
   "helpFaq": "Aide et FAQ",
   "title": "Menu",
   "close": "Fermer le menu",
-  "welcome": "Bienvenue sur Trend Jr",
+  "welcome": "Bienvenue sur trend gr",
   "welcomeText": "Connectez-vous pour suivre vos commandes et garder vos favoris.",
   "browse": "Parcourir",
   "yourAccount": "Votre compte"
@@ -180,11 +180,11 @@
   "onlyLeftInStock_many": "Plus que {{count}} en stock"
  },
  "seo": {
-  "defaultTitle": "Trend Jr | Achat en ligne direct : high-tech, mode et maison",
-  "defaultDescription": "Gadgets tendance, accessoires beauté, bijoux, accessoires et essentiels de la maison chez Trend Jr. Prix clairs, livraison gratuite et paiement à la livraison."
+  "defaultTitle": "trend gr | Achat en ligne direct : high-tech, mode et maison",
+  "defaultDescription": "Gadgets tendance, accessoires beauté, bijoux, accessoires et essentiels de la maison chez trend gr. Prix clairs, livraison gratuite et paiement à la livraison."
  },
  "hero": {
-  "srTitle": "Trend Jr : les dernières tendances, toutes au même endroit",
+  "srTitle": "trend gr : les dernières tendances, toutes au même endroit",
   "badge": "Les derniers produits tendance",
   "subtitle": "Toutes les nouveautés au même endroit",
   "shopNow": "Acheter maintenant",
@@ -210,7 +210,7 @@
   }
  },
  "trust": {
-  "eyebrow": "Pourquoi choisir Trend Jr ?",
+  "eyebrow": "Pourquoi choisir trend gr ?",
   "title": "De l'usine à votre porte — en toute transparence",
   "text": "Livraison mondiale en 7 à 21 jours en moyenne, avec suivi du colis de bout en bout.",
   "delivery": {
@@ -425,7 +425,7 @@
   "title": "Tous les produits",
   "eyebrow": "Découvrez de bonnes trouvailles",
   "text": "Parcourez notre sélection d'essentiels du quotidien, de trouvailles tendance et de produits qui valent le coup.",
-  "metaDescription": "Tous les produits Trend Jr : gadgets, accessoires beauté, bijoux, accessoires et essentiels de la maison, avec livraison gratuite et paiement à la livraison."
+  "metaDescription": "Tous les produits trend gr : gadgets, accessoires beauté, bijoux, accessoires et essentiels de la maison, avec livraison gratuite et paiement à la livraison."
  },
  "categoryPage": {
   "notFound": "Catégorie introuvable",
@@ -433,7 +433,7 @@
   "notFoundText": "Elle a peut-être été supprimée ou le lien est incorrect.",
   "browseAll": "Voir tous les produits",
   "eyebrow": "Explorer la collection",
-  "metaDescription": "Achetez {{name}} chez Trend Jr : prix clairs, livraison gratuite et paiement à la livraison."
+  "metaDescription": "Achetez {{name}} chez trend gr : prix clairs, livraison gratuite et paiement à la livraison."
  },
  "search": {
   "metaTitle": "Recherche : {{q}}",
@@ -574,7 +574,7 @@
    "product": "Question sur un produit",
    "shipping": "Livraison",
    "returns": "Retours et remboursements",
-   "selling": "Vendre sur Trend Jr",
+   "selling": "Vendre sur trend gr",
    "other": "Autre"
   }
  },
@@ -732,6 +732,8 @@
   "legalNotice": "En passant commande, vous acceptez nos <terms>conditions générales de vente</terms>. Veuillez consulter notre <privacy>politique de confidentialité</privacy> et notre <withdrawal>politique de rétractation</withdrawal>.",
   "placeOrder": "Commander avec obligation de paiement",
   "toPayment": "Ouverture de la page de paiement…",
+  "paypalHint": "En cliquant sur le bouton PayPal, vous passez commande avec obligation de paiement. PayPal s'ouvre dans une fenêtre, vous restez sur la boutique.",
+  "paidIn": "{{method}} n'accepte pas les paiements en {{from}} : vous payez en {{to}}.",
   "after": {
    "cash": "Vous payez en espèces à la livraison.",
    "card": "Vous payez par carte.",
@@ -920,7 +922,8 @@
    "mollie": "iDEAL · Klarna · plus",
    "other": "Autre"
   },
-  "testMode": "Mode test"
+  "testMode": "Mode test",
+  "paypalError": "Impossible d'ouvrir PayPal. Veuillez réessayer."
  },
  "withdrawal": {
   "intro": "Remplissez les informations ci-dessous et cliquez sur « Confirmer la rétractation ». Aucun motif n'est nécessaire.",

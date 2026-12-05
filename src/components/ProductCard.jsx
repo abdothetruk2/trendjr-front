@@ -335,21 +335,22 @@ export default function ProductCard({
 
 }
 
-// Placeholder with the same layout as a product card (used while products load)
+// Placeholder with the same layout as a product card (used while products load). One
+// pulse for the whole card: every animated element costs the browser work of its own.
 export function ProductCardSkeleton() {
   const { settings } = useSiteSettings();
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden flex flex-col" aria-hidden="true">
-      <div className={`${RATIOS[settings.product.cardRatio] || RATIOS.square} bg-slate-200 animate-pulse`} />
+    <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden flex flex-col animate-pulse" aria-hidden="true">
+      <div className={`${RATIOS[settings.product.cardRatio] || RATIOS.square} bg-slate-200`} />
       <div className="p-3 sm:p-3.5 flex-1 flex flex-col">
-        <div className="h-2.5 w-1/3 rounded bg-slate-200 animate-pulse" />
+        <div className="h-2.5 w-1/3 rounded bg-slate-200" />
         <div className="mt-2 space-y-2">
-          <div className="h-3.5 w-11/12 rounded bg-slate-200 animate-pulse" />
-          <div className="h-3.5 w-2/3 rounded bg-slate-200 animate-pulse" />
+          <div className="h-3.5 w-11/12 rounded bg-slate-200" />
+          <div className="h-3.5 w-2/3 rounded bg-slate-200" />
         </div>
         <div className="mt-auto pt-3">
-          <div className="h-6 w-20 rounded bg-slate-200 animate-pulse" />
-          <div className="mt-3 h-9 w-full rounded-xl bg-slate-200 animate-pulse" />
+          <div className="h-6 w-20 rounded bg-slate-200" />
+          <div className="mt-3 h-9 w-full rounded-xl bg-slate-200" />
         </div>
       </div>
     </div>

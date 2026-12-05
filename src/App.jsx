@@ -23,6 +23,7 @@ import useLanguage from './i18n/useLanguage';
 import { PluginSlot, PluginPage, PLUGIN_ROUTES } from './plugins';
 import WelcomeCoupon from './components/WelcomeCoupon';
 import { useAdSense } from './utils/adsense';
+import { afterFirstInteraction } from './utils/welcomeCoupon';
 
 // The homepage is part of the main bundle; every other page is downloaded when
 // it's first opened (the common ones are fetched in the background, see below).
@@ -88,16 +89,20 @@ const AdminIntegrationsPage = lazyPage(() => import('../pages/admin/AdminIntegra
 const AdminLocalizationPage = lazyPage(() => import('../pages/admin/AdminLocalizationPage'));
 const AdminPaymentsPage = lazyPage(() => import('../pages/admin/AdminPaymentsPage'));
 
-// Once the first page is up, fetch the pages people open most, so going there is instant
+// Once the visitor scrolls or taps (and the browser is idle), fetch the pages people open
+// most, so going there is instant. Not before: the first page has the bandwidth to itself.
 function usePreloadCommonPages() {
   useEffect(() => {
     const run = () => Object.values(load).forEach((fetchPage) => fetchPage().catch(() => {}));
-    if ('requestIdleCallback' in window) {
-      const id = window.requestIdleCallback(run, { timeout: 5000 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const timer = setTimeout(run, 3000);
-    return () => clearTimeout(timer);
+    const idle = 'requestIdleCallback' in window;
+    let id = null;
+    const cancelWait = afterFirstInteraction(() => {
+      id = idle ? window.requestIdleCallback(run, { timeout: 3000 }) : setTimeout(run, 1000);
+    });
+    return () => {
+      cancelWait();
+      if (id !== null) (idle ? window.cancelIdleCallback(id) : clearTimeout(id));
+    };
   }, []);
 }
 

@@ -193,15 +193,16 @@ function DealCard({ product }) {
   );
 }
 
+// (one pulse per card, like ProductCardSkeleton)
 function DealSkeleton() {
   return (
-    <div className="rounded-2xl border border-slate-100 bg-white overflow-hidden">
-      <div className="aspect-square bg-slate-200 animate-pulse" />
+    <div className="rounded-2xl border border-slate-100 bg-white overflow-hidden animate-pulse">
+      <div className="aspect-square bg-slate-200" />
       <div className="p-3 space-y-2">
-        <div className="h-3 w-11/12 rounded bg-slate-200 animate-pulse" />
-        <div className="h-3 w-2/3 rounded bg-slate-200 animate-pulse" />
-        <div className="h-4 w-1/2 rounded bg-slate-200 animate-pulse" />
-        <div className="h-7 w-full rounded-lg bg-slate-200 animate-pulse" />
+        <div className="h-3 w-11/12 rounded bg-slate-200" />
+        <div className="h-3 w-2/3 rounded bg-slate-200" />
+        <div className="h-4 w-1/2 rounded bg-slate-200" />
+        <div className="h-7 w-full rounded-lg bg-slate-200" />
       </div>
     </div>
   );

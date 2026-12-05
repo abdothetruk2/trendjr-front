@@ -12,7 +12,7 @@ import { getImageUrl, getText } from "../utils/product";
 // Admin > Appearance > Texts (hero.address, hero.features.*). The picture is shown whole
 // (nothing is cut off) and the banner is kept narrower than the page on big screens.
 const BANNER = { width: 1744, height: 504, src: "/banner.jpg" };
-// Also preloaded by index.html on the homepage (keep both the same)
+// Also used by the homepage outline in index.html (keep both the same)
 // (the width of .container-page minus its padding)
 const BANNER_SRCSET = "/banner-720.webp 720w, /banner-900.webp 900w, /banner-1240.webp 1240w, /banner.webp 1744w";
 const BANNER_SIZES = "(min-width: 1536px) 1392px, (min-width: 1280px) 1232px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)";
@@ -82,7 +82,8 @@ function DefaultBanner({ onShopNow }) {
               <Icon className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
               <span className="min-w-0">
                 <span className="block font-bold">{t(`hero.features.${key}.title`)}</span>
-                {t(`hero.features.${key}.subtitle`) && <span className="block text-[11px] font-semibold text-slate-500 sm:text-xs">{t(`hero.features.${key}.subtitle`)}</span>}
+                {/* (an empty subtitle counts as missing for i18next, which would show its key) */}
+                {t(`hero.features.${key}.subtitle`, { defaultValue: '' }) && <span className="block text-[11px] font-semibold text-slate-500 sm:text-xs">{t(`hero.features.${key}.subtitle`)}</span>}
               </span>
             </Link>
           ))}

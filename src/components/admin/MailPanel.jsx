@@ -106,7 +106,7 @@ export default function MailPanel({ mail, saved, status, storeEmail = "", storeN
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label={t("integrations.mail.fromName")}>
-                <input value={mail.fromName || ""} onChange={(e) => set({ fromName: e.target.value })} maxLength={100} placeholder={storeName || "Trend Jr"} className="input" />
+                <input value={mail.fromName || ""} onChange={(e) => set({ fromName: e.target.value })} maxLength={100} placeholder={storeName || "trend gr"} className="input" />
               </Field>
               <Field label={t("integrations.mail.replyTo")} hint={storeDefault} error={emailError(mail.replyTo)}>
                 <input type="email" value={mail.replyTo || ""} onChange={(e) => set({ replyTo: e.target.value.trim() })} dir="ltr" maxLength={200} placeholder={storeEmail} className="input" />

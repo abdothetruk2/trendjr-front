@@ -5,10 +5,10 @@ const env = import.meta.env;
 const clean = (value) => (typeof value === 'string' ? value.trim() : '');
 
 export const SITE = {
-  name: 'Trend Jr',
+  name: 'trend gr',
   tagline: 'Direct online shopping for tech, beauty, fashion & home',
   description:
-    'Shop trending gadgets, beauty tools, jewelry, accessories and home essentials at Trend Jr. Clear prices, free shipping and cash on delivery.',
+    'Shop trending gadgets, beauty tools, jewelry, accessories and home essentials at trend gr. Clear prices, free shipping and cash on delivery.',
   // Public address of the storefront, used for canonical links, sharing and the sitemap
   url: (clean(env.VITE_SITE_URL) || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/+$/, ''),
   currency: clean(env.VITE_CURRENCY) || 'USD',

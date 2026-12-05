@@ -29,9 +29,9 @@ const QUIET_PAGES = /^\/(admin|checkout|cart|orders|login|register|profile|priva
 const DELAY_MS = 6000;
 const SCROLL_SHARE = 0.25;
 
-// Another dialog, an open drawer, the first-visit splash screen or the cookie consent message:
+// Another dialog, an open drawer or the cookie consent message:
 // wait until it is gone instead of covering it
-const OTHER_LAYERS = '[aria-modal="true"]:not([inert]), .trend-loader-wrapper, .fc-consent-root';
+const OTHER_LAYERS = '[aria-modal="true"]:not([inert]), .fc-consent-root';
 function somethingOnTop() {
   if (document.body.style.overflow === 'hidden') return true;
   return [...document.querySelectorAll(OTHER_LAYERS)].some((el) => el.getClientRects().length > 0);

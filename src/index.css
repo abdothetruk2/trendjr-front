@@ -5,7 +5,7 @@
 ============================== */
 
 @theme {
-  /* Primary - TREND JR purple (logo / hero). 600-900 follow the hero's purples. */
+  /* Primary - trend gr purple (logo / hero). 600-900 follow the hero's purples. */
   --color-primary: var(--color-primary-500);
   --color-primary-50: rgb(250 245 253);
   --color-primary-100: rgb(243 231 250);
@@ -50,7 +50,6 @@
    60   drawer backdrop      61  drawer panel (side menu, categories, admin menu)
    70   dialogs (Quick View, confirmations, admin forms)
    80   notifications (toasts, "Added to cart")
-   9999 first-visit splash screen
 ============================== */
 
 /* ==============================
@@ -80,6 +79,15 @@
 
   .container-page {
     @apply max-w-7xl mx-auto px-4 sm:px-6 2xl:max-w-[90rem];
+  }
+
+  /* A long section further down the page: the browser lays it out and paints it only when
+     it comes near the screen, not with the first page (once shown, it keeps its real size).
+     Its contents are clipped to it, and position: fixed inside it would follow it: dialogs
+     and drawers are rendered in <body> (createPortal). */
+  .render-later {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
   }
 
   .card {

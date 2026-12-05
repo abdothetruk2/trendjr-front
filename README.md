@@ -1,4 +1,4 @@
-# Trend Jr — Marketplace Frontend (React + Vite + Tailwind CSS)
+# trend gr — Marketplace Frontend (React + Vite + Tailwind CSS)
 
 A modern, responsive e-commerce marketplace storefront built in **JavaScript (JSX)** with **React 18**, **Vite**, **Tailwind CSS**, and **Lucide React** icons.
 

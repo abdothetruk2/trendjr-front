@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Clock, CreditCard, FileX2, Info, Landmark, Loader2, MapPin, PartyPopper, RotateCw, StickyNote, TicketPercent, Wallet, XCircle } from "lucide-react";
 import api, { getErrorMessage } from "../src/services/api";
@@ -14,7 +14,8 @@ import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta } from "../src/i18n/seo";
 import { statusLabel } from "../src/components/StatusBadge";
 import { PluginSlot } from "../src/plugins";
-import { usePaymentOptions, isOnlineMethod, takesCurrency, methodKey, startOnlinePayment, verifyPayment } from "../src/utils/payments";
+import { usePaymentOptions, isOnlineMethod, takesCurrency, methodKey, startOnlinePayment, startPayPalCheckout, verifyPayment } from "../src/utils/payments";
+import PayPalButton from "../src/components/PayPalButton";
 import { BASE_CURRENCY } from "../src/currency";
 
 const STEPS = ["pending", "confirmed", "processing", "shipped", "delivered"].map((status) => ({ status }));
@@ -24,12 +25,18 @@ const WITHDRAWABLE = ["processing", "shipped", "delivered"];
 
 // An online payment that hasn't gone through: pay now (again), or with another provider.
 // Unpaid orders are cancelled after the hold time (Admin > Payments).
-function PayNow({ order, options }) {
-  const { t } = useLanguage();
+// A PayPal order gets PayPal's own button (PayPal opens in a window); onPaid has the page
+// check the payment afterwards.
+function PayNow({ order, options, onPaid }) {
+  const { t, lang } = useLanguage();
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const currency = order.currency?.code || BASE_CURRENCY;
   const others = (options?.methods || []).filter((m) => isOnlineMethod(m.id) && m.id !== order.paymentMethod && takesCurrency(m, currency));
+  const paypal = order.paymentMethod === "paypal"
+    ? (options?.methods || []).find((m) => m.id === "paypal" && m.clientId && takesCurrency(m, currency))
+    : null;
+  const nothingToPay = useRef(false);
   const hold = options?.holdMinutes || 0;
   const since = Math.max(new Date(order.createdAt).getTime(), new Date(order.payment?.startedAt || 0).getTime());
   const deadline = hold > 0 ? new Date(since + hold * 60000) : null;
@@ -52,10 +59,40 @@ function PayNow({ order, options }) {
       {deadline && deadline > new Date() && (
         <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500"><Clock className="h-3.5 w-3.5" aria-hidden="true" /> {t("orderDetail.payBy", { time: formatDateTime(deadline) })}</p>
       )}
-      <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" onClick={() => pay()} disabled={Boolean(busy)} className="btn-primary">
-          {busy === "same" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />} {t("orderDetail.payNow")}
-        </button>
+      <div className="mt-4 flex flex-wrap items-start gap-2">
+        {(() => {
+          const payNow = (
+            <button type="button" onClick={() => pay()} disabled={Boolean(busy)} className="btn-primary">
+              {busy === "same" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />} {t("orderDetail.payNow")}
+            </button>
+          );
+          if (!paypal) return payNow;
+          return (
+            <div className="w-full sm:w-72">
+              <PayPalButton
+                clientId={paypal.clientId}
+                currency={currency}
+                lang={lang}
+                label="pay"
+                disabled={Boolean(busy)}
+                fallback={payNow}
+                onClick={() => setError("")}
+                createOrder={async () => {
+                  nothingToPay.current = false;
+                  const reference = await startPayPalCheckout(order._id);
+                  if (reference) return reference;
+                  nothingToPay.current = true; // paid meanwhile: the window closes, the page checks
+                  throw new Error("Nothing to pay");
+                }}
+                onApprove={onPaid}
+                onError={(err) => {
+                  if (nothingToPay.current) onPaid();
+                  else setError(err?.isAxiosError ? getErrorMessage(err) : t("payment.paypalError"));
+                }}
+              />
+            </div>
+          );
+        })()}
         {others.map((m) => (
           <button key={m.id} type="button" onClick={() => pay(m.id)} disabled={Boolean(busy)} className="btn-outline">
             {busy === m.id && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />} {t("orderDetail.payWith", { method: t(`payment.methods.${methodKey(m.id)}`) })}
@@ -120,7 +157,9 @@ export default function OrderDetailPage() {
   const { id } = useParams();
   const [params] = useSearchParams();
   const justPlaced = params.get("placed") === "1";
-  const paymentReturn = params.get("payment"); // back from the payment page: return | cancelled
+  // back from the payment page: return | cancelled (or paid with the PayPal button just now)
+  const [paidHere, setPaidHere] = useState(0);
+  const paymentReturn = paidHere ? "return" : params.get("payment");
   const { data, loading, error, status, retry } = useApi(`/api/orders/${encodeURIComponent(id)}`);
   const [updated, setUpdated] = useState(null);
   const [cancelling, setCancelling] = useState(false);
@@ -155,7 +194,7 @@ export default function OrderDetailPage() {
     };
     check();
     return () => { alive = false; clearTimeout(timer); };
-  }, [loadedId, loadedOnline, paymentReturn]);
+  }, [loadedId, loadedOnline, paymentReturn, paidHere]);
   usePageMeta({ title: order?.orderNumber ? t("orderDetail.metaTitle", { number: order.orderNumber }) : t("orders.order") });
 
   async function cancel() {
@@ -332,7 +371,7 @@ export default function OrderDetailPage() {
               <p className="mt-6 flex items-start gap-2 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900" role="status">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {t("orderDetail.processing")}
               </p>
-            ) : !(checking && order.paymentStatus === "pending") && <PayNow order={order} options={paymentOptions} />
+            ) : !(checking && order.paymentStatus === "pending") && <PayNow order={order} options={paymentOptions} onPaid={() => setPaidHere((n) => n + 1)} />
           )}
 
           {order.notes && (

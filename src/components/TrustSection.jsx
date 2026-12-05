@@ -28,7 +28,7 @@ const PILLARS = [
 export default function TrustSection() {
   const { t } = useLanguage();
   return (
-    <section className="container-page py-8">
+    <section className="container-page render-later py-8">
       <div className="card p-6 sm:p-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
           <div>

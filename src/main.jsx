@@ -8,8 +8,10 @@ import { initCurrency } from './currency';
 
 // Render once the visitor's language (and only that language) and currency are known. Both
 // follow the store's choice in Admin > Currency & language (src/settings/cache.js: from the
-// last visit at once, else loaded first).
-Promise.allSettled([i18nReady, initCurrency()]).finally(() => {
+// last visit at once, else loaded first). On the homepage, also once the outline from
+// index.html shows its banner picture: replacing it earlier would only paint the same
+// picture a second time, later.
+Promise.allSettled([i18nReady, initCurrency(), window.__trendjrShellPainted]).finally(() => {
   const language = i18n.resolvedLanguage || i18n.language;
   applyDocumentLanguage(language);
 
@@ -22,9 +24,14 @@ Promise.allSettled([i18nReady, initCurrency()]).finally(() => {
     window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
   }
 
-  ReactDOM.createRoot(document.getElementById('root')).render(
-    <React.StrictMode>
-      <App />
-    </React.StrictMode>
-  );
+  // As a transition, React renders the first page in small steps (the browser can still
+  // answer taps meanwhile) and replaces the homepage outline in one go when it is done
+  const root = ReactDOM.createRoot(document.getElementById('root'));
+  React.startTransition(() => {
+    root.render(
+      <React.StrictMode>
+        <App />
+      </React.StrictMode>
+    );
+  });
 });
