@@ -1,38 +1,60 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { AlertTriangle, Check, ExternalLink, ImageOff, Loader2, Plus, RotateCw, Search, SearchX, X } from 'lucide-react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { AlertTriangle, AppWindow, Check, ChevronDown, ExternalLink, Hand, ImageOff, KeyRound, Loader2, Plus, RotateCw, Search, SearchX, Star } from 'lucide-react';
 import { GoogleLogo } from '../SocialButtonFace';
 import { EmptyState } from './AdminUI';
 import { useToast } from '../../context/ToastContext';
 import useLanguage from '../../i18n/useLanguage';
-import useBodyScrollLock from '../../hooks/useBodyScrollLock';
-import useFocusTrap from '../../hooks/useFocusTrap';
-import { copyFromUrl, isWebUrl } from './ImageField';
+import { copyFromUrl } from './ImageField';
 import { MAX_GALLERY_IMAGES } from './GalleryField';
-import { cleanWords, googleUrl, searchGoogle, searchWordsFor, useGoogleSearchStatus } from './googleSearch';
+import { KEY_SITES, cleanWords, googleUrl, saveSearchKey, searchGoogle, searchWordsFor, useGoogleSearchStatus } from './googleSearch';
+import { onPhotoAdded, setPhotoDragData } from './photoDrop';
 
-// "Find photos on Google" (product form > Images): searches Google Images for the product's
-// name and copies the photos the admin ticks into the store (POST /api/admin/uploads/from-url),
-// like photos from a product page: the main image while there is none, then the gallery.
-// Without a search service (Admin > Sign-in & services), Google Images opens in a new tab and
-// a photo's address can be pasted here.
-//   form          the product form values (name, brand, image, images)
-//   onPhoto(path) one copied photo
-//   onBusy(bool)  true while photos are copied (saving waits)
+// "Find photos on Google" (product form > Images): Google Images results for the product's
+// name, right above the main photo and the gallery. Results come as the admin types. A photo
+// is dragged onto the main photo or the gallery (they copy it into the store, photoDrop.js),
+// or added with its buttons: + (the main photo while there is none, then the gallery) and ★
+// (the main photo). The results come from the search service of Admin > Sign-in & services
+// (Serper.dev or SerpApi); without one, its key can be typed right here, or Google Images opens
+// in a window beside the dashboard and its photos are dragged over from there.
+//   form              the product form values (name, brand, image, images)
+//   onPhoto(path)     a copied photo: the main photo while there is none, then the gallery
+//   onMainPhoto(path) a copied photo for the main photo
+//   onBusy(bool)      true while a photo is copied (saving waits)
 
-// Wide phones and tablets get the on-screen keyboard when a field is focused, so the search
-// box is focused on open only with a mouse or trackpad
-const finePointer = () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(pointer: fine)').matches);
+const LIVE_DELAY_MS = 700; // a pause in typing searches
+const MIN_LIVE_LENGTH = 3; // shorter words only search with Enter
 
-export default function GooglePhotoSearch({ form, onPhoto, onBusy }) {
+// Google Images in a window of its own at the side of the screen, so its photos can be
+// dragged into the dashboard. A link: where pop-up windows are blocked, it opens as a tab.
+function GoogleWindowLink({ words, className, title, children }) {
+  const href = googleUrl(words, 'images');
+  function onClick(e) {
+    const width = Math.min(960, Math.round((window.screen?.availWidth || 1280) / 2));
+    const height = window.screen?.availHeight || 900;
+    const win = window.open(href, 'trendjr-google-images', `popup=yes,width=${width},height=${height},left=0,top=0`);
+    if (!win) return; // blocked: the link opens a tab instead
+    e.preventDefault();
+    try { win.opener = null; } catch { /* nothing to clear */ }
+  }
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClick} className={className} title={title} aria-label={title}>
+      {children}
+    </a>
+  );
+}
+
+export default function GooglePhotoSearch({ form, onPhoto, onMainPhoto, onBusy }) {
   const { t } = useLanguage('admin');
   const [open, setOpen] = useState(false);
+  const [opened, setOpened] = useState(false); // kept once opened, so closing keeps the results
+  const panelId = useId();
   return (
-    <>
+    <div className="space-y-3">
       <button
         type="button"
-        onClick={() => setOpen(true)}
-        aria-haspopup="dialog"
+        onClick={() => { setOpen((v) => !v); setOpened(true); }}
+        aria-expanded={open}
+        aria-controls={panelId}
         className="group flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-amber-50 px-3.5 py-3 text-start shadow-sm transition hover:border-primary-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
       >
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
@@ -42,65 +64,61 @@ export default function GooglePhotoSearch({ form, onPhoto, onBusy }) {
           <span className="block text-sm font-extrabold text-secondary">{t('googlePhotos.button')}</span>
           <span className="mt-0.5 block text-xs text-slate-500">{t('googlePhotos.buttonHint')}</span>
         </span>
-        <Search className="h-4 w-4 shrink-0 text-slate-400 transition-colors group-hover:text-primary-500" aria-hidden="true" />
+        <ChevronDown className={`h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:text-primary-500 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
-      {open && <PhotoDialog form={form} onPhoto={onPhoto} onBusy={onBusy} onClose={() => setOpen(false)} />}
-    </>
+      {opened && (
+        <PhotoSearchPanel id={panelId} hidden={!open} form={form} onPhoto={onPhoto} onMainPhoto={onMainPhoto} onBusy={onBusy} />
+      )}
+    </div>
   );
 }
 
-function PhotoDialog({ form, onPhoto, onBusy, onClose }) {
+function PhotoSearchPanel({ id, hidden, form, onPhoto, onMainPhoto, onBusy }) {
   const { t, lang: uiLang } = useLanguage('admin');
   const toast = useToast();
   const status = useGoogleSearchStatus();
-  const panelRef = useRef(null);
-  const titleId = useId();
-  const descriptionId = useId();
   const searchId = useId();
-  const pasteId = useId();
-  const [start] = useState(() => searchWordsFor(form, uiLang)); // the product's name when the dialog opened
+  const hintId = useId();
+  const [start] = useState(() => searchWordsFor(form, uiLang)); // the product's name when opened
   const [query, setQuery] = useState(start.q);
   const [found, setFound] = useState(null); // { q, page, more, results }
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [picked, setPicked] = useState([]); // photo addresses, in the order they were ticked
-  const [marks, setMarks] = useState({}); // photo address -> "added" | "failed"
+  const [marks, setMarks] = useState({}); // photo address -> "copying" | "added" | "main" | "failed"
   const [broken, setBroken] = useState(() => new Set()); // previews that did not load
-  const [progress, setProgress] = useState(null); // { done, total } while photos are copied
-  const [pasted, setPasted] = useState('');
-  const lastPageRef = useRef(1);
-  // False once the dialog is gone: a late answer must not touch it
+  const requestRef = useRef(null); // the search in progress (AbortController)
+  const lastRef = useRef({ q: '', page: 1 }); // the last search asked for
+  // False once the panel is gone: a late answer must not touch it
   const aliveRef = useRef(true);
   useEffect(() => {
     aliveRef.current = true;
-    return () => { aliveRef.current = false; };
+    return () => {
+      aliveRef.current = false;
+      requestRef.current?.abort();
+    };
   }, []);
 
   const enabled = status?.enabled === true;
-  const busy = progress !== null;
   const words = cleanWords(query);
   const hasMain = Boolean(String(form.image || '').trim());
-  // Room for photos in this product: the main image (if empty) and the gallery
-  const room = (hasMain ? 0 : 1) + Math.max(0, MAX_GALLERY_IMAGES - form.images.length);
+  const canAdd = !hasMain || form.images.length < MAX_GALLERY_IMAGES;
   const results = found?.results || [];
 
-  // Closing in the middle of copying would leave the photos half added
-  const close = () => { if (!busy) onClose(); };
-  useBodyScrollLock(true);
-  useFocusTrap(panelRef, true, close);
-
-  async function search(page = 1, q = words) {
-    if (!enabled || loading || busy) return;
+  // A newer search replaces the one still running (typing on)
+  const search = useCallback(async (q, page = 1) => {
     if (q.length < 2) {
       setError(t('googlePhotos.nameFirst'));
       return;
     }
-    lastPageRef.current = page;
+    requestRef.current?.abort();
+    const controller = new AbortController();
+    requestRef.current = controller;
+    lastRef.current = { q, page };
     setLoading(true);
     setError('');
     try {
-      const data = await searchGoogle({ q, type: 'images', lang: start.lang, page });
-      if (!aliveRef.current) return;
+      const data = await searchGoogle({ q, type: 'images', lang: start.lang, page, signal: controller.signal });
+      if (!aliveRef.current || requestRef.current !== controller) return;
       setFound((prev) => {
         if (page > 1 && prev?.q === q) {
           const known = new Set(prev.results.map((p) => p.imageUrl));
@@ -108,245 +126,103 @@ function PhotoDialog({ form, onPhoto, onBusy, onClose }) {
         }
         return { q, page, more: data.more, results: data.results };
       });
-      if (page === 1) setPicked([]);
     } catch (err) {
-      if (aliveRef.current) setError(err.message);
+      if (err.canceled || !aliveRef.current || requestRef.current !== controller) return;
+      setError(err.message);
     } finally {
-      if (aliveRef.current) setLoading(false);
+      if (aliveRef.current && requestRef.current === controller) {
+        requestRef.current = null;
+        setLoading(false);
+      }
     }
-  }
+  }, [start.lang, t]);
 
-  // Search for the product's name as soon as the search service is known
+  // Live: the product's name at once, then whenever typing pauses
   useEffect(() => {
-    if (enabled && cleanWords(start.q).length >= 2) search(1, cleanWords(start.q));
-  }, [enabled]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!enabled || hidden || words.length < MIN_LIVE_LENGTH || words === lastRef.current.q) return undefined;
+    const timer = setTimeout(() => search(words), lastRef.current.q ? LIVE_DELAY_MS : 0);
+    return () => clearTimeout(timer);
+  }, [enabled, hidden, words, search]);
 
-  function toggle(address) {
-    if (busy) return;
-    if (picked.includes(address)) {
-      setPicked(picked.filter((a) => a !== address));
+  // A result dropped on the main photo or the gallery (they copy it): marked here too
+  useEffect(() => onPhotoAdded((address) => {
+    if (address) setMarks((m) => ({ ...m, [address]: 'added' }));
+  }), []);
+
+  async function add(photo, asMain) {
+    const address = photo.imageUrl;
+    if (marks[address] === 'copying') return;
+    if (!asMain && !canAdd) {
+      toast.error(t('fromPage.noRoom', { max: MAX_GALLERY_IMAGES }));
       return;
     }
-    if (picked.length >= room) return;
-    setPicked([...picked, address]);
-    if (marks[address] === 'failed') {
-      setMarks((m) => {
-        const next = { ...m };
-        delete next[address];
-        return next;
-      });
-    }
-  }
-
-  // Copies photos into the store one by one, in order -> how many were copied
-  async function copy(list, { closeAfter = false } = {}) {
-    if (!list.length || busy) return 0;
-    let copied = 0;
-    let failed = 0;
-    setProgress({ done: 0, total: list.length });
+    setMarks((m) => ({ ...m, [address]: 'copying' }));
     onBusy?.(true);
     try {
-      for (const address of list) {
-        let path = '';
-        try {
-          const result = await copyFromUrl(address, { max: 1 });
-          path = result.uploads[0]?.path || '';
-        } catch {
-          path = '';
-        }
-        if (path) {
-          onPhoto(path);
-          copied += 1;
-        } else {
-          failed += 1;
-        }
-        if (aliveRef.current) {
-          setMarks((m) => ({ ...m, [address]: path ? 'added' : 'failed' }));
-          setProgress({ done: copied + failed, total: list.length });
-        }
-      }
+      const result = await copyFromUrl(address, { max: 1 });
+      const path = result.uploads[0]?.path;
+      if (!path) throw new Error(t('image.noPagePhotos'));
+      if (asMain) onMainPhoto(path);
+      else onPhoto(path);
+      if (aliveRef.current) setMarks((m) => ({ ...m, [address]: asMain ? 'main' : 'added' }));
+      toast.success(asMain ? t('googlePhotos.mainDone') : t('gallery.copied', { count: 1 }));
+    } catch (err) {
+      if (aliveRef.current) setMarks((m) => ({ ...m, [address]: 'failed' }));
+      toast.error(t('googlePhotos.copyFailed', { message: err.message }));
     } finally {
       onBusy?.(false);
-      if (aliveRef.current) {
-        setProgress(null);
-        setPicked([]);
-      }
     }
-    if (copied) toast.success(t('gallery.copied', { count: copied }));
-    if (failed) toast.error(t('googlePhotos.failed', { count: failed }));
-    if (closeAfter && copied && !failed && aliveRef.current) onClose();
-    return copied;
   }
-
-  const pastedText = pasted.trim();
-  const pastedPreview = /^data:/i.test(pastedText); // Google's small preview, not the photo
-  async function addPasted() {
-    if (!isWebUrl(pastedText) || room === 0 || busy) return;
-    const copied = await copy([pastedText]);
-    if (copied && aliveRef.current) setPasted('');
-  }
-
-  function onSearchKeyDown(e) {
-    if (e.key !== 'Enter') return;
-    e.preventDefault();
-    if (enabled) search(1);
-    else if (words.length >= 2) window.open(googleUrl(words, 'images'), '_blank', 'noopener,noreferrer');
-  }
-
-  let footerText = '';
-  if (progress) footerText = t('fromPage.copyingPhotos', { done: progress.done, total: progress.total });
-  else if (room === 0) footerText = t('fromPage.noRoom', { max: MAX_GALLERY_IMAGES });
-  else if (enabled) footerText = `${t('googlePhotos.picked', { n: picked.length, room })}${!hasMain && picked.length ? ` · ${t('fromPage.firstIsMain')}` : ''}`;
-
-  const pasteRow = (
-    <div>
-      <label htmlFor={pasteId} className="mb-1.5 block text-xs font-bold text-slate-600">
-        {enabled ? t('googlePhotos.pasteOr') : t('googlePhotos.pasteLabel')}
-      </label>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <input
-          id={pasteId}
-          type="url"
-          inputMode="url"
-          dir="ltr"
-          value={pasted}
-          onChange={(e) => setPasted(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addPasted(); } }}
-          placeholder="https://"
-          disabled={busy}
-          className="input min-w-0 flex-1"
-          aria-describedby={pastedPreview ? `${pasteId}-hint` : undefined}
-        />
-        <button type="button" onClick={addPasted} disabled={busy || room === 0 || !isWebUrl(pastedText)} className="btn-outline shrink-0">
-          <Plus className="h-4 w-4" aria-hidden="true" /> {t('googlePhotos.paste')}
-        </button>
-      </div>
-      {pastedPreview && <p id={`${pasteId}-hint`} className="mt-1.5 text-xs font-semibold text-amber-800" role="alert">{t('googlePhotos.dataUrl')}</p>}
-    </div>
-  );
 
   let body;
   if (!status) {
     body = (
-      <div className="grid h-full place-items-center" role="status">
-        <Loader2 className="h-7 w-7 animate-spin text-primary-500" aria-hidden="true" />
+      <div className="grid place-items-center py-8" role="status">
+        <Loader2 className="h-6 w-6 animate-spin text-primary-500" aria-hidden="true" />
         <span className="sr-only">{t('googlePhotos.searching')}</span>
       </div>
     );
   } else if (!enabled) {
-    body = (
-      <div className="mx-auto max-w-xl space-y-5 py-2">
-        <ol className="list-decimal space-y-2 rounded-2xl bg-slate-50 p-4 ps-9 text-sm text-slate-600 marker:font-bold marker:text-slate-400">
-          <li>{t('googlePhotos.manual1')}</li>
-          <li>{t('googlePhotos.manual2')}</li>
-          <li>{t('googlePhotos.manual3')}</li>
-        </ol>
-        {pasteRow}
-        <p className="text-xs text-slate-500">
-          {t('googlePhotos.setUpHint')}{' '}
-          <a href="/admin/integrations" target="_blank" rel="noopener noreferrer" className="font-bold text-primary-600 hover:underline">{t('googlePhotos.setUp')}</a>
-        </p>
-      </div>
-    );
+    body = <KeySetup words={words || start.q} />;
   } else {
     let list = null;
     if (loading && !found) {
       list = (
-        <div role="status">
-          <span className="sr-only">{t('googlePhotos.searching')}</span>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5" aria-hidden="true">
-            {Array.from({ length: 10 }, (_, i) => <li key={i} className="aspect-square animate-pulse rounded-xl bg-slate-100" />)}
-          </ul>
-        </div>
+        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-3" aria-hidden="true">
+          {Array.from({ length: 9 }, (_, i) => <li key={i} className="aspect-square animate-pulse rounded-xl bg-slate-100" />)}
+        </ul>
       );
     } else if (found && results.length === 0) {
       list = <EmptyState icon={SearchX} title={t('googlePhotos.noResults')} message={t('googlePhotos.noResultsText')} />;
     } else if (results.length > 0) {
       list = (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-          {results.map((photo, index) => {
-            const order = picked.indexOf(photo.imageUrl);
-            const on = order !== -1;
-            const mark = marks[photo.imageUrl];
-            const full = !on && picked.length >= room;
-            const size = photo.width && photo.height ? `${photo.width} × ${photo.height}` : '';
-            const state = mark === 'added' ? t('googlePhotos.addedMark') : mark === 'failed' ? t('googlePhotos.failedMark') : '';
-            return (
-              <li key={photo.imageUrl} className="min-w-0">
-                <button
-                  type="button"
-                  onClick={() => toggle(photo.imageUrl)}
-                  aria-pressed={on}
-                  aria-label={[t('googlePhotos.photoN', { n: index + 1, site: photo.site }), size, state].filter(Boolean).join(', ')}
-                  title={photo.title || undefined}
-                  disabled={busy || mark === 'added' || full}
-                  className={`relative block aspect-square w-full overflow-hidden rounded-xl border-2 bg-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed ${
-                    on ? 'border-primary-500 shadow-md' : 'border-slate-100 hover:border-slate-300'
-                  } ${full && !mark ? 'opacity-45' : ''}`}
-                >
-                  {broken.has(photo.imageUrl) ? (
-                    <ImageOff className="absolute inset-0 m-auto h-6 w-6 text-slate-300" aria-hidden="true" />
-                  ) : (
-                    <img
-                      src={photo.thumbnailUrl}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-contain p-1"
-                      onError={() => setBroken((set) => new Set(set).add(photo.imageUrl))}
-                    />
-                  )}
-                  {size && mark !== 'failed' && (
-                    <span className="absolute bottom-1.5 start-1.5 rounded-md bg-secondary/75 px-1.5 py-0.5 text-[10px] font-bold text-white" dir="ltr" aria-hidden="true">
-                      {photo.width}×{photo.height}
-                    </span>
-                  )}
-                  {on && (
-                    <span className="absolute end-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-primary-500 text-xs font-black text-white shadow" aria-hidden="true">
-                      {order + 1}
-                    </span>
-                  )}
-                  {mark === 'added' && (
-                    <span className="absolute inset-0 grid place-items-center bg-white/70" aria-hidden="true">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white">
-                        <Check className="h-3.5 w-3.5" /> {t('googlePhotos.addedMark')}
-                      </span>
-                    </span>
-                  )}
-                  {mark === 'failed' && !on && (
-                    <span className="absolute inset-x-0 bottom-0 bg-rose-600/90 px-2 py-1 text-center text-[10px] font-bold text-white" aria-hidden="true">
-                      {t('googlePhotos.failedMark')}
-                    </span>
-                  )}
-                </button>
-                <a
-                  href={photo.pageUrl || photo.imageUrl}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  className="mt-1 flex min-w-0 items-center gap-1 text-[11px] text-slate-500 hover:text-primary-600"
-                  title={photo.title || photo.site}
-                  aria-label={t('googlePhotos.openSite', { site: photo.site })}
-                >
-                  <span className="truncate" dir="auto">{photo.site}</span>
-                  <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
-                </a>
-              </li>
-            );
-          })}
+        <ul className={`grid grid-cols-3 gap-2 transition-opacity sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-3 ${loading && lastRef.current.page === 1 ? 'opacity-60' : ''}`}>
+          {results.map((photo, index) => (
+            <PhotoTile
+              key={photo.imageUrl}
+              photo={photo}
+              n={index + 1}
+              mark={marks[photo.imageUrl]}
+              broken={broken.has(photo.imageUrl)}
+              canAdd={canAdd}
+              onBroken={() => setBroken((set) => new Set(set).add(photo.imageUrl))}
+              onAdd={() => add(photo, false)}
+              onMain={() => add(photo, true)}
+            />
+          ))}
         </ul>
       );
     }
     body = (
       <>
         {error && (
-          <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-rose-100 bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-rose-100 bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert">
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="min-w-0 flex-1">{error}</span>
-            {words.length >= 2 && (
+            {lastRef.current.q.length >= 2 && (
               <button
                 type="button"
-                onClick={() => search(lastPageRef.current, lastPageRef.current > 1 && found?.q ? found.q : words)}
+                onClick={() => search(lastRef.current.q, lastRef.current.page)}
                 disabled={loading}
                 className="inline-flex items-center gap-1 text-xs font-bold hover:underline"
               >
@@ -355,112 +231,239 @@ function PhotoDialog({ form, onPhoto, onBusy, onClose }) {
             )}
           </div>
         )}
-        {list}
+        {results.length > 0 && (
+          <p className="flex items-start gap-1.5 text-xs font-semibold text-slate-600">
+            <Hand className="mt-px h-3.5 w-3.5 shrink-0 text-primary-500" aria-hidden="true" /> {t('googlePhotos.dragHint')}
+          </p>
+        )}
+        {list && <div className="max-h-[32rem] overflow-y-auto overscroll-contain rounded-xl">{list}</div>}
         {found?.more && results.length > 0 && (
-          <div className="mt-4 flex justify-center">
-            <button type="button" onClick={() => search(found.page + 1, found.q)} disabled={loading || busy} className="btn-outline btn-sm">
+          <div className="flex justify-center">
+            <button type="button" onClick={() => search(found.q, found.page + 1)} disabled={loading} className="btn-outline btn-sm">
               {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />} {t('googlePhotos.more')}
             </button>
           </div>
         )}
-        <div className="mt-6 border-t border-slate-100 pt-4">{pasteRow}</div>
       </>
     );
   }
 
-  return createPortal(
-    // Above other dialogs (z-70), below toasts (z-80)
-    <div className="fixed inset-0 z-75 flex items-stretch justify-center sm:items-center sm:p-4">
-      <div className="absolute inset-0 bg-secondary/50 backdrop-blur-sm animate-[fade-in_150ms_ease-out]" aria-hidden="true" onClick={close} />
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={descriptionId}
-        aria-busy={loading || busy ? true : undefined}
-        tabIndex={-1}
-        // Full screen on phones, a large window elsewhere
-        className="relative flex h-dvh w-full flex-col bg-white shadow-2xl outline-none animate-[dialog-in_200ms_ease-out] sm:h-[88vh] sm:max-w-5xl sm:rounded-3xl"
-      >
-        <div className="flex items-start gap-3 border-b border-slate-100 px-4 py-3 sm:px-6 sm:py-4">
-          <span className="hidden h-10 w-10 shrink-0 place-items-center rounded-xl bg-white shadow-sm ring-1 ring-slate-200 sm:grid">
-            <GoogleLogo className="h-5 w-5" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 id={titleId} className="text-lg font-black text-secondary">{t('googlePhotos.title')}</h2>
-            <p id={descriptionId} className="mt-0.5 text-sm text-slate-500">
-              {status && !enabled ? t('googlePhotos.notSetUp') : t('googlePhotos.intro')}
-            </p>
+  return (
+    <div id={id} hidden={hidden} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3" aria-busy={loading || undefined}>
+      {enabled && (
+        <div>
+          <div className="flex items-center gap-2">
+            <label htmlFor={searchId} className="sr-only">{t('googlePhotos.searchLabel')}</label>
+            <div className="relative min-w-0 flex-1">
+              {loading ? (
+                <Loader2 className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-primary-500" aria-hidden="true" />
+              ) : (
+                <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+              )}
+              <input
+                id={searchId}
+                type="search"
+                value={query}
+                onChange={(e) => { setQuery(e.target.value); if (error) setError(''); }}
+                // Enter searches at once (also short words); it never sends the product form
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); search(words); } }}
+                placeholder={t('googlePhotos.searchLabel')}
+                maxLength={200}
+                dir="auto"
+                className="input h-10 py-1.5 ps-9"
+                aria-describedby={hintId}
+              />
+            </div>
+            <GoogleWindowLink words={words || start.q} className="btn-outline btn-sm h-10 shrink-0 px-3" title={t('googlePhotos.sideWindow')}>
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </GoogleWindowLink>
           </div>
+          <p id={hintId} className="mt-1 text-[11px] text-slate-500">{t('googlePhotos.liveHint', { name: status?.name || 'Google' })}</p>
+          <p className="sr-only" role="status">
+            {loading ? t('googlePhotos.searching') : found ? t('googlePhotos.resultsCount', { count: results.length }) : ''}
+          </p>
+        </div>
+      )}
+      {body}
+      <p className="flex items-start gap-1.5 text-[11px] leading-4 text-amber-800">
+        <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {t('googlePhotos.rights')}
+      </p>
+    </div>
+  );
+}
+
+// One result: dragged onto the main photo or the gallery, or added with its buttons
+function PhotoTile({ photo, n, mark, broken, canAdd, onBroken, onAdd, onMain }) {
+  const { t } = useLanguage('admin');
+  const size = photo.width && photo.height ? `${photo.width} × ${photo.height}` : '';
+  const copying = mark === 'copying';
+  const label = t('googlePhotos.photoN', { n, site: photo.site });
+  return (
+    <li className="min-w-0">
+      <div
+        draggable={!copying}
+        onDragStart={(e) => setPhotoDragData(e.dataTransfer, {
+          imageUrl: photo.imageUrl, thumbnailUrl: photo.thumbnailUrl, pageUrl: photo.pageUrl, title: photo.title,
+        })}
+        title={[photo.title, size, t('googlePhotos.dragTitle')].filter(Boolean).join('\n')}
+        className={`relative aspect-square overflow-hidden rounded-xl border-2 bg-white ${copying ? 'cursor-wait' : 'cursor-grab active:cursor-grabbing'} ${
+          mark === 'added' || mark === 'main' ? 'border-emerald-400' : mark === 'failed' ? 'border-rose-300' : 'border-slate-100 hover:border-primary-300'
+        }`}
+      >
+        {broken ? (
+          <ImageOff className="absolute inset-0 m-auto h-6 w-6 text-slate-300" aria-hidden="true" />
+        ) : (
+          <img
+            src={photo.thumbnailUrl}
+            alt=""
+            draggable={false}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-contain p-1"
+            onError={onBroken}
+          />
+        )}
+        {size && !mark && (
+          <span className="pointer-events-none absolute bottom-1 start-1 rounded-md bg-secondary/75 px-1.5 py-0.5 text-[10px] font-bold text-white" dir="ltr" aria-hidden="true">
+            {photo.width}×{photo.height}
+          </span>
+        )}
+        {copying && (
+          <span className="absolute inset-0 grid place-items-center bg-white/75">
+            <Loader2 className="h-5 w-5 animate-spin text-primary-500" aria-hidden="true" />
+            <span className="sr-only">{t('googlePhotos.copyingMark')}</span>
+          </span>
+        )}
+        {(mark === 'added' || mark === 'main') && (
+          <span className="pointer-events-none absolute inset-x-1 bottom-1 inline-flex items-center justify-center gap-1 rounded-md bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+            <Check className="h-3 w-3" aria-hidden="true" /> {mark === 'main' ? t('googlePhotos.mainMark') : t('googlePhotos.addedMark')}
+          </span>
+        )}
+        {mark === 'failed' && (
+          <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-rose-600/90 px-1 py-0.5 text-center text-[10px] font-bold text-white">
+            {t('googlePhotos.failedMark')}
+          </span>
+        )}
+        <div className="absolute end-1 top-1 flex flex-col gap-1">
           <button
             type="button"
-            onClick={close}
-            disabled={busy}
-            className="-me-2 grid h-9 w-9 shrink-0 place-items-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-40"
-            aria-label={t('common.close')}
+            onClick={onAdd}
+            disabled={copying || !canAdd}
+            className="grid h-7 w-7 place-items-center rounded-full bg-white/95 text-slate-700 shadow ring-1 ring-slate-200 transition hover:bg-primary-500 hover:text-white disabled:opacity-40 disabled:hover:bg-white/95 disabled:hover:text-slate-700"
+            aria-label={t('googlePhotos.addN', { photo: label })}
+            title={t('googlePhotos.addTitle')}
           >
-            <X className="h-5 w-5" aria-hidden="true" />
+            <Plus className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={onMain}
+            disabled={copying}
+            className="grid h-7 w-7 place-items-center rounded-full bg-white/95 text-amber-500 shadow ring-1 ring-slate-200 transition hover:bg-amber-500 hover:text-white disabled:opacity-40"
+            aria-label={t('googlePhotos.mainN', { photo: label })}
+            title={t('googlePhotos.mainTitle')}
+          >
+            <Star className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
+      </div>
+      <a
+        href={photo.pageUrl || photo.imageUrl}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        className="mt-1 flex min-w-0 items-center gap-1 text-[11px] text-slate-500 hover:text-primary-600"
+        title={photo.title || photo.site}
+        aria-label={t('googlePhotos.openSite', { site: photo.site })}
+      >
+        <span className="truncate" dir="auto">{photo.site}</span>
+        <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+      </a>
+    </li>
+  );
+}
 
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-2.5 sm:px-6">
-          <label htmlFor={searchId} className="sr-only">{t('googlePhotos.searchLabel')}</label>
-          <div className="relative min-w-0 flex-1 basis-60">
-            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+// No search service yet: its key can be typed here (tested, then saved for the whole store),
+// or Google Images opens beside the dashboard and photos are dragged over from it
+function KeySetup({ words }) {
+  const { t } = useLanguage('admin');
+  const toast = useToast();
+  const keyId = useId();
+  const serviceId = useId();
+  const [provider, setProvider] = useState('serper');
+  const [key, setKey] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const typed = key.trim();
+
+  async function save() {
+    if (saving || typed.length < 20) return;
+    setSaving(true);
+    setError('');
+    try {
+      await saveSearchKey({ provider, key: typed }); // the panel then searches by itself
+      toast.success(t('googlePhotos.keySaved'));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const site = new URL(KEY_SITES[provider]).hostname;
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl bg-slate-50 p-3">
+        <p className="flex items-center gap-2 text-sm font-extrabold text-secondary">
+          <KeyRound className="h-4 w-4 text-primary-500" aria-hidden="true" /> {t('googlePhotos.keyTitle')}
+        </p>
+        <p className="mt-1 text-xs text-slate-600">{t('googlePhotos.keyText')}</p>
+        <div className="mt-3 grid gap-2 sm:grid-cols-[auto_minmax(0,1fr)] xl:grid-cols-1">
+          <div>
+            <label htmlFor={serviceId} className="sr-only">{t('googlePhotos.service')}</label>
+            <select id={serviceId} value={provider} onChange={(e) => setProvider(e.target.value)} disabled={saving} className="input h-10">
+              <option value="serper">Serper.dev</option>
+              <option value="serpapi">SerpApi</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor={keyId} className="sr-only">{t('googlePhotos.keyLabel')}</label>
             <input
-              id={searchId}
-              type="search"
-              value={query}
-              onChange={(e) => { setQuery(e.target.value); if (error) setError(''); }}
-              onKeyDown={onSearchKeyDown}
-              placeholder={t('googlePhotos.searchLabel')}
-              maxLength={200}
-              dir="auto"
-              disabled={busy}
-              className="input h-10 py-1.5 ps-9"
-              data-autofocus={finePointer() ? true : undefined}
+              id={keyId}
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              dir="ltr"
+              value={key}
+              onChange={(e) => { setKey(e.target.value); if (error) setError(''); }}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } }}
+              placeholder={t('googlePhotos.keyLabel')}
+              disabled={saving}
+              className="input h-10"
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? `${keyId}-error` : undefined}
             />
           </div>
-          {enabled && (
-            <button type="button" onClick={() => search(1)} disabled={loading || busy || words.length < 2} className="btn-primary btn-sm h-10">
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Search className="h-4 w-4" aria-hidden="true" />} {t('googlePhotos.search')}
-            </button>
-          )}
-          <a
-            href={googleUrl(words, 'images')}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${status && !enabled ? 'btn-primary' : 'btn-outline'} btn-sm h-10`}
-          >
-            <ExternalLink className="h-4 w-4" aria-hidden="true" /> {t('googlePhotos.openGoogle')}
+        </div>
+        {error && <p id={`${keyId}-error`} className="mt-2 text-xs font-semibold text-rose-600" role="alert">{error}</p>}
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <button type="button" onClick={save} disabled={saving || typed.length < 20} className="btn-primary btn-sm">
+            {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Search className="h-4 w-4" aria-hidden="true" />}
+            {saving ? t('googlePhotos.savingKey') : t('googlePhotos.saveKey')}
+          </button>
+          <a href={KEY_SITES[provider]} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-primary-600 hover:underline">
+            {t('googlePhotos.getKey', { site })} <ExternalLink className="h-3 w-3" aria-hidden="true" />
           </a>
         </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6">{body}</div>
-
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 px-4 py-3 sm:px-6">
-          <p className="flex min-w-0 flex-1 basis-72 items-start gap-1.5 text-[11px] leading-4 text-amber-800">
-            <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {t('googlePhotos.rights')}
-          </p>
-          <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-500" role="status">
-              {progress && <Loader2 className="h-3.5 w-3.5 animate-spin text-primary-500" aria-hidden="true" />}
-              {footerText}
-            </span>
-            <button type="button" onClick={close} disabled={busy} className="btn-outline btn-sm">
-              {enabled ? t('common.cancel') : t('common.close')}
-            </button>
-            {enabled && (
-              <button type="button" onClick={() => copy(picked, { closeAfter: true })} disabled={!picked.length || busy} className="btn-primary btn-sm">
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
-                {picked.length ? t('googlePhotos.add', { count: picked.length }) : t('googlePhotos.addNone')}
-              </button>
-            )}
-          </div>
-        </div>
       </div>
-    </div>,
-    document.body,
+
+      <div className="rounded-xl border border-dashed border-slate-200 p-3">
+        <p className="text-xs font-bold text-slate-600">{t('googlePhotos.noKeyTitle')}</p>
+        <GoogleWindowLink words={words} className="btn-outline btn-sm mt-2">
+          <AppWindow className="h-4 w-4" aria-hidden="true" /> {t('googlePhotos.sideWindow')}
+        </GoogleWindowLink>
+        <p className="mt-1.5 text-[11px] text-slate-500">{t('googlePhotos.sideWindowHint')}</p>
+      </div>
+    </div>
   );
 }

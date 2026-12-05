@@ -5,6 +5,7 @@ import { contrastText } from '../../settings/theme';
 import { currentLanguage } from '../../i18n';
 import { giftText } from './texts';
 import { afterFirstInteraction, otherPopup, takePopup } from '../../utils/welcomeCoupon';
+import { onCatalogChange } from '../../utils/catalogSync';
 import {
   campaignOf, countdownEnd, isDue, isReturning, markReturning, markSeen, readGiftCodes, saveGiftCodes, wasSeen,
 } from './storage';
@@ -173,16 +174,21 @@ function WelcomeGift({ config }) {
   // can't show to a visitor who already collected one of these codes
   const collectedHere = sigCodes.some((code) => collected.includes(code));
   const wanted = visitorOk && !ended && (due || (hours > 0 && wasSeen(sig) && !collectedHere));
+  // No offer: nothing shows (a refresh that fails keeps the last one)
+  const loadOffer = useCallback(() => pluginApi.get('/offer')
+    .then((data) => setOffer({
+      coupons: Array.isArray(data?.coupons) ? data.coupons : [],
+      products: Array.isArray(data?.products) ? data.products : [],
+    }))
+    .catch(() => {}), [pluginApi]);
   useEffect(() => {
     if (!wanted || !placeOk || fetched.current) return;
     fetched.current = true;
-    pluginApi.get('/offer')
-      .then((data) => setOffer({
-        coupons: Array.isArray(data?.coupons) ? data.coupons : [],
-        products: Array.isArray(data?.products) ? data.products : [],
-      }))
-      .catch(() => {}); // no offer: nothing shows
-  }, [wanted, placeOk, pluginApi]);
+    loadOffer();
+  }, [wanted, placeOk, loadOffer]);
+  // Once loaded, a product hidden or changed in the dashboard leaves the popup too
+  const offerLoaded = offer !== null;
+  useEffect(() => (offerLoaded ? onCatalogChange(loadOffer) : undefined), [offerLoaded, loadOffer]);
 
   // Counted for Admin > Gift card (views, collected codes, clicks); never in the way
   const track = useCallback((type, count = 1) => {

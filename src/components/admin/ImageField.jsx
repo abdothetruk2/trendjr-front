@@ -6,6 +6,7 @@ import api, { getErrorMessage } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { getImageUrl, isExternalUrl } from '../../utils/product';
 import i18n from '../../i18n';
+import { MIN_DROPPED_SIZE, announcePhotoAdded, isGooglePreview, isPhotoDrag, previewToFile, readPhotoDrop, usePhotoDragging } from './photoDrop';
 
 const t = (key, options) => i18n.t(key, { ns: 'admin', ...options });
 
@@ -118,9 +119,26 @@ export function StorageNote() {
   );
 }
 
+// A small picture dragged in as data (data:image/…): uploaded when it is big enough to be a
+// photo -> the File, or null after telling the admin why not (toast)
+export async function droppedPreviewFile(dataUrl, toast) {
+  const preview = await previewToFile(dataUrl);
+  if (!preview) {
+    toast.error(t('image.dropNothing'));
+    return null;
+  }
+  if (Math.min(preview.width, preview.height) < MIN_DROPPED_SIZE) {
+    toast.error(t('image.smallPreview'));
+    return null;
+  }
+  return preview.file;
+}
+
 // Image picker (photos only): upload a file (POST /api/admin/uploads), choose one from the
 // media library (uploaded files or another product's photos), or paste a photo's web address:
 // it is copied into the store (copyFromUrl), so the photo can't vanish with the other site.
+// Photos can be dropped on it too: files, a result of "Find photos on Google", or a picture
+// dragged from another browser window (e.g. Google Images); it replaces the photo once copied.
 // A media path can be typed too. `value` is what gets saved in the product or category
 // ("uploads/abc.jpg", "media/x.jpg"; "https://…" when a photo stays on another website).
 export default function ImageField({ value, onChange, label, error }) {
@@ -131,12 +149,14 @@ export default function ImageField({ value, onChange, label, error }) {
   const [copying, setCopying] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const photoDragging = usePhotoDragging(); // photos are dragged somewhere over the page
   const busy = uploading || copying;
 
-  // The photo at a web address -> a copy in the store. On failure the address stays, so the
-  // photo can still be used from the other website (with the "copy it" button to try again).
+  // The photo at a web address -> a copy in the store (true when copied). A pasted address
+  // stays on failure, so the photo can still be used from the other website (with the "copy
+  // it" button to try again).
   async function copy(address) {
-    if (!isWebUrl(address) || copying) return;
+    if (!isWebUrl(address) || copying) return false;
     setCopying(true);
     try {
       const result = await copyFromUrl(address, { max: 1 });
@@ -145,8 +165,10 @@ export default function ImageField({ value, onChange, label, error }) {
       const saved = savingsText(upload);
       const message = result.page ? t('image.copiedFromPage') : t('image.copied');
       toast.success(saved ? `${message} · ${saved}` : message);
+      return true;
     } catch (err) {
       toast.error(err.message);
+      return false;
     } finally {
       setCopying(false);
     }
@@ -176,23 +198,60 @@ export default function ImageField({ value, onChange, label, error }) {
     }
   }
 
-  function onDrop(e) {
+  // A file, a dragged search result or a picture from another window. The photo shown now
+  // stays until the new one is copied.
+  async function onDrop(e) {
     e.preventDefault();
     setDragging(false);
-    upload(e.dataTransfer.files?.[0]);
+    if (busy) return;
+    const drop = readPhotoDrop(e.dataTransfer);
+    if (drop.files.length) {
+      upload(drop.files[0]);
+      return;
+    }
+    const address = drop.urls.find((u) => !isGooglePreview(u));
+    if (address) {
+      if (await copy(address) && drop.result) announcePhotoAdded(drop.result.imageUrl);
+      return;
+    }
+    const preview = drop.previews[0];
+    if (preview) {
+      const file = await droppedPreviewFile(preview, toast);
+      if (file) upload(file);
+      return;
+    }
+    toast.error(drop.urls.length ? t('image.smallPreview') : t('image.dropNothing'));
   }
 
+  const dropProps = {
+    onDragOver: (e) => {
+      if (!isPhotoDrag(e.dataTransfer)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      setDragging(true);
+    },
+    onDragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false); },
+    onDrop,
+  };
+
   return (
-    <div className="@container">
+    <div className="@container" {...dropProps}>
       <p className="mb-1.5 block text-xs font-bold text-slate-600">{label ?? t('image.label')}</p>
       {/* Side by side only when this field itself is wide enough (not the screen) */}
       <div className="flex flex-col gap-4 @md:flex-row">
-        <div className="relative h-36 w-36 shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+        <div className={`relative h-36 w-36 shrink-0 overflow-hidden rounded-2xl border bg-slate-50 transition ${
+          dragging ? 'border-primary-500 ring-4 ring-primary-200' : photoDragging ? 'border-primary-300 ring-2 ring-primary-100' : 'border-slate-200'
+        }`}>
           {value ? (
             <ProductImage src={getImageUrl(value)} fallbackSrc={isExternalUrl(value) ? value : ''} alt={t('image.preview')} fit="contain" className="h-full w-full" />
           ) : (
             <div className="grid h-full place-items-center text-slate-300">
               <ImagePlus className="h-9 w-9" aria-hidden="true" />
+            </div>
+          )}
+          {photoDragging && !busy && (
+            <div className={`absolute inset-0 grid place-items-center p-2 text-center text-[11px] font-bold leading-tight ${dragging ? 'bg-primary-600/85 text-white' : 'bg-white/80 text-primary-700'}`} aria-hidden="true">
+              {t('image.dropHere')}
             </div>
           )}
           {busy && (
@@ -205,11 +264,8 @@ export default function ImageField({ value, onChange, label, error }) {
 
         <div className="min-w-0 flex-1 space-y-3">
           <div
-            onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={onDrop}
             className={`flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-4 py-5 text-center transition-colors ${
-              dragging ? 'border-primary-400 bg-primary-50' : 'border-slate-200 bg-white'
+              dragging ? 'border-primary-400 bg-primary-50' : photoDragging ? 'border-primary-300 bg-primary-50/40' : 'border-slate-200 bg-white'
             }`}
           >
             <UploadCloud className="h-6 w-6 text-slate-400" aria-hidden="true" />

@@ -179,6 +179,8 @@ export default function AdminProductFormPage() {
     if (f.images.includes(path) || f.images.length >= MAX_GALLERY_IMAGES) return f;
     return { ...f, images: [...f.images, path] };
   });
+  // A photo from Google picked for the main photo: replaces it, as an upload there does
+  const setMainPhoto = (path) => setForm((f) => ({ ...f, image: path, images: f.images.filter((p) => p !== path) }));
   // Drafts of the other languages, made from the page's text: only fields still empty
   function applyTranslations(translations) {
     const filled = [];
@@ -442,7 +444,7 @@ export default function AdminProductFormPage() {
           </Panel>
 
           <Panel title={t("productForm.images")} bodyClassName="space-y-6 p-5">
-            <GooglePhotoSearch form={form} onPhoto={addImportedPhoto} onBusy={trackImport} />
+            <GooglePhotoSearch form={form} onPhoto={addImportedPhoto} onMainPhoto={setMainPhoto} onBusy={trackImport} />
             <ImageField value={form.image} onChange={set("image")} label={t("productForm.mainImage")} />
             <GalleryField
               value={form.images}

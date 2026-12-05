@@ -2,6 +2,7 @@ import axios from 'axios';
 import { getToken } from './authToken';
 import i18n, { currentLanguage } from '../i18n';
 import { translateServerMessage } from '../i18n/serverMessages';
+import { announceCatalogChange, isCatalogWrite } from '../utils/catalogSync';
 
 // Backend base URL (VITE_API_URL in .env). Requests use paths like '/api/products'.
 export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '');
@@ -31,7 +32,11 @@ export function setUnauthorizedHandler(handler) {
 }
 
 api.interceptors.response.use(
-    (response) => response,
+    (response) => {
+        // A saved change of products, categories or settings: open store tabs refresh their lists
+        if (isCatalogWrite(response.config?.method, response.config?.url)) announceCatalogChange();
+        return response;
+    },
     (error) => {
         const hadToken = Boolean(error?.config?.headers?.Authorization);
         if (error?.response?.status === 401 && hadToken) unauthorizedHandler?.(error);

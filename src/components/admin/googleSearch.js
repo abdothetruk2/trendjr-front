@@ -10,6 +10,7 @@ import { LANGS } from './TranslationEditor';
 // { enabled, provider, name, from }, asked once per page load
 let statusCache = null;
 let statusRequest = null;
+const statusListeners = new Set(); // the hooks shown now: told when a key is saved here
 
 function loadStatus() {
   statusRequest ||= api.get('/api/admin/google-search/status')
@@ -27,13 +28,14 @@ function loadStatus() {
 export function useGoogleSearchStatus() {
   const [status, setStatus] = useState(statusCache);
   useEffect(() => {
-    if (statusCache) {
-      setStatus(statusCache);
-      return undefined;
-    }
+    statusListeners.add(setStatus);
     let alive = true;
-    loadStatus().then((value) => { if (alive) setStatus(value); });
-    return () => { alive = false; };
+    if (statusCache) setStatus(statusCache);
+    else loadStatus().then((value) => { if (alive) setStatus(value); });
+    return () => {
+      alive = false;
+      statusListeners.delete(setStatus);
+    };
   }, []);
   return status;
 }
@@ -43,15 +45,34 @@ export function resetGoogleSearchStatus() {
   statusCache = null;
 }
 
-// -> { results, more, page }   type "images" | "web". Throws an Error with a readable message.
-export async function searchGoogle({ q, type, lang, page = 1 }) {
+// -> { results, more, page }   type "images" | "web". Throws an Error with a readable message;
+// a search replaced by a newer one (signal aborted) throws one with `canceled: true`.
+export async function searchGoogle({ q, type, lang, page = 1, signal }) {
   try {
-    const res = await api.post('/api/admin/google-search', { q, type, lang, page }, { timeout: 30000 });
+    const res = await api.post('/api/admin/google-search', { q, type, lang, page }, { timeout: 30000, signal });
     return { results: Array.isArray(res.data?.results) ? res.data.results : [], more: res.data?.more === true, page };
+  } catch (err) {
+    if (signal?.aborted) throw Object.assign(new Error('canceled'), { canceled: true });
+    throw new Error(getErrorMessage(err));
+  }
+}
+
+// The key of the search service, typed in the product form: tested with one search, then
+// saved (Admin > Sign-in & services shows it too). -> the new status; throws a readable Error.
+export async function saveSearchKey({ provider, key }) {
+  try {
+    const res = await api.post('/api/admin/google-search/key', { provider, key }, { timeout: 30000 });
+    const status = { enabled: true, provider: res.data?.provider || provider, name: res.data?.name || null, from: 'settings' };
+    statusCache = status;
+    statusListeners.forEach((fn) => fn(status));
+    return status;
   } catch (err) {
     throw new Error(getErrorMessage(err));
   }
 }
+
+// Where to get a key, by service
+export const KEY_SITES = { serper: 'https://serper.dev', serpapi: 'https://serpapi.com' };
 
 // Google itself, in a new tab (no search service, or to look further there)
 export function googleUrl(q, type = 'web') {

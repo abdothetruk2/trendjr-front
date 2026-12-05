@@ -4,8 +4,9 @@ import ProductImage from '../ProductImage';
 import { useToast } from '../../context/ToastContext';
 import VideoThumb from '../VideoThumb';
 import { getImageUrl, isExternalUrl, isVideoPath } from '../../utils/product';
-import { ALLOWED_MEDIA_TYPES, MAX_IMAGE_MB, MAX_VIDEO_MB, copyFromUrl, isWebUrl, savingsText, uploadMediaFile } from './ImageField';
+import { ALLOWED_MEDIA_TYPES, MAX_IMAGE_MB, MAX_VIDEO_MB, copyFromUrl, droppedPreviewFile, isWebUrl, savingsText, uploadMediaFile } from './ImageField';
 import MediaLibrary from './MediaLibrary';
+import { announcePhotoAdded, isGooglePreview, isPhotoDrag, readPhotoDrop, usePhotoDragging } from './photoDrop';
 import i18n from '../../i18n';
 
 const t = (key, options) => i18n.t(key, { ns: 'admin', ...options });
@@ -18,7 +19,8 @@ const MEDIA_PATH = /^\/?(media|uploads)\/[\w\-./]+$/i;
 // files or other products' photos), paste web addresses of photos (one per line) or a shop's
 // product page link: they are copied into the store (copyFromUrl). Media paths can be typed
 // too. Reorder, remove, or promote a photo to the main image (onMakeMain swaps it with the
-// current main image).
+// current main image). Photos can be dropped on it: files, results of "Find photos on Google",
+// pictures dragged from another browser window (e.g. Google Images).
 export default function GalleryField({ value, onChange, onMakeMain }) {
   const toast = useToast();
   const inputRef = useRef(null);
@@ -28,6 +30,8 @@ export default function GalleryField({ value, onChange, onMakeMain }) {
   const [copying, setCopying] = useState(0); // addresses still to copy
   const [failed, setFailed] = useState([]); // [{ url, message }] of the last try
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const [over, setOver] = useState(false); // photos dragged over the gallery
+  const photoDragging = usePhotoDragging(); // … or anywhere over the page
   const room = MAX_GALLERY_IMAGES - value.length;
 
   function add(paths) {
@@ -63,14 +67,15 @@ export default function GalleryField({ value, onChange, onMakeMain }) {
     if (inputRef.current) inputRef.current.value = '';
   }
 
-  // Every address in the box: photos (and videos) are copied into the store, a product page
-  // gives its product photos; media paths are added as they are. What failed stays in the box.
-  async function addUrls() {
-    const lines = url.split(/\s+/).map((line) => line.trim()).filter(Boolean);
-    if (!lines.length || copying) return;
+  // Every address in the box (or dropped): photos (and videos) are copied into the store, a
+  // product page gives its product photos; media paths are added as they are. What failed
+  // stays in the box. -> how many were copied
+  async function addUrls(dropped) {
+    const lines = (dropped || url.split(/\s+/)).map((line) => line.trim()).filter(Boolean);
+    if (!lines.length || copying) return 0;
     if (lines.some((line) => !isWebUrl(line) && !MEDIA_PATH.test(line))) {
       toast.error(t('gallery.badUrl'));
-      return;
+      return 0;
     }
     setFailed([]);
     let free = room;
@@ -112,6 +117,33 @@ export default function GalleryField({ value, onChange, onMakeMain }) {
     if (left.length) toast.error(t('gallery.roomLeft', { count: Math.max(0, room), max: MAX_GALLERY_IMAGES }));
     setFailed(problems);
     setUrl([...problems.map((p) => p.url), ...left].join('\n'));
+    return copied;
+  }
+
+  async function onDrop(e) {
+    e.preventDefault();
+    setOver(false);
+    if (uploading > 0 || copying > 0) return;
+    if (room <= 0) {
+      toast.error(t('gallery.roomLeft', { count: 0, max: MAX_GALLERY_IMAGES }));
+      return;
+    }
+    const drop = readPhotoDrop(e.dataTransfer);
+    if (drop.files.length) {
+      uploadFiles(drop.files);
+      return;
+    }
+    const addresses = drop.urls.filter((u) => !isGooglePreview(u));
+    if (addresses.length) {
+      if (await addUrls(addresses) && drop.result) announcePhotoAdded(drop.result.imageUrl);
+      return;
+    }
+    if (drop.previews.length) {
+      const file = await droppedPreviewFile(drop.previews[0], toast);
+      if (file) uploadFiles([file]);
+      return;
+    }
+    toast.error(drop.urls.length ? t('image.smallPreview') : t('image.dropNothing'));
   }
 
   // The addresses that could not be copied, used from the other website as they are
@@ -135,6 +167,24 @@ export default function GalleryField({ value, onChange, onMakeMain }) {
         <p className="text-[11px] text-slate-400">{value.length} / {MAX_GALLERY_IMAGES}</p>
       </div>
 
+      <div
+        onDragOver={(e) => {
+          if (!isPhotoDrag(e.dataTransfer)) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = room > 0 ? 'copy' : 'none';
+          setOver(true);
+        }}
+        onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOver(false); }}
+        onDrop={onDrop}
+        className={`relative rounded-2xl transition ${
+          over ? 'bg-primary-50 outline-2 outline-offset-4 outline-dashed outline-primary-500' : photoDragging ? 'outline-2 outline-offset-4 outline-dashed outline-primary-300' : ''
+        }`}
+      >
+      {photoDragging && (
+        <p className={`mb-2 rounded-lg px-2 py-1 text-center text-[11px] font-bold ${over ? 'bg-primary-600 text-white' : 'bg-primary-50 text-primary-700'}`} aria-hidden="true">
+          {room > 0 ? t('gallery.dropHere') : t('gallery.roomLeft', { count: 0, max: MAX_GALLERY_IMAGES })}
+        </p>
+      )}
       <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
         {value.map((path, index) => (
           <li key={path} className="group relative overflow-hidden rounded-xl border border-slate-200 bg-white">
@@ -239,6 +289,12 @@ export default function GalleryField({ value, onChange, onMakeMain }) {
           </li>
         )}
       </ul>
+      {copying > 0 && (
+        <p className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-primary-700" role="status">
+          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> {t('gallery.copying', { n: copying })}
+        </p>
+      )}
+      </div>
       {/* Only as many as still fit; files already in the gallery are marked and can't be picked twice */}
       <MediaLibrary open={libraryOpen} onClose={() => setLibraryOpen(false)} onSelect={add} multiple max={room} accept="media" current={value} />
 
@@ -259,7 +315,7 @@ export default function GalleryField({ value, onChange, onMakeMain }) {
               dir="ltr"
               disabled={copying > 0}
             />
-            <button type="button" onClick={addUrls} className="btn-outline btn-sm h-10 shrink-0" disabled={!url.trim() || copying > 0}>
+            <button type="button" onClick={() => addUrls()} className="btn-outline btn-sm h-10 shrink-0" disabled={!url.trim() || copying > 0}>
               {copying > 0 ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />}
               <span>{copying > 0 ? t('gallery.copying', { n: copying }) : t('gallery.getUrls')}</span>
             </button>

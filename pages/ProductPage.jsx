@@ -710,7 +710,7 @@ function ShippingInfo() {
 // Same category when the product has one, otherwise the newest products
 function RelatedProducts({ product, categorySlug }) {
   const query = categorySlug ? `category=${encodeURIComponent(categorySlug)}` : "sort=newest";
-  const { data, loading } = useApi(`/api/products?page=1&limit=9&${query}`);
+  const { data, loading } = useApi(`/api/products?page=1&limit=9&${query}`, { live: true });
   const items = (Array.isArray(data) ? data : []).filter((p) => p.id !== product.id).slice(0, 8);
   const { t } = useLanguage();
 

@@ -33,7 +33,7 @@ export default function Homepage() {
     const sections = withPluginSections(home.sections, settings.plugins);
     // Categories and flash deals from the API (each requested once)
     const categories = useCategories();
-    const flash = useApi('/api/products/flash');
+    const flash = useApi('/api/products/flash', { live: true });
 
     // Selected category slug, kept in the URL (?category=...); 'all' = every product
     const [cat, setCat] = useCategoryParam();

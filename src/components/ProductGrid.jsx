@@ -106,7 +106,8 @@ export default function ProductGrid({
   if (sort !== 'featured') query.set('sort', sort);
   if (maxPrice < PRICE_MAX) query.set('maxPrice', String(maxPrice));
 
-  const { data, total, loading, error, retry } = useApi(`/api/products?${query}`);
+  // live: a product hidden or changed in the dashboard leaves the open page too
+  const { data, total, loading, error, retry } = useApi(`/api/products?${query}`, { live: true });
   const items = !loading && Array.isArray(data) ? data : [];
   const totalPages = total ? Math.ceil(total / PAGE_SIZE) : 1;
   const first = (page - 1) * PAGE_SIZE + 1;

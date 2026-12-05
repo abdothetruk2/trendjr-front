@@ -59,19 +59,8 @@ function DefaultBanner({ onShopNow }) {
       )}
 
       <nav className="flex flex-col gap-2 border-t border-purple-900/10 p-2 sm:p-3 lg:flex-row lg:items-stretch" aria-label={t("hero.badge")}>
-        {store.address && (
-          <a
-            href={mapHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary-700 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-primary-800 lg:shrink-0 ${focus}`}
-            title={t("hero.address")}
-          >
-            <MapPin className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-            <span className="sr-only">{t("hero.address")}: </span>
-            <span dir="ltr" className="truncate">{store.address}</span>
-          </a>
-        )}
+       
+       
         <div className="grid flex-1 grid-cols-2 gap-1.5 sm:grid-cols-4">
           {BANNER_BUTTONS.map(({ key, icon: Icon, to }) => (
             <Link

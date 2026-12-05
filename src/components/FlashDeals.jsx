@@ -19,7 +19,7 @@ export default function FlashDeals({ products = [], loading = false, error = '',
   const { t } = useLanguage();
   const flash = (Array.isArray(products) ? products : []).slice(0, MAX_DEALS);
   const useFallback = !loading && !error && flash.length === 0;
-  const top = useApi(useFallback ? TOP_DEALS_PATH : null);
+  const top = useApi(useFallback ? TOP_DEALS_PATH : null, { live: true });
 
   const deals = useFallback ? (Array.isArray(top.data) ? top.data : []) : flash;
   const busy = loading || (useFallback && top.loading);
