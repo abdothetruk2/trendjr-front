@@ -185,23 +185,24 @@
   "browseOffers": "Browse offers",
   "address": "Our address",
   "features": {
-   "inspected": {
-    "title": "Products inspected",
-    "subtitle": "before shipping"
-   },
-   "shipping": {    
-    "title": "Reliable shipping",
-    "subtitle": ""
-   },
-   "latest": {
-    "title": "The latest",
-    "subtitle": "global products"
-   },
-   "easy": {
-    "title": "Shop easily",
-    "subtitle": "and safely"
-   }
+  "inspected": {
+    "title": "Pre-Shipment Quality Inspection",
+    "subtitle": "inspected in China before international shipping."
+  },
+  "shipping": {
+    "title": "Direct WhatsApp Support",
+    "subtitle": "order tracking directly via WhatsApp."
+  },
+  "latest": {
+    "title": "Latest Trending Global Products",
+    "subtitle":"Direct access to the newest international products and market trends."
+  },
+  "easy": {
+    "title": "Consolidated International Shipping",
+    "subtitle":"All your orders combined into one secure package to save on shipping costs."
   }
+}
+  
  },
  "trust": {
   "eyebrow": "Why Choose trend gr?",
