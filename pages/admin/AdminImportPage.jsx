@@ -142,9 +142,12 @@ export default function AdminImportPage() {
         title={t("layout.nav.import")}
         description={t("importPage.intro")}
         actions={(
-          <button type="button" onClick={downloadTemplate} className="btn-outline btn-sm">
-            <Download className="h-4 w-4" aria-hidden="true" /> {t("importPage.template")}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/admin/import-urls" className="btn-outline btn-sm">{t("bulkUrl.fromLinks")}</Link>
+            <button type="button" onClick={downloadTemplate} className="btn-outline btn-sm">
+              <Download className="h-4 w-4" aria-hidden="true" /> {t("importPage.template")}
+            </button>
+          </div>
         )}
       />
 

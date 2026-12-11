@@ -10,7 +10,7 @@ import { useAuth } from "../src/context/AuthContext";
 import { useCart } from "../src/context/CartContext";
 import { useToast } from "../src/context/ToastContext";
 import ProductImage from "../src/components/ProductImage";
-import { LineGiftBadge } from "../src/components/GiftLine";
+import { CartGiftToggle, LineGiftBadge } from "../src/components/GiftLine";
 import { formatMoney, formatPrice, getImageUrl, getText, isExternalUrl } from "../src/utils/product";
 import { giftFields, lineKey } from "../src/utils/gift";
 import { BASE_CURRENCY, displayCurrency, getCurrencyState } from "../src/currency";
@@ -54,7 +54,7 @@ export default function CheckoutPage() {
   const navigate = useNavigate();
   const { t, locale, lang } = useLanguage();
   const currencyCode = displayCurrency();
-  usePageMeta({ title: t("checkout.title") });
+  usePageMeta({ title: t("checkout.title"), noindex: true });
   const countryNames = useMemo(() => {
     try {
       const names = new Intl.DisplayNames([locale], { type: "region" });
@@ -97,7 +97,7 @@ export default function CheckoutPage() {
 
   // The currency the order is placed and paid in: the shopper's own, or, for a payment
   // provider that doesn't take it (PayPal takes no EGP, SAR, AED, TRY …), the store's main
-  // currency, else USD. A provider that takes neither isn't offered.
+  // currency, else EUR. A provider that takes neither isn't offered.
   const { main: mainCurrency, rates } = getCurrencyState();
   const storeCurrency = rates[mainCurrency] ? mainCurrency : BASE_CURRENCY;
   const payCurrency = (m) => {
@@ -520,8 +520,12 @@ export default function CheckoutPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex gap-3">
                         <div className="min-w-0 flex-1">
-                          <p className="line-clamp-2 text-sm font-bold text-secondary">{name}</p>
-                          <LineGiftBadge item={cartItem} className="mt-1" />
+                          <p className="line-clamp-2 text-sm font-bold text-secondary"><bdi>{name}</bdi></p>
+                          {/* "This is a gift" can still be switched here (as in the cart); a line
+                              with a problem only shows its badge */}
+                          {line?.problem
+                            ? <LineGiftBadge item={cartItem} className="mt-1" />
+                            : <CartGiftToggle item={cartItem} name={name} disabled={placing} className="mt-2" />}
                           <p className="mt-1 text-xs text-slate-400">{t("checkout.qty", { count: line?.quantity ?? cartItem.quantity, price: found ? lineMoney(found, "price") : formatPrice(cartItem.price) })}</p>
                           {line?.problem && <p className="mt-1 text-xs font-semibold text-rose-600">{translateServerMessage(line.problem)}</p>}
                         </div>

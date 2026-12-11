@@ -84,7 +84,6 @@
  "You can't block your own account": "Vous ne pouvez pas bloquer votre propre compte",
  "You can't change your own role": "Vous ne pouvez pas modifier votre propre rôle",
  "Server error": "Erreur du serveur. Veuillez réessayer plus tard.",
- "The upload is too large (max 5 MB)": "Le fichier est trop volumineux (5 Mo max.)",
  "The request body is not valid JSON": "La requête n'est pas valide",
  "Exchange rates are not available right now": "Les taux de change ne sont pas disponibles pour le moment",
  "pattern": {
@@ -136,7 +135,9 @@
   "maxFields_many": "{{count}} champs maximum à la fois",
   "maxFields_other": "{{count}} champs maximum à la fois",
   "remoteError": "Le site web a répondu avec l’erreur {{status}}",
-  "pageRefused": "Le site n’a pas autorisé la boutique à lire cette page (erreur {{status}})"
+  "pageRefused": "Le site n’a pas autorisé la boutique à lire cette page (erreur {{status}})",
+  "pageMissing": "Cette page n’existe pas sur le site web (erreur {{status}})",
+  "tooLarge": "La demande est trop volumineuse (max {{size}})"
  },
  "Google sign-in is turned off": "La connexion Google est désactivée",
  "Google sign-in is not set up": "La connexion Google n'est pas configurée",
@@ -229,5 +230,11 @@
  "This doesn't look like an API key of the search service": "Ceci ne ressemble pas à une clé API du service de recherche",
  "Enter the API key of the search service first": "Saisissez d’abord la clé API du service de recherche",
  "Too many Google searches at once. Please wait a few minutes.": "Trop de recherches Google d’un coup. Veuillez patienter quelques minutes.",
- "Too many tests at once. Please wait a few minutes.": "Trop de tests d’un coup. Veuillez patienter quelques minutes."
+ "Too many tests at once. Please wait a few minutes.": "Trop de tests d’un coup. Veuillez patienter quelques minutes.",
+ "The website's security certificate could not be checked": "Le certificat de sécurité du site web n’a pas pu être vérifié",
+ "Paste the code of the product page first": "Collez d’abord le code de la page produit",
+ "This is not the code of a web page. Open the page's source (Ctrl+U), copy all of it and paste it here": "Ce n’est pas le code d’une page web. Ouvrez le code source de la page (Ctrl+U), copiez tout et collez-le ici",
+ "The pasted code is larger than 32 MB. Paste the code of one product page": "Le code collé dépasse 32 Mo. Collez le code d’une seule page produit",
+ "Enter the product page's web address too": "Saisissez aussi l’adresse web de la page produit",
+ "This is the code of a security check, not of the product. Open the product page in your browser first, then copy its code": "C’est le code d’une vérification de sécurité, pas celui du produit. Ouvrez d’abord la page produit dans votre navigateur, puis copiez son code"
 }

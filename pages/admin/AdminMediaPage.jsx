@@ -299,7 +299,7 @@ function ReplaceDialog({ path, onClose, onReplace }) {
 // ---------- file library ----------
 
 function FileLibrary() {
-  const { t } = useLanguage("admin");
+  const { t, text } = useLanguage("admin");
   const toast = useToast();
   const confirm = useConfirm();
   const [data, setData] = useState(null);
@@ -375,11 +375,21 @@ function FileLibrary() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
+  // Search by file name or by the name (all languages) of a product, category or store
+  // image that uses the file; every word must appear somewhere
+  const searchTerms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const files = (data?.files || []).filter((f) => {
     if (filter === "unused" && f.usedBy) return false;
     if (filter === "images" && f.kind !== "image") return false;
     if (filter === "videos" && f.kind !== "video") return false;
-    return !query || f.name.toLowerCase().includes(query.toLowerCase());
+    if (!searchTerms.length) return true;
+    const words = [f.name];
+    for (const place of f.usedIn || []) {
+      words.push(place.name, ...Object.values(place.names || {}));
+      if (place.kind === "setting") words.push(t(`library.places.${place.name}`, { defaultValue: place.name }));
+    }
+    const haystack = words.filter(Boolean).join("\n").toLocaleLowerCase();
+    return searchTerms.every((term) => haystack.includes(term));
   });
   const unused = (data?.files || []).filter((f) => !f.usedBy);
   const totalSize = (data?.files || []).reduce((sum, f) => sum + (f.size || 0), 0);
@@ -412,6 +422,11 @@ function FileLibrary() {
     toast.success(t("media.deletedCount", { count }));
   }
 
+  function placeName(place) {
+    if (place.kind === "setting") return t(`library.places.${place.name}`, { defaultValue: place.name });
+    return (place.names && text(place.names)) || place.name || `#${place.id}`;
+  }
+
   function copy(path) {
     navigator.clipboard?.writeText(path).then(() => toast.success(t("media.copied")), () => toast.error(path));
   }
@@ -429,9 +444,9 @@ function FileLibrary() {
             <button type="button" onClick={deletePicked} className="btn-primary btn-sm bg-rose-600 hover:bg-rose-700"><Trash2 className="h-4 w-4" aria-hidden="true" /> {t("media.deleteSelected", { count: picked.size })}</button>
           )}
           <label className="relative">
-            <span className="sr-only">{t("media.search")}</span>
+            <span className="sr-only">{t("library.searchFiles")}</span>
             <Search className="pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("media.search")} className="input h-9 w-44 py-1 ps-8 text-xs" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("library.searchFiles")} className="input h-9 w-44 py-1 ps-8 text-xs" />
           </label>
           <select value={filter} onChange={(e) => setFilter(e.target.value)} className="input h-9 w-auto py-1 text-xs" aria-label={t("media.filter")}>
             {["all", "unused", "images", "videos"].map((f) => <option key={f} value={f}>{t(`media.filters.${f}`)}</option>)}
@@ -513,6 +528,11 @@ function FileLibrary() {
                 : <ProductImage src={getImageUrl(file.path)} alt={file.name} fit="contain" className="aspect-square" />}
               <div className="space-y-1.5 border-t border-slate-100 p-2">
                 <p className="truncate font-mono text-[10px] text-slate-500" title={file.name} dir="ltr">{file.name}</p>
+                {(file.usedIn || []).length > 0 && (
+                  <p className="truncate text-[10px] font-semibold text-slate-600" title={file.usedIn.map(placeName).join("\n")} dir="auto">
+                    {file.usedIn.length > 1 ? t("library.usedByMore", { name: placeName(file.usedIn[0]), more: file.usedIn.length - 1 }) : t("library.usedBy", { name: placeName(file.usedIn[0]) })}
+                  </p>
+                )}
                 <div className="flex items-center justify-between gap-1">
                   <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${file.usedBy ? "bg-emerald-50 text-emerald-700" : "bg-amber-100 text-amber-800"}`}>
                     {file.usedBy ? t("media.usedBy", { count: file.usedBy }) : t("media.unused")}

@@ -34,7 +34,7 @@ export default function RegisterPage() {
   const location = useLocation();
   const redirectTo = location.state?.from || "/";
   const { t } = useLanguage();
-  usePageMeta({ title: t("register.title") });
+  usePageMeta({ title: t("register.title"), noindex: true });
 
   const [form, setForm] = useState({ username: "", email: "", phone: "", password: "", confirm: "", terms: false });
   const [error, setError] = useState("");

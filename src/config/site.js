@@ -11,7 +11,7 @@ export const SITE = {
     'Shop trending gadgets, beauty tools, jewelry, accessories and home essentials at trend gr. Clear prices, free shipping and cash on delivery.',
   // Public address of the storefront, used for canonical links, sharing and the sitemap
   url: (clean(env.VITE_SITE_URL) || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/+$/, ''),
-  currency: clean(env.VITE_CURRENCY) || 'USD',
+  currency: clean(env.VITE_CURRENCY) || 'EUR',
   locale: 'en-US',
   supportEmail: clean(env.VITE_SUPPORT_EMAIL) || 'support@trendjr.shop',
   supportPhone: clean(env.VITE_SUPPORT_PHONE),

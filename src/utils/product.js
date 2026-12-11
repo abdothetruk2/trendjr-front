@@ -198,9 +198,10 @@ export function getCategoryLabel(category, language = currentLanguage()) {
 }
 
 // Every photo and video of a product, main image first, without repeats:
-// [{ src, fallbackSrc }] for photos, [{ src, video: true }] for videos
-// (videos have no separate still image: players and thumbnails show the first frame).
-// `images` holds the extra gallery items (same path formats as `image`).
+// [{ src, fallbackSrc }] for photos, [{ src, video: true, poster }] for videos. A video's
+// poster is the first photo: players and thumbnails show it instead of loading the video
+// (and listing pages then carry a still picture, not a video of their own — the video's
+// page is the product page). `images` holds the extra gallery items (same path formats).
 export function getProductImages(product) {
   const main = typeof product?.image === 'string' ? product.image : product?.image?.url;
   const extra = Array.isArray(product?.images) ? product.images : [];
@@ -214,6 +215,8 @@ export function getProductImages(product) {
       ? { src, fallbackSrc: '', video: true }
       : { src, fallbackSrc: isExternalUrl(path) ? path : '' });
   }
+  const poster = list.find((item) => !item.video)?.src || '';
+  if (poster) for (const item of list) if (item.video) item.poster = poster;
   return list;
 }
 

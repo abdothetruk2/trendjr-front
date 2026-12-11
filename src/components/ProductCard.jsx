@@ -1,7 +1,7 @@
 import { useSiteSettings } from '../settings/SiteSettingsContext';
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Eye, Heart, PackageX, ShoppingCart, Star, Zap } from 'lucide-react';
+import { Check, Eye, Heart, PackageX, ShoppingCart, Star, TrendingUp, Zap } from 'lucide-react';
 import ProductImage from './ProductImage';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -15,7 +15,7 @@ const RATIOS = { square: 'aspect-square', portrait: 'aspect-[3/4]', landscape: '
 
 const QuickView = lazy(() => import('./QuickView'));
 
-// "$1,234.56" shown as "$1,234" + smaller ".56"; screen readers get the plain price
+// "€1,234.56" shown as "€1,234" + smaller ".56"; screen readers get the plain price
 export function PriceTag({ value, className = '' }) {
   const text = formatPrice(value);
   // the decimal separator of the visitor's language ("." or ",")
@@ -160,12 +160,18 @@ export default function ProductCard({
 
         {/* BADGES */}
 
-        {((o.cardShowDiscount && discount > 0) || product.flash_sale || product.isNew || soldOut) && (
+        {((o.cardShowDiscount && discount > 0) || product.best_seller || product.flash_sale || product.isNew || soldOut) && (
           <div className="pointer-events-none absolute start-2.5 top-2.5 flex flex-col items-start gap-1.5">
 
             {soldOut && (
               <span className="inline-flex items-center gap-1 rounded-full bg-secondary/90 px-2.5 py-1 text-[11px] font-extrabold leading-none text-white shadow-sm">
                 <PackageX className="h-3 w-3" aria-hidden="true" /> {t('product.soldOut')}
+              </span>
+            )}
+
+            {product.best_seller && !soldOut && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-orange-600 px-2.5 py-1 text-[11px] font-extrabold leading-none text-white shadow-md shadow-black/15">
+                <TrendingUp className="h-3 w-3" aria-hidden="true" /> {t('product.bestSeller')}
               </span>
             )}
 
@@ -249,7 +255,7 @@ export default function ProductCard({
             to={url}
             className="line-clamp-2 min-h-[2.5rem] transition-colors hover:text-primary-600 focus-visible:underline focus-visible:outline-none"
           >
-            {title}
+            <bdi>{title}</bdi>
           </Link>
         </h3>
 

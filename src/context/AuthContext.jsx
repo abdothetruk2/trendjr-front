@@ -28,7 +28,7 @@ export function AuthProvider({ children }) {
         return () => setUnauthorizedHandler(null);
     }, []);
 
-    // A saved token may have expired (1h by default): confirm it with GET /api/auth/me
+    // A saved token may have expired (24 h: JWT_EXPIRES_IN): confirm it with GET /api/auth/me
     useEffect(() => {
         if (!getToken()) return undefined;
         const controller = new AbortController();

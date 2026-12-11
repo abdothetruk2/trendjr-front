@@ -10,7 +10,7 @@ export default function SearchPage() {
   const [params] = useSearchParams();
   const q = (params.get("q") || "").trim();
   const { t } = useLanguage();
-  usePageMeta({ title: q ? t("search.metaTitle", { q }) : t("search.title") });
+  usePageMeta({ title: q ? t("search.metaTitle", { q }) : t("search.title"), noindex: true });
 
   return (
     <main className="min-h-screen bg-surface py-8">

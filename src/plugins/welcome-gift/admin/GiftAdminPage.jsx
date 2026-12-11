@@ -310,9 +310,9 @@ function RuleSummary({ tx, form }) {
   const who = [tx(`audience_${form.audience}`)];
   if (form.devices !== 'all') who.push(tx(`device_${form.devices}`));
   if (form.languages.length) who.push(form.languages.map((code) => code.toUpperCase()).join(', '));
-  const when = form.trigger === 'scroll'
-    ? tx('scrollShort', { percent: form.scrollPercent })
-    : form.trigger === 'exit' ? tx('exitShort', { seconds: form.delaySeconds }) : tx('delayShort', { seconds: form.delaySeconds });
+  const when = form.trigger === 'button' ? tx('buttonShort')
+    : form.trigger === 'scroll' ? tx('scrollShort', { percent: form.scrollPercent })
+      : form.trigger === 'exit' ? tx('exitShort', { seconds: form.delaySeconds }) : tx('delayShort', { seconds: form.delaySeconds });
   const items = [
     tx('summaryWho', { value: who.join(' · ') }),
     tx('summaryWhere', { value: pages }),
@@ -767,9 +767,10 @@ function RulesPanel({ tx, form, update, fieldError }) {
           legend={tx('trigger')}
           value={form.trigger}
           onChange={(trigger) => update({ trigger })}
-          options={TRIGGERS.map((tr) => ({ value: tr, label: tx(`trigger_${tr}`), hint: tr === 'exit' ? tx('trigger_exit_hint') : '' }))}
+          options={TRIGGERS.map((tr) => ({ value: tr, label: tx(`trigger_${tr}`), hint: tr === 'exit' || tr === 'button' ? tx(`trigger_${tr}_hint`) : '' }))}
         />
-        <div className="grid gap-3 sm:grid-cols-2">
+        {/* (no seconds or scrolling to set when only the gift button opens it) */}
+        <div className={`grid gap-3 sm:grid-cols-2 ${form.trigger === 'button' ? 'hidden' : ''}`}>
           {form.trigger === 'scroll' ? (
             <Field label={tx('scrollPercent')}>
               <input type="number" min={5} max={100} step={5} value={form.scrollPercent} onChange={(e) => update({ scrollPercent: e.target.value === '' ? '' : Number(e.target.value) })} className="input" />

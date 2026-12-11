@@ -13,7 +13,8 @@ import { DEFAULTS, giftText } from './texts';
 
 // The welcome gift dialog (opened by index.jsx): a gift-wrapped header, coupon tickets the
 // visitor collects (copied to the clipboard and saved for the checkout), the countdown, a
-// row of deals and a button to the offers. A bottom sheet on phones.
+// row of deals and a button to the offers. A bottom sheet on phones, more compact on small
+// phones; on screens with little height (phones held sideways) without the picture.
 // Colors come from --wg-accent / --wg-on-accent (the plugin's accent or the store's color).
 
 // Own animations, only for visitors who don't ask for less motion
@@ -59,7 +60,7 @@ function Countdown({ endsAt, now }) {
   const parts = [Math.floor(left / 3600000), Math.floor(left / 60000) % 60, Math.floor(left / 1000) % 60]
     .map((n) => String(n).padStart(2, '0'));
   return (
-    <p className="mt-4 inline-flex items-center gap-2 text-xs font-bold" role="timer">
+    <p className="mt-3 inline-flex items-center gap-2 text-xs font-bold sm:mt-4 short:mt-2" role="timer">
       <Clock className="h-4 w-4" aria-hidden="true" />
       {giftText('endsIn')}
       <span className="sr-only">{parts.join(':')}</span>
@@ -92,9 +93,10 @@ function Ticket({ coupon, collected, onCollect, locale, delay }) {
   ].filter(Boolean);
 
   return (
-    <li className="wg-rise flex overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5" style={{ animationDelay: `${delay}ms` }}>
+    // (a container: on a narrow ticket, as on phones, the button goes under the conditions)
+    <li className="wg-rise @container flex overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5" style={{ animationDelay: `${delay}ms` }}>
       {/* Stub: the value */}
-      <div className="flex min-w-24 shrink-0 flex-col items-center justify-center bg-(--wg-accent) px-3 py-4 text-center text-(--wg-on-accent)">
+      <div className="flex min-w-20 shrink-0 flex-col items-center justify-center bg-(--wg-accent) px-2.5 py-4 text-center text-(--wg-on-accent) @[22rem]:min-w-24 @[22rem]:px-3">
         <span className={`whitespace-nowrap font-black leading-none ${amountSize}`}>{amount}</span>
         <span className="mt-1 text-[11px] font-extrabold uppercase tracking-wide opacity-90">{giftText('off')}</span>
       </div>
@@ -105,8 +107,8 @@ function Ticket({ coupon, collected, onCollect, locale, delay }) {
         <span className={`absolute inset-x-0 -bottom-2 mx-auto h-4 w-4 rounded-full ${TINT}`} />
       </div>
       {/* Conditions and the button */}
-      <div className="flex min-w-0 flex-1 items-center gap-3 py-3 pe-3">
-        <div className="min-w-0 flex-1 space-y-0.5 text-xs text-slate-500">
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-2 py-3 pe-3 @[22rem]:flex-row @[22rem]:items-center @[22rem]:gap-3">
+        <div className="w-full min-w-0 flex-1 space-y-0.5 text-xs text-slate-500">
           <p className="text-sm font-bold text-secondary">{details[0]}</p>
           {details.slice(1).map((line) => <p key={line}>{line}</p>)}
           {collected && (
@@ -140,7 +142,7 @@ function DealCard({ product, onClose, wasLabel }) {
             <span className="absolute start-1.5 top-1.5 rounded-md bg-sale px-1.5 py-0.5 text-[10px] font-black text-white" dir="ltr">-{view.discount}%</span>
           )}
         </div>
-        <p className="mt-1.5 line-clamp-1 text-xs font-semibold text-slate-700">{view.title}</p>
+        <p className="mt-1.5 line-clamp-1 text-xs font-semibold text-slate-700"><bdi>{view.title}</bdi></p>
         <p className="text-sm font-black text-secondary">{formatPrice(view.price)}</p>
         {view.oldPrice > 0 && (
           <p className="text-[11px] font-medium text-slate-500 line-through"><span className="sr-only">{wasLabel} </span>{formatPrice(view.oldPrice)}</p>
@@ -242,7 +244,8 @@ export default function GiftPopup({ config, offer, collected, onCollect, onClose
     else toast.info(giftText('yourCode', { code }));
   }
 
-  const ctaClass = `btn flex-1 ${allCollected || coupons.length === 0 ? ACCENT_BUTTON : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`;
+  // Side by side when both fit (at least 10.5rem each), else one under the other
+  const ctaClass = `btn grow basis-[10.5rem] whitespace-nowrap ${allCollected || coupons.length === 0 ? ACCENT_BUTTON : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`;
 
   return createPortal(
     <div className="fixed inset-0 z-70 flex items-end justify-center sm:items-center sm:p-4" style={{ '--wg-accent': accent, '--wg-on-accent': onAccent }}>
@@ -256,7 +259,7 @@ export default function GiftPopup({ config, offer, collected, onCollect, onClose
         aria-describedby={subtitle ? descriptionId : undefined}
         tabIndex={-1}
         data-print-hide
-        className="wg-panel relative flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl outline-none sm:rounded-3xl"
+        className="wg-panel relative flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl outline-none sm:rounded-3xl"
       >
         <button
           type="button"
@@ -268,21 +271,25 @@ export default function GiftPopup({ config, offer, collected, onCollect, onClose
         </button>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          {image && <img src={image} alt="" className="aspect-[5/2] w-full object-cover" />}
+          {image && <img src={image} alt="" className="aspect-[3/1] w-full object-cover sm:aspect-[5/2] short:hidden" />}
 
           {/* The gift: accent color, a light dot pattern and a scalloped edge */}
-          <div className="relative overflow-hidden bg-(--wg-accent) px-6 pb-9 pt-7 text-center text-(--wg-on-accent)">
+          <div className="relative overflow-hidden bg-(--wg-accent) px-5 pb-8 pt-5 text-center text-(--wg-on-accent) sm:px-6 sm:pb-9 sm:pt-7 short:pb-7 short:pt-4">
             <span
               className="pointer-events-none absolute inset-0 opacity-[0.12]"
               style={{ backgroundImage: 'radial-gradient(currentColor 1.5px, transparent 1.5px)', backgroundSize: '18px 18px' }}
               aria-hidden="true"
             />
-            {!image && <span className="mx-auto mb-3 block h-1.5 w-10 rounded-full bg-current opacity-30 sm:hidden" aria-hidden="true" />}
-            <span className="wg-wiggle relative mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-white text-secondary shadow-lg" aria-hidden="true">
-              <Gift className="h-7 w-7" />
-            </span>
-            <h2 id={titleId} className="relative mt-3 text-2xl font-black leading-tight">{title}</h2>
-            {subtitle && <p id={descriptionId} className="relative mt-1 text-sm font-medium opacity-90">{subtitle}</p>}
+            {!image && <span className="mx-auto mb-3 block h-1.5 w-10 rounded-full bg-current opacity-30 sm:hidden short:hidden" aria-hidden="true" />}
+            <div className="relative short:flex short:items-center short:justify-center short:gap-3 short:pe-8 short:text-start">
+              <span className="wg-wiggle relative mx-auto grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-secondary shadow-lg sm:h-14 sm:w-14 short:mx-0 short:h-11 short:w-11" aria-hidden="true">
+                <Gift className="h-6 w-6 sm:h-7 sm:w-7 short:h-5 short:w-5" />
+              </span>
+              <div className="min-w-0">
+                <h2 id={titleId} className="mt-3 text-balance text-xl font-black leading-tight sm:text-2xl short:mt-0 short:text-xl">{title}</h2>
+                {subtitle && <p id={descriptionId} className="mt-1 text-sm font-medium opacity-90 short:mt-0.5">{subtitle}</p>}
+              </div>
+            </div>
             {endsAt && <div className="relative"><Countdown endsAt={endsAt} now={now} /></div>}
             <span
               className="absolute inset-x-0 -bottom-2 h-4"
@@ -310,14 +317,14 @@ export default function GiftPopup({ config, offer, collected, onCollect, onClose
           )}
         </div>
 
-        <div className="flex shrink-0 gap-2 border-t border-slate-100 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex shrink-0 flex-wrap gap-2 border-t border-slate-100 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {external ? (
             <a ref={ctaRef} href={to} target="_blank" rel="noopener noreferrer" onClick={follow} className={ctaClass}>{buttonText}</a>
           ) : (
             <Link ref={ctaRef} to={to} onClick={follow} className={ctaClass}>{buttonText}</Link>
           )}
           {open.length > 0 && (
-            <button type="button" onClick={(e) => collect(open, e.currentTarget)} className={`btn flex-1 ${ACCENT_BUTTON}`}>
+            <button type="button" onClick={(e) => collect(open, e.currentTarget)} className={`btn grow basis-[10.5rem] whitespace-nowrap ${ACCENT_BUTTON}`}>
               <Gift className="h-4 w-4" aria-hidden="true" />
               {giftText(coupons.length > 1 ? 'collectAll' : 'collect')}
             </button>

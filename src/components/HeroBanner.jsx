@@ -1,40 +1,121 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronLeft, ChevronRight, Globe, MapPin, ShieldCheck, ShoppingCart, Truck } from "lucide-react";
+import { ArrowRight, BadgePercent, ChevronLeft, ChevronRight, Package, ShieldCheck, ShoppingBag, Truck } from "lucide-react";
+
+
 import useLanguage from "../i18n/useLanguage";
 import { useSiteSettings, useStoreInfo } from "../settings/SiteSettingsContext";
 import { getImageUrl, getText } from "../utils/product";
+import { whatsappLink } from "./BrandIcons";
 
-// The store's own banner picture (public/banner*.webp, 1744 × 504: the original picture
-// without its white strip). Under it, that strip as real buttons (address, shop, newest,
-// shipping, inspection) whose texts follow the visitor's language and can be changed in
-// Admin > Appearance > Texts (hero.address, hero.features.*). The picture is shown whole
-// (nothing is cut off) and the banner is kept narrower than the page on big screens.
-const BANNER = { width: 1744, height: 504, src: "/banner.jpg" };
-// Also used by the homepage outline in index.html (keep both the same)
-// (the width of .container-page minus its padding)
-const BANNER_SRCSET = "/banner-720.webp 720w, /banner-900.webp 900w, /banner-1240.webp 1240w, /banner.webp 1744w";
-const BANNER_SIZES = "(min-width: 1536px) 1392px, (min-width: 1280px) 1232px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)";
+// The store's banner, laid out like its design (logo, badge, subtitle, then the products):
+// clean pictures without words (public/hero-*.webp, made from the Gemini pictures in
+// public/) with the logo, badge, subtitle and Shop buttons on top as real elements, so the
+// texts follow the visitor's language (hero.badge, hero.subtitle, hero.shopNow,
+// hero.browseOffers, changeable in Admin > Appearance > Texts).
+//   Tablets and computers: the wide 3:1 picture, the words on its empty wall at the left,
+//   sized with the banner (container units) so they keep the design's proportions.
+//   Phones: the tall picture under the words, fading into the band they sit on.
+// Under it, the feature strip as real buttons (hero.features.*).
+// Also used by the homepage outline in index.html: keep the pictures, srcset/sizes, the
+// phone band's height (h-[212px]) and the picture's overlap (-mt-[16%]) the same there.
+const HERO_WIDE = {
+  width: 1744,
+  height: 581,
+  src: "/hero-wide.jpg",
+  srcSet: "/hero-wide-720.webp 720w, /hero-wide-900.webp 900w, /hero-wide-1240.webp 1240w, /hero-wide-1744.webp 1744w, /hero-wide-2400.webp 2400w",
+  // (the width of .container-page minus its padding)
+  sizes: "(min-width: 1536px) 1392px, (min-width: 1280px) 1232px, calc(100vw - 48px)",
+};
+const HERO_TALL = {
+  width: 1080,
+  height: 1189,
+  srcSet: "/hero-tall-480.webp 480w, /hero-tall-720.webp 720w, /hero-tall-1080.webp 1080w",
+  sizes: "calc(100vw - 32px)",
+};
+const HERO_LOGO = { src: "/hero-logo.webp", width: 621, height: 512 };
 
+// The feature strip (hero.features.<key>), in the order of the store's design: WhatsApp,
+// all orders in one parcel, reliable shipping, inspected in China before shipping.
+// "whatsapp" opens a chat with the store's number (Admin > Appearance > Store info).
 const BANNER_BUTTONS = [
-  { key: "easy", icon: ShoppingCart, to: "/shop" },
-  { key: "latest", icon: Globe, to: "/shop?sort=newest" },
-  { key: "shipping", icon: Truck, to: "/faq#shipping" },
+  { key: "whatsapp", icon: "/whatsapp-96.webp", to: "/contact" }, // public/whatsapp.png made small (96 px)
+  { key: "oneParcel", icon: Package, to: "/shop" },
+  { key: "reliableShipping", icon: Truck, to: "/faq#shipping" },
   { key: "inspected", icon: ShieldCheck, to: "/about" },
 ];
 
-function DefaultBanner({ onShopNow }) {
+// Sizes of the banner's words: on phones in pixels; on wider screens in cqw (hundredths of
+// the banner's width), with a floor so they stay readable on small tablets.
+const COPY_SIZES = {
+  phone: {
+    logo: "h-16 w-auto",
+    badge: "mt-2 px-3.5 py-1 text-xs",
+    subtitle: "mt-1.5 max-w-[20rem] text-balance text-[15px] leading-5",
+    line: "mt-1.5 h-[3px] w-14",
+    buttons: "mt-2.5 gap-2",
+    button: "h-9 gap-1.5 px-4 py-0 text-[13px]",
+    icon: "h-4 w-4",
+  },
+  wide: {
+    logo: "h-auto w-[13cqw] lg:w-[16cqw]",
+    badge: "mt-[1cqw] px-[1.6cqw] py-[0.45cqw] text-[length:clamp(11px,1.7cqw,24px)]",
+    subtitle: "mt-[0.8cqw] max-w-[31cqw] text-balance text-[length:clamp(12px,1.8cqw,25px)] leading-tight",
+    line: "mt-[0.6cqw] h-[clamp(2px,0.3cqw,4px)] w-[8cqw]",
+    buttons: "mt-[1.4cqw] gap-[0.8cqw]",
+    button: "gap-[0.6cqw] px-[clamp(12px,1.6cqw,24px)] py-[clamp(6px,0.7cqw,11px)] text-[length:clamp(11px,1.1cqw,16px)]",
+    icon: "h-[1.25em] w-[1.25em]",
+  },
+};
+
+// Logo, badge, subtitle (with the design's green line) and the Shop buttons, in the
+// visitor's language. wide: over the wide picture (else the phone band above the picture).
+function BannerCopy({ onShopNow, onBrowseOffers, wide = false }) {
+  const { t } = useLanguage();
+  const size = COPY_SIZES[wide ? "wide" : "phone"];
+  // Soft, deep shadows in the store's purple that grow a little on hover (the buttons lift)
+  const lift = "transition-[background-color,box-shadow,translate] duration-200 hover:-translate-y-px motion-reduce:hover:translate-y-0";
+  const shopClass = `btn-primary pointer-events-auto rounded-full shadow-[0_14px_30px_-6px_rgb(78_13_108/0.55),0_5px_12px_-2px_rgb(78_13_108/0.4)] hover:shadow-[0_18px_36px_-6px_rgb(78_13_108/0.6),0_6px_14px_-2px_rgb(78_13_108/0.45)] ${lift} ${size.button}`;
+  // Browse offers: on computers only (on phones and tablets there is room for one button)
+  const offersClass = `btn-light pointer-events-auto hidden rounded-full bg-white/90 text-primary-500 shadow-[0_14px_30px_-8px_rgb(78_13_108/0.4),0_4px_10px_-2px_rgb(78_13_108/0.22)] ring-1 ring-primary-500/15 hover:bg-white hover:shadow-[0_18px_36px_-8px_rgb(78_13_108/0.45),0_5px_12px_-2px_rgb(78_13_108/0.26)] lg:inline-flex ${lift} ${size.button}`;
+  // (the icons get a soft drop shadow too, so they sit softly on the button)
+  const shop = <><ShoppingBag className={`${size.icon} shrink-0 drop-shadow-[0_1.5px_2px_rgb(0_0_0/0.45)]`} aria-hidden="true" /> {t("hero.shopNow")}</>;
+  const offers = <><BadgePercent className={`${size.icon} shrink-0 text-primary-600 drop-shadow-[0_1.5px_2px_rgb(78_13_108/0.4)]`} aria-hidden="true" /> {t("hero.browseOffers")}</>;
+  return (
+    <div className="flex flex-col items-center text-center">
+      <img src={HERO_LOGO.src} width={HERO_LOGO.width} height={HERO_LOGO.height} alt="" decoding="async" className={`block [filter:drop-shadow(0_2px_3px_rgb(78_13_108/0.22))_drop-shadow(0_12px_20px_rgb(78_13_108/0.2))] ${size.logo}`} />
+      <span className={`inline-flex w-fit items-center rounded-full bg-primary-500 font-bold leading-tight text-white shadow-[0_10px_24px_-8px_rgb(78_13_108/0.55),0_3px_8px_-3px_rgb(78_13_108/0.35)] [text-shadow:0_1px_2px_rgb(0_0_0/0.25)] ${size.badge}`}>
+        {t("hero.badge")}
+      </span>
+      <p className={`font-extrabold text-secondary [text-shadow:0_1px_0_rgb(255_255_255/0.7),0_2px_12px_rgb(255_255_255/0.6)] ${size.subtitle}`}>{t("hero.subtitle")}</p>
+      <span className={`block rounded-full bg-accent shadow-[0_2px_8px_rgb(138_201_38/0.55)] ${size.line}`} aria-hidden="true" />
+      <span className={`flex flex-wrap justify-center ${size.buttons}`}>
+        {onShopNow ? (
+          <button type="button" onClick={onShopNow} className={shopClass}>{shop}</button>
+        ) : (
+          <Link to="/shop" className={shopClass}>{shop}</Link>
+        )}
+        {wide && (onBrowseOffers ? (
+          <button type="button" onClick={onBrowseOffers} className={offersClass}>{offers}</button>
+        ) : (
+          <Link to="/offers" className={offersClass}>{offers}</Link>
+        ))}
+      </span>
+    </div>
+  );
+}
+
+function DefaultBanner({ onShopNow, onBrowseOffers }) {
   const { t, lang, dir } = useLanguage();
-  const store = useStoreInfo();
-  const mapHref = store.mapUrl || (store.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(store.address)}` : "");
   const picture = (
     <picture>
-      <source type="image/webp" srcSet={BANNER_SRCSET} sizes={BANNER_SIZES} />
+      <source media="(max-width: 639px)" type="image/webp" srcSet={HERO_TALL.srcSet} sizes={HERO_TALL.sizes} width={HERO_TALL.width} height={HERO_TALL.height} />
+      <source type="image/webp" srcSet={HERO_WIDE.srcSet} sizes={HERO_WIDE.sizes} width={HERO_WIDE.width} height={HERO_WIDE.height} />
       <img
-        src={BANNER.src}
-        width={BANNER.width}
-        height={BANNER.height}
+        src={HERO_WIDE.src}
+        width={HERO_WIDE.width}
+        height={HERO_WIDE.height}
         alt={t("hero.srTitle")}
         loading="eager"
         fetchpriority="high"
@@ -44,37 +125,59 @@ function DefaultBanner({ onShopNow }) {
     </picture>
   );
   const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500";
+  // The WhatsApp button: a chat with the store, with the chat button's greeting
+  const chatLink = whatsappLink(useStoreInfo().whatsapp, t("chat.message"));
+  // Phones: the picture slides up under the band's lower part and fades in from the top
+  const pictureClass = `-mt-[16%] block w-full sm:mt-0 max-sm:[mask-image:linear-gradient(to_bottom,transparent,#000_15%)] ${focus}`;
   return (
     <section
-      className="mx-auto overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-purple-900/10 sm:rounded-3xl"
+      className="mx-auto overflow-hidden rounded-2xl bg-white shadow-[0_24px_48px_-24px_rgb(78_13_108/0.4),0_8px_20px_-12px_rgb(17_26_46/0.18)] ring-1 ring-purple-900/10 sm:rounded-3xl"
       aria-labelledby="hero-title"
     >
       <h1 id="hero-title" className="sr-only" dir={dir} lang={lang}>{t("hero.srTitle")}</h1>
-      {onShopNow ? (
-        <button type="button" onClick={onShopNow} className={`block w-full cursor-pointer ${focus}`} aria-label={t("hero.shopNow")}>
-          {picture}
-        </button>
-      ) : (
-        <Link to="/shop" className={`block w-full ${focus}`} aria-label={t("hero.shopNow")}>{picture}</Link>
-      )}
+      <div className="relative max-sm:bg-[#f6eee8]" style={{ containerType: "inline-size" }}>
+        {/* Phones: the words on a warm band above the picture */}
+        <div className="relative z-10 flex h-[212px] flex-col items-center px-4 pt-3.5 sm:hidden">
+          <BannerCopy onShopNow={onShopNow} />
+        </div>
+
+        {onShopNow ? (
+          <button type="button" onClick={onShopNow} className={`cursor-pointer ${pictureClass}`} aria-label={t("hero.shopNow")}>
+            {picture}
+          </button>
+        ) : (
+          <Link to="/shop" className={pictureClass} aria-label={t("hero.shopNow")}>{picture}</Link>
+        )}
+
+        {/* Tablets and computers: the words on the picture's empty wall, at the left in
+            every language like in the design (clicks pass through to the picture except
+            on the buttons) */}
+        <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[37%] items-center justify-center px-[1.5cqw] sm:flex">
+          <BannerCopy onShopNow={onShopNow} onBrowseOffers={onBrowseOffers} wide />
+        </div>
+      </div>
 
       <nav className="flex flex-col gap-2 border-t border-purple-900/10 p-2 sm:p-3 lg:flex-row lg:items-stretch" aria-label={t("hero.badge")}>
        
        
         <div className="grid flex-1 grid-cols-2 gap-1.5 sm:grid-cols-4">
           {BANNER_BUTTONS.map(({ key, icon: Icon, to }) => (
-            <Link
+            <SlideLink
               key={key}
-              to={to}
+              to={key === "whatsapp" ? chatLink || to : to}
               className={`flex items-center justify-center gap-2 rounded-xl px-2 py-2 text-center text-xs leading-tight text-secondary transition-colors hover:bg-primary-50 hover:text-primary-700 sm:text-sm ${focus}`}
             >
-              <Icon className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+              {typeof Icon === "string" ? (
+                <img src={Icon} alt="" width={32} height={32} loading="lazy" decoding="async" className="h-8 w-8 shrink-0" aria-hidden="true" />
+              ) : (
+                <Icon className="h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+              )}
               <span className="min-w-0">
                 <span className="block font-bold">{t(`hero.features.${key}.title`)}</span>
                 {/* (an empty subtitle counts as missing for i18next, which would show its key) */}
                 {t(`hero.features.${key}.subtitle`, { defaultValue: '' }) && <span className="block text-[11px] font-semibold text-slate-500 sm:text-xs">{t(`hero.features.${key}.subtitle`)}</span>}
               </span>
-            </Link>
+            </SlideLink>
           ))}
         </div>
       </nav>

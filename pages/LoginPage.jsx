@@ -22,7 +22,7 @@ export default function LoginPage() {
   const location = useLocation();
   const redirectTo = location.state?.from || "/";
   const { t } = useLanguage();
-  usePageMeta({ title: t("login.metaTitle") });
+  usePageMeta({ title: t("login.metaTitle"), noindex: true });
 
   const [form, setForm] = useState({ username: "", password: "", remember: true });
   const [error, setError] = useState("");

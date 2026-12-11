@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* short: screens with little height (phones held sideways), e.g. short:hidden */
+@custom-variant short (@media (max-height: 520px));
+
 /* ==============================
    THEME
 ============================== */
@@ -67,6 +70,17 @@
 
   button {
     @apply cursor-pointer;
+  }
+
+  /* Long words (German compounds such as "Geschäftsbedingungen", long product or category
+     names) never stick out of a heading on a narrow phone: German headings hyphenate,
+     and a word that still doesn't fit breaks */
+  h1, h2, h3 {
+    overflow-wrap: break-word;
+  }
+
+  :is(h1, h2, h3):lang(de) {
+    hyphens: auto;
   }
 }
 
@@ -419,6 +433,22 @@
   to { opacity: 1; transform: none; }
 }
 
+/* The gift button (welcome gift): pops in, then the gift wiggles (motion-safe: only for
+   visitors who don't ask for less motion) */
+@keyframes gift-pop {
+  0% { opacity: 0; transform: translateY(16px) scale(0.6); }
+  60% { opacity: 1; transform: translateY(-3px) scale(1.06); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes gift-wiggle {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-14deg); }
+  40% { transform: rotate(10deg); }
+  60% { transform: rotate(-6deg); }
+  80% { transform: rotate(3deg); }
+}
+
 /* Respect users who prefer less motion */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -459,6 +489,13 @@ html[lang="ar"] body {
 [dir="rtl"] input[type="url"] {
   direction: ltr;
   text-align: right;
+}
+
+/* ...and such a field with an icon keeps its room for the icon on the right, where the icon
+   is in Arabic (ps-10 alone would now leave the room on the left, under the text) */
+[dir="rtl"] :is(input[type="email"], input[type="tel"], input[type="url"]):is(.ps-10, .input-with-icon) {
+  padding-left: 0.75rem;
+  padding-right: 2.5rem;
 }
 
 /* Google AdSense: no ads on checkout, cart, account and legal pages, or for admins

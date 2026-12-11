@@ -1,5 +1,5 @@
 import React, { useId, useRef, useState } from 'react';
-import { Check, ChevronDown, ExternalLink, Globe, ImageOff, Loader2, Plus, Search, TriangleAlert } from 'lucide-react';
+import { Check, ChevronDown, ClipboardPaste, ExternalLink, Globe, ImageOff, Loader2, Plus, Search, TriangleAlert } from 'lucide-react';
 import api, { getErrorMessage } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { LANGUAGES } from '../../i18n/languages';
@@ -22,6 +22,9 @@ import { cleanWords, googleUrl, searchGoogle, searchWordsFor, useGoogleSearchSta
 // No link at hand: "Find the product on Google" searches the product's name (with a search
 // service from Admin > Sign-in & services; else Google opens in a new tab), and "Use this
 // page" reads the page that was picked.
+// A shop that refuses the store's reader (bot check, error 400/403…): the admin pastes the
+// page's code from their own browser (view source) and the server reads that instead
+// (POST /api/admin/products/from-html); the link above, if any, gives the photos' addresses.
 //
 //   form             the product form values (to see what is filled in)
 //   onApply(changes) { lang, name?, description?, brand?, sku?, price?, old_price? }
@@ -30,6 +33,7 @@ import { cleanWords, googleUrl, searchGoogle, searchWordsFor, useGoogleSearchSta
 //   onBusy(bool)     true while photos are copied (saving waits)
 
 const FIELDS = ['name', 'description', 'brand', 'sku', 'price', 'oldPrice'];
+const MAX_PASTED_CHARS = 32 * 1000 * 1000; // as the server (productFromUrlController.js)
 
 const isEmpty = (value) => !String(value ?? '').trim();
 
@@ -75,6 +79,11 @@ export default function ProductFromUrl({ form, defaultOpen = true, onApply, onPh
   const [url, setUrl] = useState('');
   const [reading, setReading] = useState(false);
   const [error, setError] = useState('');
+  const [errorFrom, setErrorFrom] = useState('url'); // 'url' | 'code': which reading failed
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const pastedRef = useRef(''); // the pasted page code (kept out of the box: it can be megabytes)
+  const pasteBoxRef = useRef(null);
+  const [pastedSize, setPastedSize] = useState(0);
   const [found, setFound] = useState(null); // the server's answer
   const [picked, setPicked] = useState({}); // field -> ticked
   const [photos, setPhotos] = useState([]); // the ticked photo addresses, in page order
@@ -92,17 +101,19 @@ export default function ProductFromUrl({ form, defaultOpen = true, onApply, onPh
   // Room for photos in this product: the main image (if empty) and the gallery
   const room = (isEmpty(form.image) ? 1 : 0) + Math.max(0, MAX_GALLERY_IMAGES - form.images.length);
 
-  async function read(address = url.trim()) {
-    if (busy) return;
-    if (!isWebUrl(address)) {
-      setError(t('fromPage.badUrl'));
-      return;
-    }
+  function fail(message, from) {
+    setError(message);
+    setErrorFrom(from);
+  }
+
+  // Shows what the server found on a page (request: the from-url or from-html call)
+  // -> true when something was found
+  async function load(request, from) {
     setReading(true);
     setError('');
     setFound(null);
     try {
-      const res = await api.post('/api/admin/products/from-url', { url: address }, { timeout: 60000 });
+      const res = await request();
       const data = res.data || {};
       data.images = Array.isArray(data.images) ? data.images : [];
       const lang = LANGS.includes(data.language) ? data.language : 'en';
@@ -113,12 +124,75 @@ export default function ProductFromUrl({ form, defaultOpen = true, onApply, onPh
       setBroken(new Set());
       setFound(data);
       setTimeout(() => resultRef.current?.focus(), 0);
+      return true;
     } catch (err) {
-      setError(getErrorMessage(err));
+      fail(getErrorMessage(err), from);
+      return false;
     } finally {
       setReading(false);
     }
   }
+
+  async function read(address = url.trim()) {
+    if (busy) return;
+    if (!isWebUrl(address)) {
+      fail(t('fromPage.badUrl'), 'url');
+      return;
+    }
+    await load(() => api.post('/api/admin/products/from-url', { url: address }, { timeout: 60000 }), 'url');
+  }
+
+  // The page's code the admin pasted (from their browser's "view source")
+  async function readCode() {
+    if (busy) return;
+    const code = pastedRef.current || pasteBoxRef.current?.value || '';
+    if (!code.trim()) {
+      fail(t('fromPage.paste.empty'), 'code');
+      return;
+    }
+    if (code.length > MAX_PASTED_CHARS) {
+      fail(t('fromPage.paste.tooBig'), 'code');
+      return;
+    }
+    const address = url.trim();
+    const ok = await load(() => api.post(
+      '/api/admin/products/from-html',
+      { html: code, ...(isWebUrl(address) ? { url: address } : {}) },
+      { timeout: 180000 }, // uploading tens of MB of page code takes a while on slower lines
+    ), 'code');
+    if (ok) closePaste();
+  }
+
+  function openPaste() {
+    setPasteOpen(true);
+    setTimeout(() => pasteBoxRef.current?.focus(), 0);
+  }
+
+  function closePaste() {
+    setPasteOpen(false);
+    pastedRef.current = '';
+    setPastedSize(0);
+  }
+
+  // Pasting keeps the code aside (a box showing megabytes of code is slow) and reads it at once
+  function onPasteCode(e) {
+    const text = e.clipboardData?.getData('text/plain') || '';
+    if (!text) return; // the browser pastes it into the box: "Read" takes it from there
+    e.preventDefault();
+    pastedRef.current = text;
+    setPastedSize(text.length);
+    if (pasteBoxRef.current) pasteBoxRef.current.value = '';
+    readCode();
+  }
+
+  const sizeText = (chars) => {
+    try {
+      return new Intl.NumberFormat(locale, { style: 'unit', unit: chars >= 1e6 ? 'megabyte' : 'kilobyte', maximumFractionDigits: 1 })
+        .format(chars >= 1e6 ? chars / 1e6 : Math.max(1, Math.round(chars / 1e3)));
+    } catch {
+      return `${Math.round(chars / 1e3)} KB`;
+    }
+  };
 
   // Product pages on Google for the product's name (page > 1: more of the same search)
   async function searchWeb(page = 1, q = words) {
@@ -340,10 +414,64 @@ export default function ProductFromUrl({ form, defaultOpen = true, onApply, onPh
           {error ? (
             <div id={`${baseId}-error`} role="alert" className="mt-2 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700">
               <p className="font-semibold">{error}</p>
-              <p className="mt-1 text-rose-600">{t('fromPage.blockedHint')}</p>
+              {errorFrom === 'url' && (
+                <>
+                  <p className="mt-1 text-rose-600">{t('fromPage.blockedHint')}</p>
+                  {!pasteOpen && (
+                    <button type="button" onClick={openPaste} className="btn-outline btn-sm mt-2 bg-white">
+                      <ClipboardPaste className="h-4 w-4" aria-hidden="true" /> {t('fromPage.paste.open')}
+                    </button>
+                  )}
+                </>
+              )}
             </div>
           ) : (
-            <p id={`${baseId}-hint`} className="mt-1.5 text-xs text-slate-400">{t('fromPage.hint')}</p>
+            <p id={`${baseId}-hint`} className="mt-1.5 text-xs text-slate-400">
+              {t('fromPage.hint')}
+              {!pasteOpen && (
+                <>
+                  {' '}
+                  <button type="button" onClick={openPaste} className="link-primary">{t('fromPage.paste.link')}</button>
+                </>
+              )}
+            </p>
+          )}
+
+          {pasteOpen && (
+            <div className="mt-3 space-y-2 rounded-2xl border border-primary-100 bg-primary-50/40 p-4">
+              <p className="flex items-center gap-2 text-xs font-bold text-slate-700">
+                <ClipboardPaste className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" /> {t('fromPage.paste.title')}
+              </p>
+              <ol className="list-decimal space-y-0.5 ps-5 text-xs text-slate-600">
+                <li>{t('fromPage.paste.step1')}</li>
+                <li>{t('fromPage.paste.step2')}</li>
+                <li>{t('fromPage.paste.step3')}</li>
+              </ol>
+              <label htmlFor={`${baseId}-code`} className="sr-only">{t('fromPage.paste.label')}</label>
+              <textarea
+                id={`${baseId}-code`}
+                ref={pasteBoxRef}
+                rows={3}
+                dir="ltr"
+                spellCheck={false}
+                autoComplete="off"
+                onPaste={onPasteCode}
+                onChange={() => { if (pastedRef.current) { pastedRef.current = ''; setPastedSize(0); } }}
+                placeholder={t('fromPage.paste.placeholder')}
+                className="input w-full resize-y bg-white font-mono text-xs"
+                disabled={busy}
+              />
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" onClick={readCode} disabled={busy} className="btn-primary btn-sm">
+                  {reading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ClipboardPaste className="h-4 w-4" aria-hidden="true" />}
+                  {reading ? t('fromPage.reading') : t('fromPage.paste.read')}
+                </button>
+                <button type="button" onClick={closePaste} className="btn-outline btn-sm bg-white">{t('common.cancel')}</button>
+                {pastedSize > 0 && (
+                  <span className="text-xs font-semibold text-slate-500" role="status">{t('fromPage.paste.pasted', { size: sizeText(pastedSize) })}</span>
+                )}
+              </div>
+            </div>
           )}
         </div>
 

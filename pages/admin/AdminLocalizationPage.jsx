@@ -11,7 +11,7 @@ import { formatDateTime } from "../../src/utils/format";
 
 // Admin > Currency & language: the store's main language and currency (what new visitors
 // see first) and the ones shoppers can switch to. Saved in settings.localization
-// (PUT /api/admin/settings). Prices stay stored in the base currency (USD).
+// (PUT /api/admin/settings). Prices stay stored in the base currency (EUR).
 
 const SAMPLE_PRICE = 49.99;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);

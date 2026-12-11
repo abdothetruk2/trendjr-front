@@ -1,16 +1,13 @@
 # trend-gr.de
 # The store's pages, pictures and API answers stay crawlable: search engines render the
-# pages with them. Only the dashboard and personal pages (account, cart, checkout) are kept out.
+# pages with them. Personal pages (cart, checkout, account, orders, sign-in) carry a
+# noindex (X-Robots-Tag header) instead of a robots block, so a crawler can reach them
+# once, read the noindex and drop the address for good. Only the dashboard, the admin
+# API and result pages (unbounded ?q= addresses) stay blocked.
 User-agent: *
 Allow: /
 Disallow: /admin
-Disallow: /checkout
-Disallow: /cart
-Disallow: /wishlist
-Disallow: /profile
-Disallow: /orders
-Disallow: /login
-Disallow: /register
+Disallow: /api/admin
 Disallow: /search
 
 Sitemap: https://www.trend-gr.de/sitemap.xml

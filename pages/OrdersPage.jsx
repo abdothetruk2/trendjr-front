@@ -27,7 +27,7 @@ export default function OrdersPage() {
   const orders = Array.isArray(data) ? data : [];
   const totalPages = total ? Math.ceil(total / PAGE_SIZE) : 1;
   const { t } = useLanguage();
-  usePageMeta({ title: t("nav.myOrders") });
+  usePageMeta({ title: t("nav.myOrders"), noindex: true });
 
   return (
     <main className="min-h-screen bg-surface py-8">

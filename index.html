@@ -123,22 +123,44 @@ fbq('track', 'PageView');
           var plugins = store ? store.plugins || {} : { 'announcement-bar': { enabled: true } };
           var bar = plugins['announcement-bar'] || {};
           var barConfig = bar.config || {};
-          var barText = typeof barConfig.text === 'string' ? barConfig.text : 'Free shipping on every order this week!';
+          // the message in the visitor's language (as getText() picks it); the default texts are
+          // the plugin's own (src/plugins/announcement-bar): keep both in step
+          var barValue = barConfig.text !== undefined ? barConfig.text : {
+            en: 'Free shipping on every order this week!',
+            de: 'Diese Woche versandkostenfrei bestellen!',
+            ar: '\u0634\u062d\u0646 \u0645\u062c\u0627\u0646\u064a \u0644\u0643\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062a \u0647\u0630\u0627 \u0627\u0644\u0623\u0633\u0628\u0648\u0639!',
+            fr: 'Livraison offerte sur chaque commande cette semaine\u00a0!',
+            es: '\u00a1Env\u00edo gratis en cada pedido esta semana!'
+          };
+          var barText = typeof barValue === 'string' ? barValue
+            : barValue && typeof barValue === 'object' ? barValue[lang] || barValue.en || barValue.de || barValue.fr || barValue.es || barValue.ar || '' : '';
+          barText = String(barText).replace(/^\s+|\s+$/g, '');
           var barClosed = false;
           try { barClosed = sessionStorage.getItem('trendjr_announcement_closed:' + barText) === '1'; } catch (e) {}
+          // the store's font (as src/settings/theme.js sets it), so the outline's hidden texts
+          // wrap like the app's: the system font is wider or narrower
+          var font = store && store.theme && typeof store.theme.font === 'string' ? store.theme.font : 'Plus Jakarta Sans';
+          var fontFamily = (lang === 'ar' ? '"Noto Kufi Arabic", ' : '') +
+            (/^[A-Za-z0-9 ]{2,40}$/.test(font) && font !== 'System' ? '"' + font + '", ' : '') + 'ui-sans-serif, system-ui, sans-serif';
           var maintenance = !!(store && store.advanced && store.advanced.maintenance);
           if (first === 'banner' && (!banner.mode || banner.mode === 'default') && !header.showPromoBar && !maintenance) {
             // The picture starts downloading now: the outline's own <img> appears only after the
-            // stylesheet has loaded (scripts in <body> wait for it). Same srcset/sizes as there
-            // and in src/components/HeroBanner.jsx.
+            // stylesheet has loaded (scripts in <body> wait for it). Same pictures, srcset and
+            // sizes as there and in src/components/HeroBanner.jsx (tall on phones, else wide).
             add({
-              rel: 'preload', as: 'image', type: 'image/webp', fetchpriority: 'high',
-              imagesrcset: '/banner-720.webp 720w, /banner-900.webp 900w, /banner-1240.webp 1240w, /banner.webp 1744w',
-              imagesizes: '(min-width: 1536px) 1392px, (min-width: 1280px) 1232px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)'
+              rel: 'preload', as: 'image', type: 'image/webp', fetchpriority: 'high', media: '(max-width: 639px)',
+              imagesrcset: '/hero-tall-480.webp 480w, /hero-tall-720.webp 720w, /hero-tall-1080.webp 1080w',
+              imagesizes: 'calc(100vw - 32px)'
+            });
+            add({
+              rel: 'preload', as: 'image', type: 'image/webp', fetchpriority: 'high', media: '(min-width: 640px)',
+              imagesrcset: '/hero-wide-720.webp 720w, /hero-wide-900.webp 900w, /hero-wide-1240.webp 1240w, /hero-wide-1744.webp 1744w, /hero-wide-2400.webp 2400w',
+              imagesizes: '(min-width: 1536px) 1392px, (min-width: 1280px) 1232px, calc(100vw - 48px)'
             });
             window.__trendjrShell = {
               // same rules as src/plugins/announcement-bar (it is off unless turned on)
               announcement: bar.enabled === true && /\S/.test(barText) && !barClosed ? { text: barText, background: barConfig.background || '#4e0d6c' } : null,
+              font: fontFamily,
               logoHeight: !store ? 51 : branding.logo ? Math.max(40, Number(branding.logoHeight) || 40) : 40,
               nav: header.showNav !== false,
               switchers: header.showLanguage !== false || header.showCurrency !== false,
@@ -168,7 +190,8 @@ fbq('track', 'PageView');
          app when it starts (src/main.jsx waits until the picture is on screen). Same classes
          and heights as the announcement bar, header, category bar and banner of the app
          (src/plugins/announcement-bar, src/components/Header.jsx, CategoryStrip.jsx and
-         HeroBanner.jsx: keep the picture's srcset/sizes the same), so the banner keeps its
+         HeroBanner.jsx: keep the pictures' srcset/sizes, the phone band's height and the
+         picture's overlap the same), so the banner keeps its
          place when the app takes over. Texts are hidden: they come in the visitor's language. -->
     <template id="home-shell">
       <div class="min-h-screen flex flex-col" aria-hidden="true">
@@ -197,13 +220,16 @@ fbq('track', 'PageView');
         </div>
         <div class="flex-1">
           <div class="container-page pt-5">
-            <div class="mx-auto overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-purple-900/10 sm:rounded-3xl">
-              <picture>
-                <source type="image/webp" srcset="/banner-720.webp 720w, /banner-900.webp 900w, /banner-1240.webp 1240w, /banner.webp 1744w" sizes="(min-width: 1536px) 1392px, (min-width: 1280px) 1232px, (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)" />
-                <img src="/banner.jpg" width="1744" height="504" alt="" fetchpriority="high" class="block h-auto w-full" />
-              </picture>
+            <div class="mx-auto overflow-hidden rounded-2xl bg-white shadow-[0_24px_48px_-24px_rgb(78_13_108/0.4),0_8px_20px_-12px_rgb(17_26_46/0.18)] ring-1 ring-purple-900/10 sm:rounded-3xl">
+              <div class="relative max-sm:bg-[#f6eee8]">
+                <div class="h-[212px] sm:hidden"></div>
+                <picture class="-mt-[16%] block sm:mt-0 max-sm:[mask-image:linear-gradient(to_bottom,transparent,#000_15%)]">
+                  <source media="(max-width: 639px)" type="image/webp" srcset="/hero-tall-480.webp 480w, /hero-tall-720.webp 720w, /hero-tall-1080.webp 1080w" sizes="calc(100vw - 32px)" width="1080" height="1189" />
+                  <source type="image/webp" srcset="/hero-wide-720.webp 720w, /hero-wide-900.webp 900w, /hero-wide-1240.webp 1240w, /hero-wide-1744.webp 1744w, /hero-wide-2400.webp 2400w" sizes="(min-width: 1536px) 1392px, (min-width: 1280px) 1232px, calc(100vw - 48px)" width="1744" height="581" />
+                  <img src="/hero-wide.jpg" width="1744" height="581" alt="" fetchpriority="high" class="block h-auto w-full" />
+                </picture>
+              </div>
               <div class="flex flex-col gap-2 border-t border-purple-900/10 p-2 sm:p-3 lg:flex-row">
-                <span class="h-11 rounded-full bg-primary-700 lg:w-72"></span>
                 <span class="grid flex-1 grid-cols-2 gap-1.5 sm:grid-cols-4">
                   <span class="h-12 rounded-xl bg-slate-100"></span>
                   <span class="h-12 rounded-xl bg-slate-100"></span>
@@ -223,6 +249,7 @@ fbq('track', 'PageView');
         if (!shell || !template) return;
         var page = template.content.cloneNode(true);
         var part = function (name) { return page.querySelector('[data-shell="' + name + '"]'); };
+        page.firstElementChild.style.fontFamily = shell.font;
         var bar = part('announcement');
         if (shell.announcement) {
           bar.style.background = shell.announcement.background;
@@ -235,7 +262,9 @@ fbq('track', 'PageView');
         if (!shell.switchers) part('nav-row').classList.replace('h-10', 'h-7');
         if (!shell.categories) part('categories').remove();
         var picture = page.querySelector('img');
-        document.getElementById('root').appendChild(page);
+        // Replaces the links the API put in #root for search engines
+        // (backend/controllers/seoPageController.js), so the outline is all that shows
+        document.getElementById('root').replaceChildren(page);
         // Read by src/main.jsx: the app replaces the outline once the picture has been painted
         // (or could not load; it never waits longer than 3 seconds)
         window.__trendjrShellPainted = new Promise(function (resolve) {

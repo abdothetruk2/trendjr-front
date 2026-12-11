@@ -9,7 +9,8 @@ export { FREQUENCIES };
 export const AUDIENCES = ['everyone', 'new', 'guests', 'customers'];
 export const PAGE_TYPES = ['home', 'shop', 'category', 'product', 'offers', 'search', 'other'];
 export const DEVICES = ['all', 'mobile', 'desktop'];
-export const TRIGGERS = ['delay', 'scroll', 'exit'];
+// button: it never opens by itself, only with the gift button (bottom left)
+export const TRIGGERS = ['delay', 'scroll', 'exit', 'button'];
 export const MAX_DEALS = 6;
 
 // Pages where the gift never shows, whatever the rules say: forms, the customer's account and

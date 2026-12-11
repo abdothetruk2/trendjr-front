@@ -10,7 +10,7 @@
 const LANGS = ['en', 'de', 'ar', 'fr', 'es'];
 // The display currencies the server supports (its SUPPORTED_CURRENCIES; the dashboard reads
 // the server's list from the admin settings answer)
-export const CURRENCIES = ['USD', 'EUR', 'GBP', 'EGP', 'SAR', 'AED', 'KWD', 'QAR', 'CHF', 'TRY', 'CAD', 'AUD', 'XOF', 'XAF'];
+export const CURRENCIES = ['EUR', 'USD', 'GBP', 'EGP', 'SAR', 'AED', 'KWD', 'QAR', 'CHF', 'TRY', 'CAD', 'AUD', 'XOF', 'XAF'];
 // The store's Facebook page (footer icon and "follow us" links until another one is saved)
 export const FACEBOOK_PAGE = 'https://www.facebook.com/profile.php?id=61596505505412';
 
@@ -211,7 +211,7 @@ export const SCHEMA = {
     maintenanceMessage: f.loc(300, true),
   },
   // The store's main language and currency, and which ones shoppers can pick
-  // (Admin > Currency & language). Prices stay stored in USD.
+  // (Admin > Currency & language). Prices stay stored in EUR.
   localization: {
     defaultLanguage: f.oneOf(LANGS, 'en'),
     languages: f.multi(LANGS, LANGS),

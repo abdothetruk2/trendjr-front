@@ -38,6 +38,7 @@ const EMPTY = {
   images: [],
   is_active: true,
   featured: false,
+  best_seller: false,
   flash_sale: false,
 };
 
@@ -68,6 +69,7 @@ function toForm(product) {
     images: Array.isArray(product.images) ? product.images.filter((p) => typeof p === "string" && p) : [],
     is_active: product.is_active !== false,
     featured: Boolean(product.featured),
+    best_seller: Boolean(product.best_seller),
     flash_sale: Boolean(product.flash_sale),
   };
 }
@@ -241,6 +243,7 @@ export default function AdminProductFormPage() {
       images: form.images,
       is_active: form.is_active,
       featured: form.featured,
+      best_seller: form.best_seller,
       flash_sale: form.flash_sale,
     };
     if (form.slug) payload.slug = form.slug;
@@ -431,6 +434,7 @@ export default function AdminProductFormPage() {
           <Panel title={t("productForm.visibility")} bodyClassName="space-y-4 p-5">
             <Toggle checked={form.is_active} onChange={set("is_active")} label={t("productForm.visible")} description={t("productForm.visibleText")} />
             <Toggle checked={form.featured} onChange={set("featured")} label={t("productPage.featured")} description={t("productForm.featuredText")} />
+            <Toggle checked={form.best_seller} onChange={set("best_seller")} label={t("productPage.bestSeller")} description={t("productForm.bestSellerText")} />
             <Toggle checked={form.flash_sale} onChange={set("flash_sale")} label={t("productForm.flash")} description={t("productForm.flashText")} />
           </Panel>
 

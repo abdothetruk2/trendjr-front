@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   ChevronRight,
   PackageX,
+  TrendingUp,
   RotateCw,
   PackageCheck,
   BadgeCheck,
@@ -67,39 +68,41 @@ const addDays = (days) => {
 export default function ProductPage() {
   const { id } = useParams();
   const { data: product, loading, error, status, retry } = useApi(`/api/products/${encodeURIComponent(id)}`);
-  const { t } = useLanguage();
 
   if (loading) return <ProductPageSkeleton />;
-
-  if (error || !product) {
-    const notFound = status === 404 || status === 400;
-    return (
-      <main className="min-h-[60vh] bg-surface py-16">
-        <div className="container-page">
-          <div className="card mx-auto max-w-lg p-8 text-center" role="alert">
-            <PackageX className="mx-auto h-12 w-12 text-slate-300" aria-hidden="true" />
-            <h1 className="mt-4 text-xl font-black text-secondary">
-              {notFound ? t("productPage.notFound") : t("productPage.loadError")}
-            </h1>
-            <p className="mt-2 text-sm text-slate-500">
-              {notFound ? t("categoryPage.notFoundText") : error}
-            </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              {!notFound && (
-                <button type="button" onClick={retry} className="btn-primary">
-                  <RotateCw size={16} /> {t("common.retry")}
-                </button>
-              )}
-              <Link to="/shop" className="btn-outline">{t("notFound.browse")}</Link>
-            </div>
-          </div>
-        </div>
-      </main>
-    );
-  }
+  if (error || !product) return <ProductMissing notFound={status === 404 || status === 400} error={error} retry={retry} />;
 
   // key: start fresh (quantity, photo etc.) when moving to another product
   return <ProductDetails key={id} product={product} />;
+}
+
+// A product that does not exist (search engines leave the address out), or one that could not be loaded
+function ProductMissing({ notFound, error, retry }) {
+  const { t } = useLanguage();
+  usePageMeta({ title: notFound ? t("productPage.notFound") : t("productPage.loadError"), noindex: notFound });
+  return (
+    <main className="min-h-[60vh] bg-surface py-16">
+      <div className="container-page">
+        <div className="card mx-auto max-w-lg p-8 text-center" role="alert">
+          <PackageX className="mx-auto h-12 w-12 text-slate-300" aria-hidden="true" />
+          <h1 className="mt-4 text-xl font-black text-secondary">
+            {notFound ? t("productPage.notFound") : t("productPage.loadError")}
+          </h1>
+          <p className="mt-2 text-sm text-slate-500">
+            {notFound ? t("categoryPage.notFoundText") : error}
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            {!notFound && (
+              <button type="button" onClick={retry} className="btn-primary">
+                <RotateCw size={16} /> {t("common.retry")}
+              </button>
+            )}
+            <Link to="/shop" className="btn-outline">{t("notFound.browse")}</Link>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
 }
 
 // Category of the product plus its parent (for the breadcrumb), from the category list
@@ -124,7 +127,7 @@ function useProductCategory(product) {
 }
 
 function ProductDetails({ product }) {
-  const { t, lang, text } = useLanguage();
+  const { t, lang } = useLanguage();
   const opts = useSiteSettings().settings.product;
   const view = getProductView(product);
   const { title, discount, brand } = view;
@@ -136,11 +139,17 @@ function ProductDetails({ product }) {
   const saved = wishlist.has(product.id);
 
   // Title and description for the browser tab and search engines, in the visitor's
-  // language (the product's own SEO texts when the admin filled them in)
+  // language: the product's own SEO texts when the admin filled them in for this language
+  // (another language's would put e.g. Arabic words into a German tab and search result),
+  // otherwise the name shown on the page
+  const ownSeo = (value) => (typeof value === "string" ? value : value?.[lang]) || "";
   usePageMeta({
-    title: text(product.seo?.title) || title,
-    description: toMetaDescription(text(product.seo?.description) || getText(product.description, lang)),
+    title: ownSeo(product.seo?.title) || title,
+    description: toMetaDescription(ownSeo(product.seo?.description) || getText(product.description, lang)),
     image: view.image ? new URL(view.image, window.location.origin).href : "",
+    // The address with the product's own slug, whatever link it was opened with
+    path: view.url,
+    type: "product",
   });
 
   // Jewelry descriptions are mostly "Key: value" lines: show the main ones as highlights
@@ -179,13 +188,15 @@ function ProductDetails({ product }) {
                 <BreadcrumbSep />
               </>
             )}
-            <li className="min-w-0 max-w-full truncate font-medium text-secondary" aria-current="page">{title}</li>
+            <li className="min-w-0 max-w-full truncate font-medium text-secondary" aria-current="page"><bdi>{title}</bdi></li>
           </ol>
         </nav>
 
         {/* Phones: photos, title + price, buy box, details. Tablets: photos | the rest.
-            Wide screens: photos | title, price + details | buy box. */}
-        <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 lg:gap-x-8 xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)]">
+            Wide screens: photos | title, price + details | buy box.
+            The last row takes the height the tall photos or buy box need beyond the other
+            rows (1fr): with auto rows it was shared out, which left a gap under the price. */}
+        <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 md:grid-rows-[auto_auto_1fr] lg:gap-x-8 xl:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)] xl:grid-rows-[auto_1fr]">
           <div className="md:row-span-3 md:sticky md:top-24 xl:row-span-2">
             <ProductGallery images={images} alt={title}>
               {opts.cardShowDiscount && discount > 0 && (
@@ -287,12 +298,17 @@ function ProductHeadline({ product, view, rewardPoints }) {
         {product.featured && (
           <span className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700">{t("productPage.featured")}</span>
         )}
+        {product.best_seller && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-orange-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm">
+            <TrendingUp size={13} aria-hidden="true" /> {t("productPage.bestSeller")}
+          </span>
+        )}
         {product.flash_sale && (
           <span className="rounded-full bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-600">{t("productPage.flashDeal")}</span>
         )}
       </div>
 
-      <h1 className="text-2xl font-black leading-tight text-secondary sm:text-3xl">{title}</h1>
+      <h1 className="text-2xl font-black leading-tight text-secondary sm:text-3xl"><bdi>{title}</bdi></h1>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
         {rating > 0 ? (
@@ -363,12 +379,12 @@ function ProductMore({ category, summary, highlights }) {
               {highlights.map((row) => (
                 <li key={row.label} className="flex gap-2">
                   <Check size={16} className="mt-0.5 shrink-0 text-primary-500" aria-hidden="true" />
-                  <span><strong className="font-semibold text-secondary">{row.label}:</strong> {row.value}</span>
+                  <span><strong className="font-semibold text-secondary"><bdi>{row.label}</bdi>:</strong> <bdi>{row.value}</bdi></span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-2 line-clamp-4 text-sm leading-7 text-slate-600">{summary}</p>
+            <p dir="auto" className="mt-2 line-clamp-4 text-sm leading-7 text-slate-600">{summary}</p>
           )}
           <button
             type="button"
@@ -658,7 +674,9 @@ function ProductDetailsTabs({ paragraphs, details }) {
         >
           {tab.id === "description" && (
             <div className="max-w-3xl space-y-3 text-sm leading-7 text-slate-600">
-              {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+              {/* dir="auto": a description in another script (an Arabic one on a German page, while
+                  it isn't translated) still reads in its own direction */}
+              {paragraphs.map((p, i) => <p key={i} dir="auto">{p}</p>)}
             </div>
           )}
           {tab.id === "specs" && (

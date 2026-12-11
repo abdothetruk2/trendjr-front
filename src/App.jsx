@@ -83,6 +83,7 @@ const AdminCouponsPage = lazyPage(() => import('../pages/admin/AdminCouponsPage'
 const AdminSettingsPage = lazyPage(() => import('../pages/admin/AdminSettingsPage'));
 const AdminAppearancePage = lazyPage(() => import('../pages/admin/AdminAppearancePage'));
 const AdminImportPage = lazyPage(() => import('../pages/admin/AdminImportPage'));
+const AdminBulkUrlImportPage = lazyPage(() => import('../pages/admin/AdminBulkUrlImportPage'));
 const AdminMediaPage = lazyPage(() => import('../pages/admin/AdminMediaPage'));
 const AdminPluginsPage = lazyPage(() => import('../pages/admin/AdminPluginsPage'));
 const AdminIntegrationsPage = lazyPage(() => import('../pages/admin/AdminIntegrationsPage'));
@@ -317,6 +318,7 @@ export default function App() {
           <Route path="settings" element={<AdminSettingsPage />} />
           <Route path="appearance" element={<AdminAppearancePage />} />
           <Route path="import" element={<AdminImportPage />} />
+          <Route path="import-urls" element={<AdminBulkUrlImportPage />} />
           <Route path="media" element={<AdminMediaPage />} />
           <Route path="plugins" element={<AdminPluginsPage />} />
           <Route path="integrations" element={<AdminIntegrationsPage />} />

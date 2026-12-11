@@ -26,8 +26,9 @@ export function LineGiftBadge({ item, className = '' }) {
 // other line of the same product), so the switch of the line with that key takes the focus.
 let focusAfterToggle = null; // { key, until }
 
-// A cart line's "This is a gift" switch. name: the product name (for screen readers).
-export function CartGiftToggle({ item, name, className = '' }) {
+// A cart line's "This is a gift" switch (cart and checkout). name: the product name (for
+// screen readers). disabled: while the order is being placed.
+export function CartGiftToggle({ item, name, disabled = false, className = '' }) {
   const { updateGift } = useCart();
   const switchRef = useRef(null);
 
@@ -44,5 +45,5 @@ export function CartGiftToggle({ item, name, className = '' }) {
     updateGift(item.key, isGift);
   }
 
-  return <GiftToggle ref={switchRef} checked={isGiftLine(item)} onChange={toggle} name={name} compact className={className} />;
+  return <GiftToggle ref={switchRef} checked={isGiftLine(item)} onChange={toggle} name={name} compact disabled={disabled} className={className} />;
 }

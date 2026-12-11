@@ -5,7 +5,7 @@ import { usePageMeta } from "../src/i18n/seo";
 
 export default function NotFoundPage() {
   const { t } = useLanguage();
-  usePageMeta({ title: t("notFound.title") });
+  usePageMeta({ title: t("notFound.title"), noindex: true });
   return (
     <main className="min-h-[60vh] bg-surface py-16">
       <div className="container-page">

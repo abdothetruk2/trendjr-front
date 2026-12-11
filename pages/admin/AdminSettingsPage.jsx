@@ -9,6 +9,7 @@ import { PageHeader, Panel, StatusBadge } from "../../src/components/admin/Admin
 import { ProfileForm, PasswordForm } from "../../src/components/account/AccountForms";
 import useLanguage from "../../src/i18n/useLanguage";
 import LanguageSwitcher from "../../src/components/LanguageSwitcher";
+import { isRemembered } from "../../src/services/authToken";
 
 export default function AdminSettingsPage() {
   const { t } = useLanguage("admin");
@@ -32,7 +33,7 @@ function SessionPanel() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { t } = useLanguage("admin");
-  const remembered = typeof localStorage !== "undefined" && Boolean(localStorage.getItem("trendjr_token"));
+  const remembered = isRemembered();
 
   async function handleSignOut() {
     await logout();

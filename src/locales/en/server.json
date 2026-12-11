@@ -84,7 +84,6 @@
  "You can't block your own account": "You can't block your own account",
  "You can't change your own role": "You can't change your own role",
  "Server error": "Server error",
- "The upload is too large (max 5 MB)": "The upload is too large (max 5 MB)",
  "The request body is not valid JSON": "The request body is not valid JSON",
  "pattern": {
   "searchKeyRejected": "{{name}} did not accept the API key. Check the key in Sign-in & services.",
@@ -126,7 +125,9 @@
   "maxFields_other": "At most {{count}} fields at once",
   "outOfStock": "{{name}} is out of stock",
   "remoteError": "The website answered with error {{status}}",
-  "pageRefused": "The website did not let the store read this page (error {{status}})"
+  "pageRefused": "The website did not let the store read this page (error {{status}})",
+  "pageMissing": "This page does not exist on the website (error {{status}})",
+  "tooLarge": "The request is too large (max {{size}})"
  },
  "Exchange rates are not available right now": "Exchange rates are not available right now",
  "Google sign-in is turned off": "Google sign-in is turned off",
@@ -220,5 +221,11 @@
  "This doesn't look like an API key of the search service": "This doesn't look like an API key of the search service",
  "Enter the API key of the search service first": "Enter the API key of the search service first",
  "Too many Google searches at once. Please wait a few minutes.": "Too many Google searches at once. Please wait a few minutes.",
- "Too many tests at once. Please wait a few minutes.": "Too many tests at once. Please wait a few minutes."
+ "Too many tests at once. Please wait a few minutes.": "Too many tests at once. Please wait a few minutes.",
+ "The website's security certificate could not be checked": "The website's security certificate could not be checked",
+ "Paste the code of the product page first": "Paste the code of the product page first",
+ "This is not the code of a web page. Open the page's source (Ctrl+U), copy all of it and paste it here": "This is not the code of a web page. Open the page's source (Ctrl+U), copy all of it and paste it here",
+ "The pasted code is larger than 32 MB. Paste the code of one product page": "The pasted code is larger than 32 MB. Paste the code of one product page",
+ "Enter the product page's web address too": "Enter the product page's web address too",
+ "This is the code of a security check, not of the product. Open the product page in your browser first, then copy its code": "This is the code of a security check, not of the product. Open the product page in your browser first, then copy its code"
 }

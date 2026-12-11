@@ -138,6 +138,7 @@
   "unnamed": "Unnamed product",
   "soldOut": "Sold out",
   "flash": "Flash",
+  "bestSeller": "Best Seller",
   "new": "NEW",
   "removeFromWishlistNamed": "Remove {{name}} from wishlist",
   "saveToWishlistNamed": "Save {{name}} to wishlist",
@@ -185,24 +186,23 @@
   "browseOffers": "Browse offers",
   "address": "Our address",
   "features": {
-  "inspected": {
-    "title": "Pre-Shipment Quality Inspection",
-    "subtitle": "inspected in China before international shipping."
-  },
-  "shipping": {
-    "title": "Direct WhatsApp Support",
-    "subtitle": "order tracking directly via WhatsApp."
-  },
-  "latest": {
-    "title": "Latest Trending Global Products",
-    "subtitle":"Direct access to the newest international products and market trends."
-  },
-  "easy": {
-    "title": "Consolidated International Shipping",
-    "subtitle":"All your orders combined into one secure package to save on shipping costs."
+   "whatsapp": {
+    "title": "Questions? Contact us on WhatsApp",
+    "subtitle": ""
+   },
+   "oneParcel": {
+    "title": "All your orders in one parcel",
+    "subtitle": ""
+   },
+   "reliableShipping": {
+    "title": "Reliable shipping",
+    "subtitle": ""
+   },
+   "inspected": {
+    "title": "Products inspected in China before shipping",
+    "subtitle": ""
+   }
   }
-}
-  
  },
  "trust": {
   "eyebrow": "Why Choose trend gr?",
@@ -243,6 +243,7 @@
   },
   "sort": {
    "featured": "Sort: Recommended",
+   "bestSeller": "Best Sellers First",
    "popular": "Most Popular",
    "newest": "Newest First",
    "rating": "Top Rated",
@@ -589,6 +590,7 @@
   "lowStock_other": "Only {{count}} left in stock — order soon",
   "inStock": "In stock — ready to ship",
   "featured": "Featured",
+  "bestSeller": "Best Seller",
   "flashDeal": "Flash deal",
   "rewardPoints_one": "Earn {{formatted}} reward point with this item",
   "rewardPoints_other": "Earn {{formatted}} reward points with this item",

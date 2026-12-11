@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, Minus, Plus, ShoppingBag, Star, ChevronRight, CheckCircle2, PackageX } from 'lucide-react';
+import { Heart, Minus, Plus, ShoppingBag, Star, ChevronRight, CheckCircle2, PackageX, TrendingUp } from 'lucide-react';
 import Modal from './Modal';
 import ProductGallery from './ProductGallery';
 import { PriceTag } from './ProductCard';
@@ -15,7 +15,7 @@ export default function QuickView({ product, open, onClose }) {
   useLanguage(); // re-render on a language change
   const title = product ? getProductView(product).title : '';
   return (
-    <Modal open={open && Boolean(product)} onClose={onClose} title={title} size="xl">
+    <Modal open={open && Boolean(product)} onClose={onClose} title={<bdi>{title}</bdi>} size="xl">
       {open && product && <QuickViewBody product={product} onClose={onClose} />}
     </Modal>
   );
@@ -47,7 +47,14 @@ function QuickViewBody({ product, onClose }) {
       </ProductGallery>
 
       <div className="flex min-w-0 flex-col">
-        {view.brand && <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">{view.brand}</p>}
+        <div className="flex flex-wrap items-center gap-2">
+          {view.brand && <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">{view.brand}</p>}
+          {product.best_seller && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-orange-600 px-2.5 py-1 text-[11px] font-extrabold leading-none text-white">
+              <TrendingUp className="h-3 w-3" aria-hidden="true" /> {t('product.bestSeller')}
+            </span>
+          )}
+        </div>
 
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500">
           {view.rating > 0 ? (
@@ -80,7 +87,7 @@ function QuickViewBody({ product, onClose }) {
           </p>
         )}
 
-        {description && <p className="mt-4 line-clamp-5 whitespace-pre-line text-sm leading-6 text-slate-600">{description}</p>}
+        {description && <p dir="auto" className="mt-4 line-clamp-5 whitespace-pre-line text-sm leading-6 text-slate-600">{description}</p>}
 
         <div className="mt-auto pt-5">
           {view.inStock && (

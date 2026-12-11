@@ -7,7 +7,7 @@ import { giftText } from './texts';
 import { afterFirstInteraction, otherPopup, takePopup } from '../../utils/welcomeCoupon';
 import { onCatalogChange } from '../../utils/catalogSync';
 import {
-  campaignOf, countdownEnd, isDue, isReturning, markReturning, markSeen, readGiftCodes, saveGiftCodes, wasSeen,
+  campaignOf, countdownEnd, isDue, isReturning, markReturning, markSeen, readGiftCodes, saveGiftCodes,
 } from './storage';
 import {
   MOBILE_QUERY, QUIET_PAGES, audienceAllows, deviceAllows, languageAllows, normalizeConfig, pageTypeOf, scheduleState,
@@ -122,7 +122,6 @@ function WelcomeGift({ config }) {
   const rules = useMemo(() => normalizeConfig(config), [configKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const [offer, setOffer] = useState(null); // { coupons, products }
   const [open, setOpen] = useState(false);
-  const [closedNow, setClosedNow] = useState(false); // closed during this visit
   const [collected, setCollected] = useState(() => readGiftCodes());
   const [now, setNow] = useState(() => Date.now());
   const shown = useRef(false); // opens by itself at most once per page load
@@ -163,17 +162,18 @@ function WelcomeGift({ config }) {
     || (coupons.length > 0 && coupons.every((c) => collected.includes(c.code)));
   const done = rules.hideWhenCollected && allCollected;
 
-  const due = visitorOk && !ended && !done && isDue(rules.frequency, sig);
-  const anyCollected = coupons.some((c) => collected.includes(c.code));
-  // The small gift button: after the popup was closed with nothing collected, while the
-  // countdown runs (without a countdown: for the rest of this visit)
-  const canReopen = visitorOk && placeOk && !ended && coupons.length > 0 && !anyCollected
-    && (closedNow || (endsAt !== null && wasSeen(sig)));
+  // Opens by itself (Admin > Gift card > When it opens), unless only the gift button opens it
+  const opensItself = rules.trigger !== 'button';
+  const due = opensItself && visitorOk && !ended && !done && isDue(rules.frequency, sig);
 
-  // Ask the backend only when something may show (once per page load); the gift button
-  // can't show to a visitor who already collected one of these codes
-  const collectedHere = sigCodes.some((code) => collected.includes(code));
-  const wanted = visitorOk && !ended && (due || (hours > 0 && wasSeen(sig) && !collectedHere));
+  // The gift button (bottom left) shows from the visitor's first scroll, tap or key press, like
+  // the popups: nothing extra while the page loads
+  const [ready, setReady] = useState(false);
+  useEffect(() => afterFirstInteraction(() => setReady(true)), []);
+
+  // Ask the backend only when something may show (once per page load): the popup is due, or
+  // the gift button may show
+  const wanted = visitorOk && !ended && !done && (due || ready);
   // No offer: nothing shows (a refresh that fails keeps the last one)
   const loadOffer = useCallback(() => pluginApi.get('/offer')
     .then((data) => setOffer({
@@ -196,6 +196,10 @@ function WelcomeGift({ config }) {
   }, [pluginApi]);
 
   const hasOffer = Boolean(offer && (offer.coupons.length || offer.products.length));
+  // The gift button: on every page where the gift may show, to every visitor it is meant for,
+  // while there is something in it (codes not all collected yet, or deals). It stays (under
+  // the popup's backdrop) while the popup is open, so focus can come back to it.
+  const showButton = ready && visitorOk && placeOk && !ended && !done && hasOffer;
   const autoOpen = hasOffer && due && placeOk && !shown.current;
   useEffect(() => {
     if (!autoOpen) return undefined;
@@ -241,7 +245,7 @@ function WelcomeGift({ config }) {
 
   // The clock: every second while the popup shows it, now and then for the gift button.
   // It also notices the campaign's end date.
-  const ticking = (endsAt !== null && !ended && withCoupons && (open || canReopen)) || (Boolean(rules.endsAt) && (open || canReopen));
+  const ticking = (endsAt !== null && !ended && withCoupons && (open || showButton)) || (Boolean(rules.endsAt) && (open || showButton));
   useEffect(() => {
     if (!ticking) return undefined;
     const timer = setInterval(() => setNow(Date.now()), open ? 1000 : 30000);
@@ -251,7 +255,6 @@ function WelcomeGift({ config }) {
   const hide = useCallback(() => {
     markSeen(rules.frequency, sig);
     setOpen(false);
-    setClosedNow(true);
   }, [rules.frequency, sig]);
   // Closed by the visitor (close button, Escape or backdrop)
   const close = useCallback(() => {
@@ -287,25 +290,28 @@ function WelcomeGift({ config }) {
 
   return (
     <>
-      {canReopen && (
-        // Stays visible (under the popup's backdrop) while the popup it opened is open, so
-        // focus can come back to it: a hidden button would lose focus before the dialog
-        // saves where to return it
+      {showButton && (
+        // Bottom left in every language (the chat button has the right). Stays visible (under
+        // the popup's backdrop) while the popup it opened is open, so focus can come back to
+        // it: a hidden button would lose focus before the dialog saves where to return it.
+        // Above the phone's bottom bar (MobileBottomNav, under 640 px).
         <button
           ref={buttonRef}
           type="button"
           onClick={() => {
             fromButton.current = true;
+            shown.current = true; // opened now: it won't open by itself again on this page
             setOpen(true);
           }}
           aria-label={giftText('reopen')}
+          aria-haspopup="dialog"
           title={giftText('reopen')}
           data-print-hide
           style={{ background: accent, color: onAccent }}
-          className={`fixed start-4 z-[45] grid h-12 w-12 place-items-center rounded-full shadow-xl ring-4 ring-white transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary ${raised ? 'bottom-36 lg:bottom-24' : 'bottom-20 lg:bottom-6'}`}
+          className={`fixed left-4 z-[45] grid h-14 w-14 place-items-center rounded-full shadow-[0_12px_28px_-6px_rgb(78_13_108/0.55),0_4px_10px_-2px_rgb(78_13_108/0.35)] ring-4 ring-white transition-[scale,box-shadow] duration-200 hover:scale-105 hover:shadow-[0_16px_32px_-6px_rgb(78_13_108/0.6),0_5px_12px_-2px_rgb(78_13_108/0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary motion-safe:animate-[gift-pop_0.5s_cubic-bezier(0.2,0.8,0.3,1)_both] ${raised ? 'bottom-36 sm:bottom-24' : 'bottom-20 sm:bottom-6'}`}
         >
-          <Gift className="h-6 w-6" aria-hidden="true" />
-          <span className="absolute -end-0.5 -top-0.5 h-3.5 w-3.5 rounded-full bg-sale ring-2 ring-white" aria-hidden="true" />
+          <Gift className="h-6 w-6 drop-shadow-[0_1.5px_2px_rgb(0_0_0/0.3)] motion-safe:animate-[gift-wiggle_1s_ease-in-out_0.7s_2]" aria-hidden="true" />
+          <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full bg-sale ring-2 ring-white" aria-hidden="true" />
         </button>
       )}
       {open && (

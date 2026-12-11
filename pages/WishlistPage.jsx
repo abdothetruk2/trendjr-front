@@ -11,7 +11,7 @@ export default function WishlistPage() {
   const { items, count, clear } = useWishlist();
   const { addItem } = useCart();
   const { t } = useLanguage();
-  usePageMeta({ title: t("wishlist.title") });
+  usePageMeta({ title: t("wishlist.title"), noindex: true });
 
   function addAllToCart() {
     items.forEach((item) => addItem(item));

@@ -29,6 +29,7 @@ const TABS = [
 
 const SORT_OPTIONS = [
   { value: 'featured', label: 'grid.sort.featured' },
+  { value: 'best-seller', label: 'grid.sort.bestSeller' },
   { value: 'popular', label: 'grid.sort.popular' },
   { value: 'newest', label: 'grid.sort.newest' },
   { value: 'rating', label: 'grid.sort.rating' },
@@ -37,7 +38,7 @@ const SORT_OPTIONS = [
   { value: 'discount', label: 'grid.sort.discount' },
 ];
 
-// The catalog runs from about $2 to $100; at the top end the slider means "any price"
+// The catalog runs from about €2 to €100; at the top end the slider means "any price"
 const PRICE_MIN = 5;
 const PRICE_MAX = 100; // slider at max = no price filter
 

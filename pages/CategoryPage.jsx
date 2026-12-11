@@ -22,6 +22,9 @@ export default function CategoryPage() {
   usePageMeta({
     title: category ? getCategoryLabel(category) : loading ? "" : t("categoryPage.notFound"),
     description: category ? toMetaDescription(description || t("categoryPage.metaDescription", { name: getCategoryLabel(category) })) : "",
+    // One address per category (/category/:id also opens with its number or database id)
+    path: category ? categoryHref(category.slug) : "",
+    noindex: !loading && !error && !category,
   });
 
   if (loading) {

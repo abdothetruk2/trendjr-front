@@ -36,6 +36,19 @@ function adsense(client) {
   };
 }
 
+// Google Search Console ownership verification. With VITE_GOOGLE_SITE_VERIFICATION
+// set in .env (the code from Search Console > Settings > Ownership verification,
+// "HTML tag" method), every page gets:
+//   <meta name="google-site-verification" content="...">
+function siteVerification(code) {
+  return {
+    name: 'trendjr-site-verification',
+    transformIndexHtml() {
+      return code ? [{ tag: 'meta', attrs: { name: 'google-site-verification', content: code }, injectTo: 'head' }] : [];
+    },
+  };
+}
+
 // Fills in the placeholders of index.html's first script: the API address (as in
 // src/settings/cache.js) and, per language, the files with that language's store texts
 // (src/locales/<lang>/common.json and server.json), so the page can start downloading them
@@ -66,8 +79,14 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       adsense(String(env.VITE_ADSENSE_CLIENT || '').trim()),
+      siteVerification(String(env.VITE_GOOGLE_SITE_VERIFICATION || '').trim()),
       bootHints((env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '')),
     ],
+
+    // Source maps for the built files: silences Lighthouse's "missing source map"
+    // insight and allows debugging production in DevTools. Note the maps are public
+    // (anyone can read the original source); set this to false to stop shipping them.
+    build: { sourcemap: true },
 
     publicDir: 'public',
   };

@@ -140,6 +140,7 @@
   "unnamed": "Produit sans nom",
   "soldOut": "Épuisé",
   "flash": "Flash",
+  "bestSeller": "Top vente",
   "new": "NOUVEAU",
   "removeFromWishlistNamed": "Retirer {{name}} des favoris",
   "saveToWishlistNamed": "Ajouter {{name}} aux favoris",
@@ -191,21 +192,21 @@
   "browseOffers": "Voir les offres",
   "address": "Notre adresse",
   "features": {
-   "inspected": {
-    "title": "Produits contrôlés",
-    "subtitle": "avant l'expédition"
+   "whatsapp": {
+    "title": "Une question ? Contactez-nous sur WhatsApp",
+    "subtitle": ""
    },
-   "shipping": {
+   "oneParcel": {
+    "title": "Toutes vos commandes en un seul colis",
+    "subtitle": ""
+   },
+   "reliableShipping": {
     "title": "Livraison fiable",
     "subtitle": ""
    },
-   "latest": {
-    "title": "Les derniers",
-    "subtitle": "produits du monde"
-   },
-   "easy": {
-    "title": "Achetez facilement",
-    "subtitle": "et en toute sécurité"
+   "inspected": {
+    "title": "Produits contrôlés en Chine avant l'expédition",
+    "subtitle": ""
    }
   }
  },
@@ -248,6 +249,7 @@
   },
   "sort": {
    "featured": "Trier : recommandés",
+   "bestSeller": "Meilleures ventes en premier",
    "popular": "Les plus populaires",
    "newest": "Les plus récents",
    "rating": "Les mieux notés",
@@ -595,6 +597,7 @@
   "lowStock_other": "Plus que {{count}} en stock — commandez vite",
   "inStock": "En stock — prêt à être expédié",
   "featured": "Mis en avant",
+  "bestSeller": "Meilleure vente",
   "flashDeal": "Vente flash",
   "rewardPoints_one": "Gagnez {{formatted}} point de fidélité avec cet article",
   "rewardPoints_other": "Gagnez {{formatted}} points de fidélité avec cet article",

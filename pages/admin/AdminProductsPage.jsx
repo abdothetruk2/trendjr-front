@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Plus, Pencil, Trash2, PackageSearch, ExternalLink, Zap, Star, Download, Loader2, X, CheckSquare } from "lucide-react";
+import { Plus, Pencil, Trash2, PackageSearch, ExternalLink, Zap, Star, TrendingUp, Download, Loader2, X, CheckSquare } from "lucide-react";
 import useApi from "../../src/hooks/useApi";
 import useUrlParams from "../../src/hooks/useUrlParams";
 import api, { getErrorMessage } from "../../src/services/api";
@@ -131,6 +131,7 @@ export default function AdminProductsPage() {
             <button type="button" onClick={() => exportList("xlsx")} className="btn-outline" title={t("bulk.exportHint")}><Download className="h-4 w-4" aria-hidden="true" /> {t("bulk.exportExcel")}</button>
             <button type="button" onClick={() => exportList("csv")} className="btn-outline">CSV</button>
             <Link to="/admin/import" className="btn-outline">{t("layout.nav.import")}</Link>
+            <Link to="/admin/import-urls" className="btn-outline">{t("bulkUrl.addButton")}</Link>
             <Link to="/admin/products/new" className="btn-primary"><Plus className="h-4 w-4" aria-hidden="true" /> {t("productForm.add")}</Link>
           </div>
         )}
@@ -145,7 +146,7 @@ export default function AdminProductsPage() {
         <FilterSelect label={t("products.stock")} value={filters.stock} onChange={setFilter("stock")}
           options={[{ value: "in", label: t("status.stock.in") }, { value: "low", label: t("products.lowRange", { max: LOW_STOCK }) }, { value: "out", label: t("status.stock.out") }, { value: "untracked", label: t("status.stock.untracked") }]} />
         <FilterSelect label={t("products.show")} value={filters.flag} onChange={setFilter("flag")}
-          options={[{ value: "featured", label: t("productPage.featured") }, { value: "flash", label: t("productForm.flash") }, { value: "discounted", label: t("products.discounted") }]} />
+          options={[{ value: "featured", label: t("productPage.featured") }, { value: "best_seller", label: t("productPage.bestSeller") }, { value: "flash", label: t("productForm.flash") }, { value: "discounted", label: t("products.discounted") }]} />
         <FilterSelect label={t("categories.translations")} value={filters.translation} onChange={setFilter("translation")}
           options={[{ value: "missing", label: t("products.missingAny") }, { value: "missing-de", label: t("products.missingDe") }, { value: "missing-ar", label: t("products.missingAr") }, { value: "missing-fr", label: t("products.missingFr") }, { value: "missing-es", label: t("products.missingEs") }, { value: "complete", label: t("products.translationsComplete") }]} />
         <FilterSelect label={t("products.sort")} value={filters.sort} onChange={(v) => update({ sort: v, page: null })} options={SORT_OPTIONS.map((value) => ({ value, label: t(`products.sorts.${value}`) }))} allLabel={null} />
@@ -209,6 +210,7 @@ export default function AdminProductsPage() {
                                 <span>#{product.id}</span>
                                 {product.sku && <span dir="ltr">{t("productPage.sku")} {product.sku}</span>}
                                 {product.featured && <span className="inline-flex items-center gap-0.5 font-semibold text-amber-600"><Star className="h-3 w-3 fill-current" aria-hidden="true" />{t("productPage.featured")}</span>}
+                                {product.best_seller && <span className="inline-flex items-center gap-0.5 font-semibold text-orange-600"><TrendingUp className="h-3 w-3" aria-hidden="true" />{t("productPage.bestSeller")}</span>}
                                 {product.flash_sale && <span className="inline-flex items-center gap-0.5 font-semibold text-amber-600"><Zap className="h-3 w-3 fill-current" aria-hidden="true" />{t("product.flash")}</span>}
                               </p>
                             </div>
@@ -301,7 +303,7 @@ export default function AdminProductsPage() {
   );
 }
 
-const ACTIONS = ["activate", "deactivate", "feature", "unfeature", "flashOn", "flashOff", "setCategory", "setStock", "priceChange", "saleStart", "saleEnd", "delete"];
+const ACTIONS = ["activate", "deactivate", "feature", "unfeature", "bestSellerOn", "bestSellerOff", "flashOn", "flashOff", "setCategory", "setStock", "priceChange", "saleStart", "saleEnd", "delete"];
 const NEEDS_NUMBER = { setStock: { min: 0, max: 1000000, step: 1, def: 10 }, priceChange: { min: -90, max: 500, step: 1, def: 10 }, saleStart: { min: 1, max: 90, step: 1, def: 20 } };
 
 // Sticky bar with the bulk actions for the selected products

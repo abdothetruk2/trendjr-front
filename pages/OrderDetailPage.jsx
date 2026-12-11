@@ -195,7 +195,7 @@ export default function OrderDetailPage() {
     check();
     return () => { alive = false; clearTimeout(timer); };
   }, [loadedId, loadedOnline, paymentReturn, paidHere]);
-  usePageMeta({ title: order?.orderNumber ? t("orderDetail.metaTitle", { number: order.orderNumber }) : t("orders.order") });
+  usePageMeta({ title: order?.orderNumber ? t("orderDetail.metaTitle", { number: order.orderNumber }) : t("orders.order"), noindex: true });
 
   async function cancel() {
     const ok = await confirm({

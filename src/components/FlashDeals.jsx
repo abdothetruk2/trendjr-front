@@ -136,7 +136,7 @@ function DealCard({ product }) {
       <div className="p-3 flex-1 flex flex-col justify-between">
         <div>
           <h3 className="text-start text-xs font-semibold text-slate-800 leading-snug">
-            <Link to={url} className="line-clamp-2 min-h-[2rem] hover:text-primary-600">{title}</Link>
+            <Link to={url} className="line-clamp-2 min-h-[2rem] hover:text-primary-600"><bdi>{title}</bdi></Link>
           </h3>
 
           <div className="mt-2 flex items-baseline gap-1.5 flex-wrap">

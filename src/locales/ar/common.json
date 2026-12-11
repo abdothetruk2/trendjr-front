@@ -146,6 +146,7 @@
   "unnamed": "منتج بدون اسم",
   "soldOut": "نفدت الكمية",
   "flash": "عرض خاطف",
+  "bestSeller": "الأكثر مبيعًا",
   "new": "جديد",
   "removeFromWishlistNamed": "إزالة {{name}} من المفضلة",
   "saveToWishlistNamed": "حفظ {{name}} في المفضلة",
@@ -209,21 +210,21 @@
   "browseOffers": "تصفح العروض",
   "address": "عنواننا",
   "features": {
-   "inspected": {
-    "title": "فحص المنتجات",
-    "subtitle": "قبل الشحن"
+   "whatsapp": {
+    "title": "واتس اب للرد علي استفاسارتكم",
+    "subtitle": ""
    },
-   "shipping": {
+   "oneParcel": {
+    "title": "كل طلباتك تشحن في طرد واحد ",
+    "subtitle": ""
+   },
+   "reliableShipping": {
     "title": "شحن موثوق",
     "subtitle": ""
    },
-   "latest": {
-    "title": "أحدث",
-    "subtitle": "المنتجات العالمية"
-   },
-   "easy": {
-    "title": "تسوق بسهولة",
-    "subtitle": "وأمان"
+   "inspected": {
+    "title": "فحص المنتجات في الصين قبل الشحن",
+    "subtitle": ""
    }
   }
  },
@@ -266,6 +267,7 @@
   },
   "sort": {
    "featured": "الترتيب: المقترح",
+   "bestSeller": "الأكثر مبيعًا أولاً",
    "popular": "الأكثر شعبية",
    "newest": "الأحدث أولاً",
    "rating": "الأعلى تقييماً",
@@ -620,6 +622,7 @@
   "lowStock_other": "تبقى {{count}} قطعة فقط — اطلب الآن",
   "inStock": "متوفر — جاهز للشحن",
   "featured": "مميز",
+  "bestSeller": "الأكثر مبيعًا",
   "flashDeal": "عرض خاطف",
   "rewardPoints_zero": "اكسب {{formatted}} نقطة مكافأة مع هذا المنتج",
   "rewardPoints_one": "اكسب نقطة مكافأة واحدة مع هذا المنتج",

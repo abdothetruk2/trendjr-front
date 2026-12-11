@@ -22,7 +22,7 @@ export default function CartPage() {
   const displaySubtotal = convertLines(buyable);
   const blocked = items.filter((item) => item.unavailable || item.soldOut);
   const { t } = useLanguage();
-  usePageMeta({ title: t("cartPage.title") });
+  usePageMeta({ title: t("cartPage.title"), noindex: true });
   const itemTitle = (item) => getText(item.name) || item.title; // in the visitor's language
 
   // The welcome coupon this visitor claimed: checked by the server against the store's own
@@ -98,7 +98,7 @@ export default function CartPage() {
                     <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <Link to={url} className="line-clamp-2 font-extrabold text-secondary hover:text-primary-600">{title}</Link>
+                          <Link to={url} className="line-clamp-2 font-extrabold text-secondary hover:text-primary-600"><bdi>{title}</bdi></Link>
                           <p className="mt-1 text-sm text-slate-500">
                             {formatPrice(item.price)}
                             {item.oldPrice > item.price && <span className="ms-2 text-xs text-slate-500 line-through">{formatPrice(item.oldPrice)}</span>}

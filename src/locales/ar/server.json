@@ -84,7 +84,6 @@
  "You can't block your own account": "لا يمكنك حظر حسابك",
  "You can't change your own role": "لا يمكنك تغيير دورك",
  "Server error": "خطأ في الخادم. يرجى المحاولة لاحقاً.",
- "The upload is too large (max 5 MB)": "الملف كبير جداً (الحد الأقصى 5 ميجابايت)",
  "The request body is not valid JSON": "الطلب غير صالح",
  "pattern": {
   "searchKeyRejected": "لم تقبل {{name}} مفتاح API. تحقّق من المفتاح في تسجيل الدخول والخدمات.",
@@ -162,7 +161,9 @@
   "maxFields_other": "{{count}} حقول كحد أقصى في المرة الواحدة",
   "outOfStock": "نفدت كمية {{name}}",
   "remoteError": "ردّ الموقع بالخطأ {{status}}",
-  "pageRefused": "لم يسمح الموقع للمتجر بقراءة هذه الصفحة (خطأ {{status}})"
+  "pageRefused": "لم يسمح الموقع للمتجر بقراءة هذه الصفحة (خطأ {{status}})",
+  "pageMissing": "هذه الصفحة غير موجودة على الموقع (خطأ {{status}})",
+  "tooLarge": "الطلب كبير جدًا (الحد الأقصى {{size}})"
  },
  "Exchange rates are not available right now": "أسعار الصرف غير متاحة حالياً",
  "Google sign-in is turned off": "تسجيل الدخول عبر Google متوقف",
@@ -256,5 +257,11 @@
  "This doesn't look like an API key of the search service": "لا يبدو هذا مفتاح API لخدمة البحث",
  "Enter the API key of the search service first": "أدخل مفتاح API لخدمة البحث أولاً",
  "Too many Google searches at once. Please wait a few minutes.": "عمليات بحث كثيرة جداً في Google دفعة واحدة. يرجى الانتظار بضع دقائق.",
- "Too many tests at once. Please wait a few minutes.": "اختبارات كثيرة جداً دفعة واحدة. يرجى الانتظار بضع دقائق."
+ "Too many tests at once. Please wait a few minutes.": "اختبارات كثيرة جداً دفعة واحدة. يرجى الانتظار بضع دقائق.",
+ "The website's security certificate could not be checked": "تعذّر التحقق من شهادة الأمان الخاصة بالموقع",
+ "Paste the code of the product page first": "الصق أولاً كود صفحة المنتج",
+ "This is not the code of a web page. Open the page's source (Ctrl+U), copy all of it and paste it here": "هذا ليس كود صفحة ويب. افتح مصدر الصفحة (Ctrl+U)، وانسخه كله، ثم الصقه هنا",
+ "The pasted code is larger than 32 MB. Paste the code of one product page": "الكود الملصق أكبر من 32 ميغابايت. الصق كود صفحة منتج واحدة",
+ "Enter the product page's web address too": "أدخل عنوان صفحة المنتج أيضاً",
+ "This is the code of a security check, not of the product. Open the product page in your browser first, then copy its code": "هذا كود صفحة تحقق أمني وليس كود المنتج. افتح صفحة المنتج في متصفحك أولاً، ثم انسخ كودها"
 }

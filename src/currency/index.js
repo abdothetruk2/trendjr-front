@@ -1,5 +1,5 @@
 // Display currency. Product prices come from the API in the store's base currency
-// (USD) and are converted here for display only, with the exchange rates the
+// (EUR) and are converted here for display only, with the exchange rates the
 // backend fetches and caches (GET /api/currency). Orders are always priced by the
 // server; checkout shows the server's converted amounts.
 //
@@ -7,7 +7,7 @@
 //   1. a currency they picked themselves (saved), while the store still offers it
 //   2. the store's main currency, chosen in Admin > Currency & language (settings.localization),
 //      for every visitor, whatever their country
-//   3. USD (the base currency) while there is no exchange rate for it
+//   3. EUR (the base currency) while there is no exchange rate for it
 // Shoppers can pick among the currencies turned on there that have an exchange rate.
 import { useSyncExternalStore } from 'react';
 import { preloadSettings, storeLocalization } from '../settings/cache';
@@ -15,7 +15,7 @@ import { preloadSettings, storeLocalization } from '../settings/cache';
 // api -> messages -> prices -> currency imports free of cycles)
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '');
 
-export const BASE_CURRENCY = 'USD';
+export const BASE_CURRENCY = 'EUR';
 // The main currency until the store's own choice is known (prices are still stored in BASE_CURRENCY)
 export const DEFAULT_CURRENCY = String(import.meta.env.VITE_DEFAULT_CURRENCY || 'EUR').toUpperCase();
 const PREF_KEY = 'trendjr_currency'; // { code, manual }
@@ -59,6 +59,9 @@ async function getJson(path, timeout) {
 
 function applyRates(data) {
   if (!data?.rates) return;
+  // Rates from another base (a saved set from before the switch to EUR, or a server
+  // not updated yet): applying them would misprice every currency, so ignore them
+  if (data.base && String(data.base).toUpperCase() !== BASE_CURRENCY) return;
   const currencies = Array.isArray(data.currencies) && data.currencies.length
     ? data.currencies
     : Object.keys(data.rates).map((code) => ({ code, decimals: 2 }));
@@ -106,9 +109,12 @@ export function setStoreCurrencies(store) {
 }
 
 // Called once before the first render. Waits only when nothing is cached yet,
-// and never longer than a couple of seconds (prices then show in USD first).
+// and never longer than a couple of seconds (prices then show in EUR first).
 export async function initCurrency() {
-  const cached = readJson(RATES_KEY);
+  let cached = readJson(RATES_KEY);
+  // Saved rates from before the switch to EUR are for another base: forget them and
+  // fetch fresh ones instead of showing other currencies with wrong rates
+  if (cached?.base && String(cached.base).toUpperCase() !== BASE_CURRENCY) cached = null;
   if (cached?.rates) applyRates(cached);
   const pref = readJson(PREF_KEY);
   if (pref?.code && pref.manual) {
@@ -132,6 +138,7 @@ export async function initCurrency() {
 // New rates fetched on request (Admin > Currency & language, POST /api/admin/currency/refresh)
 export function updateRates(data) {
   if (!data?.rates) return;
+  if (data.base && String(data.base).toUpperCase() !== BASE_CURRENCY) return;
   set({ rates: { ...data.rates, [BASE_CURRENCY]: 1 }, updatedAt: data.updatedAt || state.updatedAt });
   const cached = readJson(RATES_KEY);
   if (cached?.rates) writeJson(RATES_KEY, { ...cached, rates: data.rates, updatedAt: data.updatedAt, savedAt: Date.now() });
@@ -157,7 +164,7 @@ export function offeredCurrencies(s = state) {
 }
 
 // The currency prices are shown in right now: the visitor's own choice while the store
-// offers it, else the store's main currency (USD without a rate)
+// offers it, else the store's main currency (EUR without a rate)
 export function displayCurrency() {
   if (inAdmin()) return BASE_CURRENCY;
   const offered = (code) => Boolean(state.rates[code]) && (!state.offered || state.offered.includes(code));

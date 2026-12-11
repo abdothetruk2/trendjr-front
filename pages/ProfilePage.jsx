@@ -10,7 +10,7 @@ export default function ProfilePage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { t } = useLanguage();
-  usePageMeta({ title: t("nav.myAccount") });
+  usePageMeta({ title: t("nav.myAccount"), noindex: true });
 
   async function handleSignOut() {
     await logout();

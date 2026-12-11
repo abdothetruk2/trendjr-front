@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Mail, Phone, Clock3, Send, MessageCircle } from "lucide-react";
+import { Mail, Phone, Clock3, Send } from "lucide-react";
+import { WhatsAppIcon } from "../src/components/BrandIcons";
 import { useStoreInfo } from "../src/settings/SiteSettingsContext";
 import { useAuth } from "../src/context/AuthContext";
 import useLanguage from "../src/i18n/useLanguage";
@@ -113,11 +114,11 @@ export default function ContactPage() {
             </div>
             {store.whatsapp && (
               <div className="rounded-2xl bg-secondary p-5 text-white">
-                <MessageCircle className="text-primary-400" aria-hidden="true" />
+                <WhatsAppIcon size={24} className="text-primary-400" />
                 <h3 className="mt-3 font-extrabold">{t("contact.quickHelp")}</h3>
                 <p className="mt-2 text-xs leading-6 text-slate-300">{t("contact.whatsapp")}</p>
                 <a href={`https://wa.me/${store.whatsapp}`} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary-200 hover:text-white">
-                  {t("contact.chat")} <MessageCircle size={15} aria-hidden="true" />
+                  {t("contact.chat")} <WhatsAppIcon size={15} />
                 </a>
               </div>
             )}

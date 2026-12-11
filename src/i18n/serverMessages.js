@@ -24,6 +24,7 @@ const PATTERNS = [
   [/^(.+) must be at least (-?[\d.]+)$/, 'pattern.atLeast', (m) => ({ field: m[1], value: m[2] })],
   [/^(.+) must be at most (-?[\d.]+)$/, 'pattern.atMost', (m) => ({ field: m[1], value: m[2] })],
   [/^Request failed \((\d+)\)\.?$/, 'pattern.requestFailed', (m) => ({ status: m[1] })],
+  [/^The request is too large \(max (.+)\)$/, 'pattern.tooLarge', (m) => ({ size: m[1] })],
   [/^This coupon needs an order of at least ([\d.]+)$/, 'pattern.couponMinimum', (m) => ({ amount: formatPrice(Number(m[1])) })],
   [/^Order cannot be cancelled when status is "(\w+)"$/, 'pattern.cannotCancel', (m) => ({ status: m[1] })],
   [/^Move or delete its (\d+) sub-categor(?:y|ies) first$/, 'pattern.subcategoriesFirst', (m) => ({ count: Number(m[1]) })],
@@ -33,6 +34,7 @@ const PATTERNS = [
   [/^Route (\w+) (.+) not found$/, 'pattern.routeNotFound', () => ({})],
   [/^The website answered with error (\d+)$/, 'pattern.remoteError', (m) => ({ status: m[1] })],
   [/^The website did not let the store read this page \(error (\d+)\)$/, 'pattern.pageRefused', (m) => ({ status: m[1] })],
+  [/^This page does not exist on the website \(error (\d+)\)$/, 'pattern.pageMissing', (m) => ({ status: m[1] })],
   // The Google search service of the product form (Serper.dev or SerpApi)
   [/^(Serper\.dev|SerpApi) did not accept the API key/, 'pattern.searchKeyRejected', (m) => ({ name: m[1] })],
   [/^(Serper\.dev|SerpApi): no searches left, or too many at once/, 'pattern.searchNoCredits', (m) => ({ name: m[1] })],
