@@ -5,7 +5,7 @@
   "openMenu": "Abrir el menú de administración",
   "closeMenu": "Cerrar el menú de administración",
   "viewStore": "Ver tienda",
-  "tabTitle": "{{section}} · Admin trend gr",
+  "tabTitle": "{{section}} · Admin trend-gr",
   "sections": {
    "overview": "Resumen",
    "catalog": "Catálogo",
@@ -136,6 +136,17 @@
   "urlHint": "En AliExpress o Alibaba: haz clic derecho en una foto y elige «Copiar dirección de imagen» (se obtiene la foto a tamaño completo). Usa solo fotos que tengas derecho a usar."
  },
  "fromPage": {
+  "shopifyAdv": {
+   "title": "Shopify avanzado (clave API para esta importación)",
+   "store": "Dominio de la tienda (.myshopify.com)",
+   "key": "Token de acceso de la Admin API",
+   "hint": "Solo para esta importación, nunca se guarda. Con un token, el producto se lee mediante la Admin API de la tienda (REST y luego GraphQL); sin token se usa el JSON público del producto de la tienda. Guarda un token de forma permanente en Admin > Acceso y servicios > Shopify."
+  },
+  "via": {
+   "shopify-api": "Leído desde la tienda con tu token API de Shopify.",
+   "shopify-json": "Leído desde los datos públicos del producto de la tienda (Shopify).",
+   "shopify-page": "Leído desde los datos del producto en la página (Shopify)."
+  },
   "google": {
    "title": "¿Sin enlace? Busca el producto en Google",
    "placeholder": "Nombre del producto, marca o modelo",
@@ -152,7 +163,7 @@
   "subtitle": "Pega el enlace de un producto de otra tienda o de AliExpress, o búscalo en Google",
   "intro": "La tienda lee el nombre, la descripción, el precio, la marca, la referencia y las fotos de la página, y tú eliges qué usar. Las valoraciones y reseñas nunca se copian.",
   "urlLabel": "Enlace de la página del producto",
-  "hint": "Funciona con la mayoría de las tiendas que publican datos de producto, y con AliExpress (nombre y fotos).",
+  "hint": "Funciona con la mayoría de las tiendas, Shopify, AliExpress, Alibaba y publicaciones de Facebook o Instagram. Tiendas que bloquean la lectura: pega el código de la página en su lugar.",
   "read": "Leer página",
   "reading": "Leyendo…",
   "badUrl": "Escribe una dirección web que empiece por http:// o https://",
@@ -248,6 +259,14 @@
    "libretranslate": "LibreTranslate (gratis)"
   }
  },
+ "translateAll": {
+  "button": "Traducir a todos los idiomas",
+  "hint": "Usa el texto en {{language}} y reemplaza los textos de los demás idiomas. Revísalos y guarda.",
+  "empty": "Escribe primero el texto en {{language}} y luego tradúcelo a los demás idiomas.",
+  "done_one": "Traducido a 1 idioma. Revísalo y guarda.",
+  "done_many": "Traducido a {{count}} idiomas. Revísalos y guarda.",
+  "done_other": "Traducido a {{count}} idiomas. Revísalos y guarda."
+ },
  "productForm": {
   "errors": {
    "name": "Introduce el nombre del producto (inglés).",
@@ -324,7 +343,9 @@
   "images": "Imágenes",
   "mainImage": "Imagen principal",
   "dangerText": "Eliminar quita el producto para siempre. Ocultarlo suele ser la mejor opción.",
-  "unreviewedText_many": "{{count}} traducciones hechas por IA aún no se han revisado."
+  "unreviewedText_many": "{{count}} traducciones hechas por IA aún no se han revisado.",
+  "bogo": "Oferta 1+1 gratis",
+  "bogoText": "Lo muestra en la fila 1+1 de la portada con una insignia 1+1. El pago aún no aplica la oferta."
  },
  "categories": {
   "hidden": "Categoría oculta en la tienda",
@@ -517,10 +538,6 @@
   "cancelledAt": "Cancelado el {{date}}",
   "customerCurrency": "El cliente pagó en {{code}}",
   "countFiltered_many": "{{formatted}} pedidos coinciden con tus filtros",
-  "gift": {
-   "contains": "Contiene regalos",
-   "banner": "Los artículos marcados como regalo están resaltados abajo."
-  },
   "withdrawal": {
    "badge": "Desistimiento",
    "title": "Desistimiento recibido el {{date}}",
@@ -543,6 +560,11 @@
    "amount": "Importe",
    "paidAt": "Pagado el",
    "refundHint": "Los reembolsos se hacen en el panel del proveedor; después el pedido aparece como reembolsado automáticamente."
+  },
+  "freeGift": {
+   "badge": "Regalo",
+   "title": "Añadir un regalo",
+   "text": "Este pedido llega a {{amount}}: pon un regalo en el paquete."
   }
  },
  "customers": {
@@ -779,12 +801,12 @@
   },
   "logo": "Logo",
   "logoText": "Se muestra en la cabecera, el menú y el panel. Un PNG o SVG con fondo transparente queda mejor.",
-  "logoImage": "Imagen del logo (vacío = icono de bolsa de trend gr)",
+  "logoImage": "Imagen del logo (vacío = icono de bolsa de trend-gr)",
   "logoHeight": "Altura del logo",
   "showName": "Mostrar el nombre de la tienda junto al logo",
   "showNameText": "Desactívalo si el logo ya incluye el nombre.",
   "siteName": "Nombre de la tienda",
-  "siteNameHint": "Vacío = «TrendJr»",
+  "siteNameHint": "Vacío = «trend-gr»",
   "favicon": "Icono de la pestaña",
   "faviconText": "El pequeño icono de la pestaña del navegador. Mejor un PNG cuadrado (mínimo 64 × 64).",
   "faviconImage": "Imagen del icono",
@@ -797,6 +819,21 @@
   },
   "heightDesktop": "Altura en ordenador",
   "heightMobile": "Altura en móvil",
+  "heightTablet": "Altura en tabletas",
+  "heightLaptop": "Altura en portátiles",
+  "widthMobile": "Anchura en móvil",
+  "widthTablet": "Anchura en tableta",
+  "widthLaptop": "Anchura en portátil",
+  "widthDesktop": "Anchura en ordenador",
+  "heightMobileHint": "Banner integrado: altura total en móvil, incluido el texto sobre la imagen.",
+  "bulkTranslate": "Traducir textos faltantes",
+  "bulkTranslating": "Traduciendo…",
+  "bulkTranslateText": "Rellena los idiomas vacíos de los textos de las diapositivas y del banner integrado desde el inglés. Las traducciones existentes no cambian.",
+  "bulkDone": "{{count}} traducciones rellenadas desde el inglés. Revísalas y guarda.",
+  "bulkNothing": "Nada que traducir: los textos del banner ya tienen todos los idiomas (o no tienen texto en inglés).",
+  "bulkNoService": "No hay servicio de traducción disponible. Añade uno en Admin > Acceso y servicios.",
+  "slideAlt": "Texto alternativo de la imagen (SEO)",
+  "slideAltHint": "Describe la imagen para buscadores y lectores de pantalla. Vacío = título de la diapositiva.",
   "autoplay": "Cambiar diapositivas automáticamente",
   "autoplayText": "Se pausa mientras un visitante señala el banner.",
   "interval": "Segundos por diapositiva",
@@ -1186,11 +1223,15 @@
     "categories": "Barra de categorías",
     "banner": "Banner",
     "flashDeals": "Ofertas flash",
-    "products": "Lista de productos",
-    "trust": "Garantías"
+    "products": "Últimos productos",
+    "trust": "Fila de confianza",
+    "bestSellers": "Más vendidos",
+    "newArrivals": "Recién llegados",
+    "promoGift": "Banner de regalo",
+    "bogo": "1+1 gratis",
+    "teaser": "Avance «muy pronto»"
    },
-   "productsEyebrow": "Etiqueta de la lista",
-   "productsTitle": "Título de la lista de productos"
+   "productsTitle": "Título de «Últimos productos»"
   },
   "product": {
    "perPage": "Productos por página",
@@ -1328,7 +1369,11 @@
   "apply": "Aplicar",
   "clear": "Quitar selección",
   "done": "Productos cambiados: {{count}}",
+  "localizeDone_one": "{{fields}} texto rellenado en {{products}} producto",
+  "localizeDone_other": "{{fields}} textos rellenados en {{products}} productos",
   "actions": {
+   "translateMissing": "Traducir textos faltantes",
+   "seoFill": "Rellenar títulos y descripciones SEO faltantes",
    "activate": "Mostrar en la tienda",
    "deactivate": "Ocultar de la tienda",
    "feature": "Marcar como destacado",
@@ -1342,9 +1387,15 @@
    "priceChange": "Cambiar el precio en %…",
    "saleStart": "Iniciar oferta: % de descuento…",
    "saleEnd": "Terminar la oferta (precio normal)",
-   "delete": "Eliminar"
+   "delete": "Eliminar",
+   "bogoOn": "Añadir a la oferta 1+1",
+   "bogoOff": "Quitar de la oferta 1+1"
   },
   "confirm": {
+   "translateMissing_one": "{{count}} producto: los nombres, descripciones y textos SEO vacíos se traducen desde el inglés. Los textos existentes no cambian. Como máximo 500 productos por ejecución.",
+   "translateMissing_other": "{{count}} productos: los nombres, descripciones y textos SEO vacíos se traducen desde el inglés. Los textos existentes no cambian. Como máximo 500 productos por ejecución.",
+   "seoFill_one": "{{count}} producto: los títulos y descripciones SEO faltantes se escriben desde los datos del producto (y se traducen si hace falta). Los textos SEO existentes no cambian. Como máximo 500 productos por ejecución.",
+   "seoFill_other": "{{count}} productos: los títulos y descripciones SEO faltantes se escriben desde los datos del producto (y se traducen si hace falta). Los textos SEO existentes no cambian. Como máximo 500 productos por ejecución.",
    "delete": "Productos eliminados para siempre: {{count}}. Los pedidos guardan su propia copia.",
    "priceChange": "Los precios cambian un {{value}} % (productos: {{count}}).",
    "saleStart": "{{value}} % de descuento para {{count}} productos; el precio normal queda como precio anterior.",
@@ -1374,6 +1425,21 @@
   "more": "Mostrar más (quedan {{count}})"
  },
  "integrations": {
+  "shopify": {
+   "title": "Shopify (importación de productos)",
+   "text": "Lee un producto de Shopify exactamente para el formulario de producto: con tu token de la Admin API si hay uno guardado, o desde el JSON público del producto de la tienda. Otras tiendas, AliExpress, Alibaba, Facebook e Instagram se leen desde la página.",
+   "store": "Dominio de la tienda",
+   "storeHint": "La dirección .myshopify.com de la tienda (un dominio personalizado también funciona).",
+   "key": "Token de acceso de la Admin API",
+   "test": "Probar",
+   "works": "Conectado a {{name}} ({{currency}}).",
+   "saveToUse": "Guarda para usar este token en la importación de productos.",
+   "where": "Se usa en el formulario de producto en «Rellenar desde una página de producto» cuando el enlace es un producto de Shopify.",
+   "step1": "En Shopify: Configuración > Aplicaciones y canales de venta > Desarrollar aplicaciones, crea una aplicación con el alcance read_products y muestra su token de la Admin API una vez.",
+   "step2": "Pega el dominio de la tienda y el token (shpat_…) aquí, pulsa Probar y luego Guardar.",
+   "step3": "¿Sin token? Los enlaces de productos de Shopify siguen funcionando con el JSON público del producto de la tienda.",
+   "why": "El token permanece en este servidor y solo se envía a tu tienda de Shopify. Puede leer productos; no puede cambiar nada."
+  },
   "googleSearch": {
    "title": "Búsqueda de Google para productos",
    "text": "Encuentra fotos y páginas de productos en Google por el nombre del producto, directamente en el formulario del producto.",
@@ -1391,6 +1457,22 @@
    "step3": "Pégala aquí, elige el servicio, pruébala y guarda.",
    "step4": "Cada búsqueda nueva usa una búsqueda de tu plan. La misma búsqueda dentro de 30 minutos es gratis.",
    "why": "¿Por qué un servicio de búsqueda? La API de búsqueda de Google no acepta clientes nuevos desde enero de 2026 y deja de funcionar el 1 de enero de 2027, así que un servicio ofrece los resultados de Google."
+  },
+  "apify": {
+   "title": "Apify",
+   "text": "Tu cuenta de Apify ejecuta extractores ya hechos para las páginas que el servidor de la tienda no puede leer por sí mismo, como las publicaciones de Facebook de los proveedores.",
+   "key": "Token de API",
+   "fromEnv": "Se usa un token del servidor (.env APIFY_TOKEN). Escribe uno aquí para reemplazarlo.",
+   "test": "Probar",
+   "works": "Conectado a la cuenta de Apify {{name}} (plan: {{plan}}).",
+   "usage": "Usado este mes: {{used}} de {{included}}.",
+   "usageOnly": "Usado este mes: {{used}}.",
+   "saveToUse": "Guarda para empezar a usar este token.",
+   "where": "Ninguna función de la tienda lo usa todavía: lo usarán las funciones que leen páginas que la tienda no puede abrir por sí misma (como las publicaciones de Facebook de los proveedores). La prueba no gasta crédito de Apify.",
+   "step1": "Inicia sesión en Apify o crea una cuenta gratuita:",
+   "step2": "Abre Settings > API & Integrations y copia tu token de API personal (apify_api_…):",
+   "step3": "Pégalo aquí, pulsa Probar y guarda.",
+   "why": "El token se queda en este servidor y solo se envía a Apify. Quien lo tenga puede gastar tu crédito de Apify: pégalo aquí tú mismo, nunca en un chat ni en un correo."
   },
   "intro": "Inicio de sesión con Google y Facebook para los clientes, correos de pedidos, DeepL para traducir productos, búsqueda de Google para fotos de productos y Google AdSense. Los cambios se aplican al guardar.",
   "loading": "Cargando",

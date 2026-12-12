@@ -25,6 +25,9 @@ import { cleanWords, googleUrl, searchGoogle, searchWordsFor, useGoogleSearchSta
 // A shop that refuses the store's reader (bot check, error 400/403…): the admin pastes the
 // page's code from their own browser (view source) and the server reads that instead
 // (POST /api/admin/products/from-html); the link above, if any, gives the photos' addresses.
+// "Shopify advanced" (collapsed under the link): a myshopify domain and/or Admin API token
+// for this one import only — sent with the read request, never saved (the permanent pair
+// lives in Admin > Sign-in & services > Shopify).
 //
 //   form             the product form values (to see what is filled in)
 //   onApply(changes) { lang, name?, description?, brand?, sku?, price?, old_price? }
@@ -94,6 +97,15 @@ export default function ProductFromUrl({ form, defaultOpen = true, onApply, onPh
   const [web, setWeb] = useState(null); // Google's answer: { q, page, more, results }
   const [webLoading, setWebLoading] = useState(false);
   const [webError, setWebError] = useState('');
+  // Advanced Shopify scrape for this one import (never saved, never stored in the browser):
+  // a myshopify domain and/or an Admin API token typed here wins over the saved settings
+  const [shopAdvOpen, setShopAdvOpen] = useState(false);
+  const [shopStore, setShopStore] = useState('');
+  const [shopKey, setShopKey] = useState('');
+  const shopifyBody = () => ({
+    ...(shopStore.trim() ? { shopifyStore: shopStore.trim() } : {}),
+    ...(shopKey.trim() ? { shopifyKey: shopKey.trim() } : {}),
+  });
   const busy = reading || progress !== null;
   const suggested = searchWordsFor(form, uiLang);
   const words = cleanWords(query ?? suggested.q);
@@ -139,7 +151,7 @@ export default function ProductFromUrl({ form, defaultOpen = true, onApply, onPh
       fail(t('fromPage.badUrl'), 'url');
       return;
     }
-    await load(() => api.post('/api/admin/products/from-url', { url: address }, { timeout: 60000 }), 'url');
+    await load(() => api.post('/api/admin/products/from-url', { url: address, ...shopifyBody() }, { timeout: 60000 }), 'url');
   }
 
   // The page's code the admin pasted (from their browser's "view source")
@@ -157,7 +169,7 @@ export default function ProductFromUrl({ form, defaultOpen = true, onApply, onPh
     const address = url.trim();
     const ok = await load(() => api.post(
       '/api/admin/products/from-html',
-      { html: code, ...(isWebUrl(address) ? { url: address } : {}) },
+      { html: code, ...(isWebUrl(address) ? { url: address } : {}), ...shopifyBody() },
       { timeout: 180000 }, // uploading tens of MB of page code takes a while on slower lines
     ), 'code');
     if (ok) closePaste();
@@ -411,6 +423,42 @@ export default function ProductFromUrl({ form, defaultOpen = true, onApply, onPh
               {reading ? t('fromPage.reading') : t('fromPage.read')}
             </button>
           </div>
+          <button type="button" onClick={() => setShopAdvOpen((o) => !o)} aria-expanded={shopAdvOpen} className="link-primary mt-1 inline-flex items-center gap-1 text-xs">
+            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${shopAdvOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+            {t('fromPage.shopifyAdv.title')}
+          </button>
+          {shopAdvOpen && (
+            <div className="mt-2 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor={`${baseId}-shop-store`} className="mb-1.5 block text-xs font-bold text-slate-600">{t('fromPage.shopifyAdv.store')}</label>
+                <input
+                  id={`${baseId}-shop-store`}
+                  dir="ltr"
+                  value={shopStore}
+                  onChange={(e) => setShopStore(e.target.value)}
+                  placeholder="your-shop.myshopify.com"
+                  className="input bg-white font-mono text-xs"
+                  disabled={busy}
+                  autoComplete="off"
+                />
+              </div>
+              <div>
+                <label htmlFor={`${baseId}-shop-key`} className="mb-1.5 block text-xs font-bold text-slate-600">{t('fromPage.shopifyAdv.key')}</label>
+                <input
+                  id={`${baseId}-shop-key`}
+                  type="password"
+                  dir="ltr"
+                  value={shopKey}
+                  onChange={(e) => setShopKey(e.target.value)}
+                  placeholder="shpat_…"
+                  className="input bg-white font-mono text-xs"
+                  disabled={busy}
+                  autoComplete="off"
+                />
+              </div>
+              <p className="text-xs text-slate-400 sm:col-span-2">{t('fromPage.shopifyAdv.hint')}</p>
+            </div>
+          )}
           {error ? (
             <div id={`${baseId}-error`} role="alert" className="mt-2 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700">
               <p className="font-semibold">{error}</p>
@@ -588,6 +636,7 @@ export default function ProductFromUrl({ form, defaultOpen = true, onApply, onPh
                   <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {t('fromPage.notProduct')}
                 </p>
               )}
+              {found.via && <p className="text-xs font-semibold text-emerald-700">{t(`fromPage.via.${found.via}`, { defaultValue: '' })}</p>}
               <p className="text-xs text-slate-500">{t('fromPage.chooseHint')}</p>
 
               <ul className="divide-y divide-slate-100">

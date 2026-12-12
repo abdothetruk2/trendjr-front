@@ -10,9 +10,7 @@ import { useAuth } from "../src/context/AuthContext";
 import { useCart } from "../src/context/CartContext";
 import { useToast } from "../src/context/ToastContext";
 import ProductImage from "../src/components/ProductImage";
-import { CartGiftToggle, LineGiftBadge } from "../src/components/GiftLine";
 import { formatMoney, formatPrice, getImageUrl, getText, isExternalUrl } from "../src/utils/product";
-import { giftFields, lineKey } from "../src/utils/gift";
 import { BASE_CURRENCY, displayCurrency, getCurrencyState } from "../src/currency";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta } from "../src/i18n/seo";
@@ -122,8 +120,7 @@ export default function CheckoutPage() {
     return () => controller.abort();
   }, [refresh]);
 
-  // A gift line also sends its gift flag (isGift: true)
-  const lines = useMemo(() => buyable.map((item) => ({ product: item.id, quantity: item.quantity, ...giftFields(item) })), [buyable]);
+  const lines = useMemo(() => buyable.map((item) => ({ product: item.id, quantity: item.quantity })), [buyable]);
   const linesKey = JSON.stringify(lines);
 
   // The server's price for this exact order (prices, stock, coupon, total)
@@ -359,9 +356,8 @@ export default function CheckoutPage() {
   // otherwise in the base currency
   const shown = quote?.display || null;
   const money = (key) => (shown ? formatMoney(shown[key], shown.code) : formatMoney(quote?.[key] ?? 0, BASE_CURRENCY));
-  // The server's line for each cart line (the same product as a gift and not as a gift
-  // are two lines): matched by product and gift flag. display.items has the same order.
-  const quoteLines = new Map((quote?.items || []).map((line, index) => [lineKey(line.product, line), { line, index }]));
+  // The server's line for each cart line, matched by product. display.items has the same order.
+  const quoteLines = new Map((quote?.items || []).map((line, index) => [String(line.product), { line, index }]));
   const lineMoney = ({ line, index }, key) => {
     const converted = shown?.items?.[index];
     return converted ? formatMoney(converted[key], shown.code) : formatMoney(line[key], BASE_CURRENCY);
@@ -521,11 +517,6 @@ export default function CheckoutPage() {
                       <div className="flex gap-3">
                         <div className="min-w-0 flex-1">
                           <p className="line-clamp-2 text-sm font-bold text-secondary"><bdi>{name}</bdi></p>
-                          {/* "This is a gift" can still be switched here (as in the cart); a line
-                              with a problem only shows its badge */}
-                          {line?.problem
-                            ? <LineGiftBadge item={cartItem} className="mt-1" />
-                            : <CartGiftToggle item={cartItem} name={name} disabled={placing} className="mt-2" />}
                           <p className="mt-1 text-xs text-slate-400">{t("checkout.qty", { count: line?.quantity ?? cartItem.quantity, price: found ? lineMoney(found, "price") : formatPrice(cartItem.price) })}</p>
                           {line?.problem && <p className="mt-1 text-xs font-semibold text-rose-600">{translateServerMessage(line.problem)}</p>}
                         </div>

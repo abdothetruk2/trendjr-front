@@ -1,7 +1,7 @@
 import { useSiteSettings } from '../settings/SiteSettingsContext';
 import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { SlidersHorizontal, PackageSearch, RotateCw, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
+import { PackageSearch, RotateCw, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import ProductCard, { ProductCardSkeleton } from './ProductCard';
 import useApi from '../hooks/useApi';
 import SectionHeader from './SectionHeader';
@@ -10,14 +10,8 @@ import { formatPrice } from '../utils/product';
 
 export const PAGE_SIZE = 20; // default products per page (Admin > Appearance > Products can change it)
 
-// Columns per screen size (static class names, so Tailwind generates them)
-const GRIDS = {
-  auto: ['grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6', 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'],
-  3: ['grid-cols-2 sm:grid-cols-3', 'grid-cols-2 sm:grid-cols-3'],
-  4: ['grid-cols-2 sm:grid-cols-3 lg:grid-cols-4', 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-4'],
-  5: ['grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5', 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5'],
-  6: ['grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6', 'grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 2xl:grid-cols-6'],
-};
+// Exactly two products per row at every width (desktop, tablet and phone)
+const GRID_CLASS = 'grid grid-cols-2 gap-3 sm:gap-4';
 
 // Tabs are quick sort presets; the dropdown offers every sort the API supports.
 const TABS = [
@@ -56,7 +50,8 @@ export default function ProductGrid({
   onFirstLoad,
   embedded = false, // inside a page layout with a sidebar: no outer padding, fewer columns
   eyebrow = '',
-  title = '', // optional section heading (the homepage uses one)
+  title = '', // optional section heading
+  controls = true, // the sort tabs, price slider and sort menu (the shop page has none)
 }) {
   const [params, setParams] = useSearchParams();
   const { t } = useLanguage();
@@ -123,16 +118,14 @@ export default function ProductGrid({
   }, [loading, onFirstLoad]);
 
   const priceFiltered = maxPrice < PRICE_MAX;
-  const columns = (GRIDS[settings.product.gridColumns] || GRIDS.auto)[embedded ? 1 : 0];
-  // One product per row on phones: "grid-cols-2" becomes "grid-cols-1" below the sm breakpoint
-  const phoneCols = settings.product.gridColumnsPhone === '1' ? columns.replace(/^grid-cols-2/, 'grid-cols-1') : columns;
-  const gridClass = `grid ${phoneCols} gap-3 sm:gap-4`;
+  const gridClass = GRID_CLASS;
 
   return (
     <section id={id} className={`${embedded ? '' : 'container-page render-later '}py-5 scroll-mt-24 min-w-0`}>
       {title && <SectionHeader eyebrow={eyebrow} title={title} id={`${id}-title`} />}
 
       {/* Control Toolbar */}
+      {controls && (
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
           {TABS.map((tab) => (
@@ -148,36 +141,8 @@ export default function ProductGrid({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Price Cap */}
-          <label className="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-            <span className="min-w-[4.5rem]">{priceDraft < PRICE_MAX ? t('grid.under', { price: formatPrice(priceDraft, { whole: true }) }) : t('grid.anyPrice')}</span>
-            <input
-              type="range"
-              min={PRICE_MIN}
-              max={PRICE_MAX}
-              step="5"
-              value={priceDraft}
-              onChange={(e) => setPriceDraft(Number(e.target.value))}
-              className="w-20 accent-primary cursor-pointer"
-              aria-label={t('grid.maxPrice')}
-            />
-          </label>
-
-          {/* Sort Dropdown */}
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value)}
-            className="input w-auto px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer"
-            aria-label={t('grid.sortLabel')}
-          >
-            {SORT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>{t(option.label)}</option>
-            ))}
-          </select>
-        </div>
       </div>
+      )}
 
       {/* Results Count */}
       <div className="flex items-center justify-between mb-4 text-muted" aria-live="polite">

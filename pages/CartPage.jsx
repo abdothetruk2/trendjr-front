@@ -3,13 +3,11 @@ import { Link } from "react-router-dom";
 import { ShoppingBag, Trash2, ArrowRight, ShieldCheck, Truck, Minus, Plus, AlertTriangle, RefreshCw } from "lucide-react";
 import { useCart } from "../src/context/CartContext";
 import ProductImage from "../src/components/ProductImage";
-import { CartGiftToggle, LineGiftBadge } from "../src/components/GiftLine";
 import { formatMoney, formatPrice, getText, productPath } from "../src/utils/product";
 import { convertLines, convertPrice, displayCurrency } from "../src/currency";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta } from "../src/i18n/seo";
 import { PluginSlot } from "../src/plugins";
-import { giftFields } from "../src/utils/gift";
 import { quoteWelcome, welcomeClaim } from "../src/utils/welcomeCoupon";
 import { translateServerMessage } from "../src/i18n/serverMessages";
 
@@ -29,7 +27,7 @@ export default function CartPage() {
   // prices for this cart (applied by itself at checkout)
   const welcome = useMemo(() => welcomeClaim(), []);
   const [welcomeQuote, setWelcomeQuote] = useState(null);
-  const welcomeLines = JSON.stringify(buyable.map((item) => ({ product: item.id, quantity: item.quantity, ...giftFields(item) })));
+  const welcomeLines = JSON.stringify(buyable.map((item) => ({ product: item.id, quantity: item.quantity })));
   useEffect(() => {
     const lines = JSON.parse(welcomeLines);
     if (!welcome || lines.length === 0) {
@@ -117,7 +115,6 @@ export default function CartPage() {
                           <Trash2 size={18} />
                         </button>
                       </div>
-                      {problem ? <LineGiftBadge item={item} className="self-start" /> : <CartGiftToggle item={item} name={title} />}
                       {!problem && (
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="inline-flex items-center overflow-hidden rounded-xl border border-slate-200 bg-white">

@@ -39,7 +39,7 @@ function ChatButton({ config }) {
       title={label}
       data-print-hide
       style={{ background: config.color || '#25d366' }}
-      className={`fixed bottom-20 z-[45] grid h-14 w-14 place-items-center rounded-full text-white shadow-xl transition-transform hover:scale-105 sm:bottom-6 ${side}`}
+      className={`fixed bottom-20 z-[45] grid h-12 w-12 place-items-center rounded-full text-white shadow-xl transition-transform hover:scale-105 sm:bottom-6 sm:h-14 sm:w-14 ${side}`}
     >
       {whatsapp ? <WhatsAppIcon size={28} /> : <MessageCircle className="h-7 w-7" aria-hidden="true" />}
     </a>
@@ -51,7 +51,7 @@ export default {
   title: 'Chat button',
   description: 'A floating button that opens a WhatsApp chat with the store (or any chat link).',
   version: '1.1.0',
-  author: 'trend gr',
+  author: 'trend-gr',
   // On by default: it shows as soon as a WhatsApp number is entered (Store info or here)
   enabledByDefault: true,
   settings: [

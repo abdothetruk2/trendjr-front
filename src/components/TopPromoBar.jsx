@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Truck, ShieldCheck, TicketPercent, PackageSearch, HelpCircle, Store, Check } from 'lucide-react';
 import { useStoreInfo } from '../settings/SiteSettingsContext';
 import useLanguage from '../i18n/useLanguage';
+import { formatPrice } from '../utils/product';
+import { OFFERS } from '../config/offers';
 
 const linkClass = 'flex items-center gap-1.5 link-muted rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400';
 
@@ -42,6 +44,7 @@ function PromoChip({ code }) {
 export default function TopPromoBar() {
   const { t } = useLanguage();
   const store = useStoreInfo();
+  const freeShipAmount = formatPrice(OFFERS.freeShippingFrom, { whole: true });
   return (
     <div className="bg-secondary text-slate-200 text-xs border-b border-white/10">
       <div className="container-page py-2 flex flex-wrap items-center justify-between gap-2">
@@ -50,7 +53,7 @@ export default function TopPromoBar() {
           <Link to="/faq" className={linkClass}>
             <Truck className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
             <span className="font-semibold text-white">{t('promo.freeShipping')}</span>
-            <span className="hidden sm:inline text-slate-400">{t('promo.onAllOrders')}</span>
+            <span className="hidden sm:inline text-slate-400">{t('promo.onAllOrders', { amount: freeShipAmount })}</span>
           </Link>
 
           <Link to="/faq" className={`hidden md:flex ${linkClass}`}>

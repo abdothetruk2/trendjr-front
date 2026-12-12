@@ -21,7 +21,7 @@
  },
  "header": {
   "openMenu": "Ouvrir le menu",
-  "homeLink": "Accueil trend gr",
+  "homeLink": "Accueil trend-gr",
   "tagline": "Marché direct",
   "searchPlaceholder": "Rechercher gadgets, beauté, bijoux, promos...",
   "searchLabel": "Rechercher des produits",
@@ -50,13 +50,13 @@
   "coupon": "Code promo",
   "code": "Code : {{code}}",
   "freeShipping": "Livraison gratuite",
-  "onAllOrders": "sur toutes les commandes ›",
+  "onAllOrders": "pour les commandes de plus de {{amount}} ›",
   "buyerProtected": "Acheteur protégé",
   "cashOnDelivery": "paiement à la livraison",
   "help": "Aide",
   "trackOrder": "Suivre ma commande",
   "helpCenter": "Centre d'aide",
-  "sell": "Vendre sur trend gr"
+  "sell": "Vendre sur trend-gr"
  },
  "footer": {
   "allProducts": "Tous les produits",
@@ -71,14 +71,14 @@
   "newsletterDone": "Merci ! Vous êtes inscrit(e).",
   "newsletterLabel": "Recevez chaque semaine les nouveautés et des codes exclusifs",
   "join": "S'inscrire",
-  "aboutUs": "À propos de trend gr",
+  "aboutUs": "À propos de trend-gr",
   "contactUs": "Nous contacter",
   "createAccount": "Créer un compte",
-  "about": "trend gr vous propose gadgets tendance, accessoires beauté, bijoux, accessoires et essentiels de la maison à des prix clairs, avec livraison gratuite et paiement à la livraison.",
+  "about": "trend-gr vous propose gadgets tendance, accessoires beauté, bijoux, accessoires et essentiels de la maison à des prix clairs, avec livraison gratuite et paiement à la livraison.",
   "shop": "Boutique",
   "customerCare": "Service client",
   "companyAccount": "Entreprise et compte",
-  "copyright": "© {{year}} trend gr Commerce. Tous droits réservés.",
+  "copyright": "© {{year}} trend-gr Commerce. Tous droits réservés.",
   "paymentDelivery": "Paiement et livraison",
   "cod": "Paiement à la livraison",
   "freeShipping": "Livraison gratuite",
@@ -99,7 +99,7 @@
   "helpFaq": "Aide et FAQ",
   "title": "Menu",
   "close": "Fermer le menu",
-  "welcome": "Bienvenue sur trend gr",
+  "welcome": "Bienvenue sur trend-gr",
   "welcomeText": "Connectez-vous pour suivre vos commandes et garder vos favoris.",
   "browse": "Parcourir",
   "yourAccount": "Votre compte"
@@ -181,11 +181,11 @@
   "onlyLeftInStock_many": "Plus que {{count}} en stock"
  },
  "seo": {
-  "defaultTitle": "trend gr | Achat en ligne direct : high-tech, mode et maison",
-  "defaultDescription": "Gadgets tendance, accessoires beauté, bijoux, accessoires et essentiels de la maison chez trend gr. Prix clairs, livraison gratuite et paiement à la livraison."
+  "defaultTitle": "trend-gr | Achat en ligne direct : high-tech, mode et maison",
+  "defaultDescription": "Gadgets tendance, accessoires beauté, bijoux, accessoires et essentiels de la maison chez trend-gr. Prix clairs, livraison gratuite et paiement à la livraison."
  },
  "hero": {
-  "srTitle": "trend gr : les dernières tendances, toutes au même endroit",
+  "srTitle": "trend-gr : les dernières tendances, toutes au même endroit",
   "badge": "Les derniers produits tendance",
   "subtitle": "Toutes les nouveautés au même endroit",
   "shopNow": "Acheter maintenant",
@@ -211,25 +211,11 @@
   }
  },
  "trust": {
-  "eyebrow": "Pourquoi choisir trend gr ?",
-  "title": "De l'usine à votre porte — en toute transparence",
-  "text": "Livraison mondiale en 7 à 21 jours en moyenne, avec suivi du colis de bout en bout.",
-  "delivery": {
-   "title": "Livraison gratuite partout",
-   "text": "Chaque commande est livrée gratuitement, sans minimum d'achat, avec un suivi en temps réel."
-  },
-  "qc": {
-   "title": "Contrôle qualité avant expédition",
-   "text": "Les articles proviennent directement d'ateliers sélectionnés et sont vérifiés avant de quitter l'entrepôt."
-  },
-  "protection": {
-   "title": "Protection acheteur à 100 %",
-   "text": "Paiement chiffré et remboursement simple si une commande arrive endommagée ou n'arrive pas."
-  },
-  "support": {
-   "title": "Service client réactif",
-   "text": "De vrais spécialistes prêts à vous aider pour le suivi, les tailles ou les retours, à tout moment."
-  }
+  "label": "Pourquoi nous choisir",
+  "shipping": "Livraison gratuite pour les commandes de plus de {{amount}}",
+  "returns": "Droit de rétractation de 14 jours",
+  "payment": "Paiement sécurisé",
+  "support": "Service client"
  },
  "loader": {
   "tagline": "DÉCOUVREZ VOTRE PROCHAINE TENDANCE",
@@ -242,7 +228,7 @@
  },
  "grid": {
   "tabs": {
-   "all": "Tout explorer",
+   "all": "Tout",
    "popular": "Meilleures ventes",
    "newest": "Nouveautés",
    "rating": "Les mieux notés"
@@ -374,12 +360,8 @@
   "added": "Ajouté au panier",
   "viewCart": "Voir le panier"
  },
- "gift": {
-  "toggle": "C’est un cadeau",
-  "toggleHint": "Sans frais supplémentaires – notre équipe d’emballage le verra lors de la préparation.",
-  "toggleNamed": "{{name}} est un cadeau",
-  "badge": "Cadeau",
-  "addedToCart": "Ajouté au panier comme cadeau"
+ "announcement": {
+  "edit": "Modifier ce message"
  },
  "account": {
   "emailInvalid": "Saisissez une adresse e-mail valide.",
@@ -421,14 +403,17 @@
   "country": "Pays"
  },
  "home": {
-  "eyebrow": "Rien que pour vous",
-  "title": "Découvrir les produits"
+  "bestSellers": "Meilleures ventes",
+  "newArrivals": "Nouveautés",
+  "latest": "Derniers produits",
+  "viewAll": "Tout voir",
+  "previous": "Précédent",
+  "next": "Suivant"
  },
  "shop": {
   "title": "Tous les produits",
-  "eyebrow": "Découvrez de bonnes trouvailles",
   "text": "Parcourez notre sélection d'essentiels du quotidien, de trouvailles tendance et de produits qui valent le coup.",
-  "metaDescription": "Tous les produits trend gr : gadgets, accessoires beauté, bijoux, accessoires et essentiels de la maison, avec livraison gratuite et paiement à la livraison."
+  "metaDescription": "Tous les produits trend-gr : gadgets, accessoires beauté, bijoux, accessoires et essentiels de la maison, avec livraison gratuite et paiement à la livraison."
  },
  "categoryPage": {
   "notFound": "Catégorie introuvable",
@@ -436,7 +421,7 @@
   "notFoundText": "Elle a peut-être été supprimée ou le lien est incorrect.",
   "browseAll": "Voir tous les produits",
   "eyebrow": "Explorer la collection",
-  "metaDescription": "Achetez {{name}} chez trend gr : prix clairs, livraison gratuite et paiement à la livraison."
+  "metaDescription": "Achetez {{name}} chez trend-gr : prix clairs, livraison gratuite et paiement à la livraison."
  },
  "search": {
   "metaTitle": "Recherche : {{q}}",
@@ -501,7 +486,7 @@
    "title": "Livraison et expédition",
    "cost": {
     "q": "Combien coûte la livraison ?",
-    "a": "La livraison est gratuite pour toutes les commandes, sans minimum d'achat."
+    "a": "La livraison est gratuite pour les commandes de plus de 49 €. Pour les commandes plus petites, les frais s’affichent au moment du paiement."
    },
    "time": {
     "q": "Quel est le délai de livraison ?",
@@ -577,7 +562,7 @@
    "product": "Question sur un produit",
    "shipping": "Livraison",
    "returns": "Retours et remboursements",
-   "selling": "Vendre sur trend gr",
+   "selling": "Vendre sur trend-gr",
    "other": "Autre"
   }
  },
@@ -673,7 +658,7 @@
   "couponHint": "Les codes promo s'ajoutent lors du paiement.",
   "proceed": "Passer au paiement",
   "protection": "Protection acheteur sur les commandes éligibles",
-  "freeShipping": "Livraison gratuite sur toutes les commandes",
+  "freeShipping": "Livraison gratuite pour les commandes de plus de 49 €",
   "countIntro_many": "{{count}} articles — vérifiez-les avant de passer au paiement.",
   "blocked_many": "{{count}} articles ne peuvent pas être commandés pour le moment. Retirez-les pour continuer.",
   "subtotalItems_many": "Sous-total ({{count}} articles)"
@@ -879,7 +864,8 @@
   "payRetryText": "Votre commande est toujours réservée. Vous pouvez payer maintenant ou choisir un autre moyen de paiement ci-dessous.",
   "processing": "Votre paiement est en cours de traitement (avec le prélèvement SEPA ou le virement, cela peut prendre quelques jours). Nous mettrons votre commande à jour dès sa confirmation.",
   "withdrawalReceived": "Votre déclaration de rétractation pour cette commande a été reçue le {{date}}.",
-  "withdrawHint": "Vous avez changé d'avis ? En tant que consommateur, vous pouvez vous rétracter dans les 14 jours suivant la livraison."
+  "withdrawHint": "Vous avez changé d'avis ? En tant que consommateur, vous pouvez vous rétracter dans les 14 jours suivant la livraison.",
+  "freeGift": "Cadeau offert"
  },
  "app": {
   "loadingPage": "Chargement de la page…",
@@ -995,5 +981,18 @@
   "checkoutApplied": "Bon de bienvenue appliqué automatiquement : vous économisez {{amount}}",
   "checkoutMissing": "Votre bon de bienvenue s’applique dès {{minOrder}} : il manque {{amount}}.",
   "useAgain": "Utiliser mon bon de bienvenue"
+ },
+ "promoGift": {
+  "title": "Pour les commandes de plus de {{amount}} : un cadeau offert",
+  "text": "Nous glissons votre cadeau dans le colis une fois votre commande finalisée – rien à ajouter au panier."
+ },
+ "bogo": {
+  "title": "1 acheté = 1 offert",
+  "text": "Achetez un produit et recevez-en un autre en cadeau"
+ },
+ "teaser": {
+  "title": "Bientôt : le nouveau trend-gr avec des milliers de produits à prix top",
+  "text": "Des milliers de produits tendance, des offres fortes et des prix bas tous les jours – inscrivez-vous : nous vous préviendrons dès le lancement.",
+  "cta": "Me prévenir"
  }
 }

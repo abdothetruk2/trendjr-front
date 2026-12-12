@@ -5,7 +5,7 @@ import { translateServerMessage } from '../i18n/serverMessages';
 import { announceCatalogChange, isCatalogWrite } from '../utils/catalogSync';
 
 // Backend base URL (VITE_API_URL in .env). Requests use paths like '/api/products'.
-export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '');
+export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '').replace(/\/api$/, '');
 
 const api = axios.create({
     baseURL: API_URL,

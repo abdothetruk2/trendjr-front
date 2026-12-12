@@ -40,6 +40,7 @@ const EMPTY = {
   featured: false,
   best_seller: false,
   flash_sale: false,
+  bogo: false,
 };
 
 const slugify = (text) => String(text || "")
@@ -71,6 +72,7 @@ function toForm(product) {
     featured: Boolean(product.featured),
     best_seller: Boolean(product.best_seller),
     flash_sale: Boolean(product.flash_sale),
+    bogo: product.bogo === true,
   };
 }
 
@@ -245,6 +247,7 @@ export default function AdminProductFormPage() {
       featured: form.featured,
       best_seller: form.best_seller,
       flash_sale: form.flash_sale,
+      bogo: form.bogo,
     };
     if (form.slug) payload.slug = form.slug;
 
@@ -436,6 +439,7 @@ export default function AdminProductFormPage() {
             <Toggle checked={form.featured} onChange={set("featured")} label={t("productPage.featured")} description={t("productForm.featuredText")} />
             <Toggle checked={form.best_seller} onChange={set("best_seller")} label={t("productPage.bestSeller")} description={t("productForm.bestSellerText")} />
             <Toggle checked={form.flash_sale} onChange={set("flash_sale")} label={t("productForm.flash")} description={t("productForm.flashText")} />
+            <Toggle checked={form.bogo} onChange={set("bogo")} label={t("productForm.bogo")} description={t("productForm.bogoText")} />
           </Panel>
 
           <Panel title={t("productPage.category")} bodyClassName="p-5">

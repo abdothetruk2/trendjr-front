@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, Clock, CreditCard, FileX2, Info, Landmark, Loader2, MapPin, PartyPopper, RotateCw, StickyNote, TicketPercent, Wallet, XCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Clock, CreditCard, FileX2, Gift, Info, Landmark, Loader2, MapPin, PartyPopper, RotateCw, StickyNote, TicketPercent, Wallet, XCircle } from "lucide-react";
 import api, { getErrorMessage } from "../src/services/api";
 import useApi from "../src/hooks/useApi";
 import { useToast } from "../src/context/ToastContext";
 import { useConfirm } from "../src/components/admin/ConfirmDialog";
 import ProductImage from "../src/components/ProductImage";
 import StatusBadge from "../src/components/StatusBadge";
-import { LineGiftBadge } from "../src/components/GiftLine";
 import { getImageUrl, getText, isExternalUrl, orderMoney, productPath } from "../src/utils/product";
 import { formatDateTime } from "../src/utils/format";
 import useLanguage from "../src/i18n/useLanguage";
@@ -329,7 +328,6 @@ export default function OrderDetailPage() {
                           ? <Link to={link} className="line-clamp-2 text-sm font-bold text-secondary hover:text-primary-600">{title}</Link>
                           : <p className="line-clamp-2 text-sm font-bold text-secondary">{title}</p>}
                         <p className="mt-1 text-xs text-slate-400">{item.quantity} × {money.unit(item.price)}</p>
-                        <LineGiftBadge item={item} className="mt-1.5" />
                       </div>
                       <strong className="text-sm tabular-nums text-secondary">{money.line(item)}</strong>
                     </div>
@@ -348,6 +346,13 @@ export default function OrderDetailPage() {
               </div>
             )}
             <div className="flex justify-between text-slate-500"><dt>{t("cartPage.shipping")}</dt><dd>{order.shippingFee ? money.shipping() : t("cartPage.free")}</dd></div>
+            {/* The order reached the gift amount (src/config/offers.js): packed with it, free */}
+            {order.freeGift === true && (
+              <div className="flex justify-between gap-3 text-primary-700">
+                <dt className="inline-flex items-center gap-1"><Gift className="h-3.5 w-3.5" aria-hidden="true" /> {t("orderDetail.freeGift")}</dt>
+                <dd>{t("cartPage.free")}</dd>
+              </div>
+            )}
             <div className="flex justify-between border-t border-slate-100 pt-2 text-base font-black text-secondary"><dt>{t("productPage.total")}</dt><dd className="tabular-nums">{money.total()}</dd></div>
           </dl>
 

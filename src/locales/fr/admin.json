@@ -5,7 +5,7 @@
   "openMenu": "Ouvrir le menu admin",
   "closeMenu": "Fermer le menu admin",
   "viewStore": "Voir la boutique",
-  "tabTitle": "{{section}} · Admin trend gr",
+  "tabTitle": "{{section}} · Admin trend-gr",
   "sections": {
    "overview": "Vue d'ensemble",
    "catalog": "Catalogue",
@@ -136,6 +136,17 @@
   "urlHint": "Sur AliExpress ou Alibaba : clic droit sur une photo puis « Copier l’adresse de l’image » (la photo est récupérée en taille réelle). N’utilisez que des photos que vous avez le droit d’utiliser."
  },
  "fromPage": {
+  "shopifyAdv": {
+   "title": "Shopify avancé (clé API pour cet import)",
+   "store": "Domaine de la boutique (.myshopify.com)",
+   "key": "Jeton d'accès Admin API",
+   "hint": "Uniquement pour cet import, jamais enregistré. Avec un jeton, le produit est lu via l'Admin API de la boutique (REST, puis GraphQL) ; sans jeton, le JSON produit public de la boutique est utilisé. Enregistrez un jeton durablement dans Admin > Connexion & services > Shopify."
+  },
+  "via": {
+   "shopify-api": "Lu depuis la boutique avec votre jeton API Shopify.",
+   "shopify-json": "Lu depuis les données produit publiques de la boutique (Shopify).",
+   "shopify-page": "Lu depuis les données produit de la page (Shopify)."
+  },
   "google": {
    "title": "Pas de lien ? Trouvez le produit sur Google",
    "placeholder": "Nom du produit, marque ou modèle",
@@ -152,7 +163,7 @@
   "subtitle": "Collez le lien d’un produit d’une autre boutique ou d’AliExpress, ou trouvez-le sur Google",
   "intro": "La boutique lit le nom, la description, le prix, la marque, la référence et les photos de la page, et vous choisissez ce que vous reprenez. Les notes et les avis ne sont jamais copiés.",
   "urlLabel": "Lien de la page produit",
-  "hint": "Fonctionne avec la plupart des boutiques qui publient leurs données produit, et avec AliExpress (nom et photos).",
+  "hint": "Fonctionne avec la plupart des boutiques, Shopify, AliExpress, Alibaba et les publications Facebook ou Instagram. Boutiques qui bloquent la lecture : collez plutôt le code de la page.",
   "read": "Lire la page",
   "reading": "Lecture…",
   "badUrl": "Saisissez une adresse web qui commence par http:// ou https://",
@@ -248,6 +259,14 @@
    "libretranslate": "LibreTranslate (gratuit)"
   }
  },
+ "translateAll": {
+  "button": "Traduire dans toutes les langues",
+  "hint": "Part du texte en {{language}} et remplace les textes des autres langues. Vérifiez-les, puis enregistrez.",
+  "empty": "Écrivez d’abord le texte en {{language}}, puis traduisez-le dans les autres langues.",
+  "done_one": "Traduit dans 1 langue. Vérifiez, puis enregistrez.",
+  "done_many": "Traduit dans {{count}} langues. Vérifiez-les, puis enregistrez.",
+  "done_other": "Traduit dans {{count}} langues. Vérifiez-les, puis enregistrez."
+ },
  "productForm": {
   "errors": {
    "name": "Saisissez le nom du produit (anglais).",
@@ -324,7 +343,9 @@
   "images": "Images",
   "mainImage": "Image principale",
   "dangerText": "La suppression retire définitivement le produit. Le masquer est généralement préférable.",
-  "unreviewedText_many": "{{count}} traductions proposées par l'IA n'ont pas encore été vérifiées."
+  "unreviewedText_many": "{{count}} traductions proposées par l'IA n'ont pas encore été vérifiées.",
+  "bogo": "Offre 1 acheté = 1 offert",
+  "bogoText": "L’affiche dans la rangée 1+1 de l’accueil avec un badge 1+1. Le paiement n’applique pas encore l’offre."
  },
  "categories": {
   "hidden": "Catégorie masquée de la boutique",
@@ -517,10 +538,6 @@
   "cancelledAt": "Annulée le {{date}}",
   "customerCurrency": "Le client a payé en {{code}}",
   "countFiltered_many": "{{formatted}} commandes correspondent à vos filtres",
-  "gift": {
-   "contains": "Contient des cadeaux",
-   "banner": "Les articles marqués comme cadeau sont mis en évidence ci-dessous."
-  },
   "withdrawal": {
    "badge": "Rétractation",
    "title": "Rétractation reçue le {{date}}",
@@ -543,6 +560,11 @@
    "amount": "Montant",
    "paidAt": "Payé le",
    "refundHint": "Les remboursements se font dans le tableau de bord du prestataire ; la commande apparaît ensuite automatiquement comme remboursée."
+  },
+  "freeGift": {
+   "badge": "Cadeau",
+   "title": "Ajouter un cadeau offert",
+   "text": "Cette commande atteint {{amount}} : mettez un cadeau dans le colis."
   }
  },
  "customers": {
@@ -779,12 +801,12 @@
   },
   "logo": "Logo",
   "logoText": "Affiché dans l'en-tête, le menu et le tableau de bord. Un PNG ou SVG à fond transparent rend le mieux.",
-  "logoImage": "Image du logo (vide = icône sac trend gr)",
+  "logoImage": "Image du logo (vide = icône sac trend-gr)",
   "logoHeight": "Hauteur du logo",
   "showName": "Afficher le nom de la boutique à côté du logo",
   "showNameText": "À désactiver si le logo contient déjà le nom.",
   "siteName": "Nom de la boutique",
-  "siteNameHint": "Vide = « TrendJr »",
+  "siteNameHint": "Vide = « trend-gr »",
   "favicon": "Icône de l'onglet",
   "faviconText": "La petite icône de l'onglet du navigateur. Un PNG carré (64 × 64 minimum) est idéal.",
   "faviconImage": "Image de l'icône",
@@ -797,6 +819,21 @@
   },
   "heightDesktop": "Hauteur sur ordinateur",
   "heightMobile": "Hauteur sur téléphone",
+  "heightTablet": "Hauteur sur tablettes",
+  "heightLaptop": "Hauteur sur ordinateurs portables",
+  "widthMobile": "Largeur sur téléphone",
+  "widthTablet": "Largeur sur tablette",
+  "widthLaptop": "Largeur sur ordinateur portable",
+  "widthDesktop": "Largeur sur ordinateur",
+  "heightMobileHint": "Bannière intégrée : hauteur totale sur téléphone, texte inclus au-dessus de l'image.",
+  "bulkTranslate": "Traduire les textes manquants",
+  "bulkTranslating": "Traduction…",
+  "bulkTranslateText": "Remplit les langues vides des textes des diapositives et de la bannière intégrée depuis l'anglais. Les traductions existantes restent inchangées.",
+  "bulkDone": "{{count}} traductions remplies depuis l'anglais. Vérifiez-les, puis enregistrez.",
+  "bulkNothing": "Rien à traduire : les textes de la bannière ont déjà toutes les langues (ou aucun texte anglais).",
+  "bulkNoService": "Aucun service de traduction disponible. Ajoutez-en un dans Admin > Connexion & services.",
+  "slideAlt": "Texte alternatif de l'image (SEO)",
+  "slideAltHint": "Décrit l'image pour les moteurs de recherche et les lecteurs d'écran. Vide = titre de la diapositive.",
   "autoplay": "Défilement automatique",
   "autoplayText": "S'arrête quand un visiteur pointe la bannière.",
   "interval": "Secondes par diapositive",
@@ -1186,11 +1223,15 @@
     "categories": "Barre des catégories",
     "banner": "Bannière",
     "flashDeals": "Ventes flash",
-    "products": "Liste de produits",
-    "trust": "Garanties"
+    "products": "Derniers produits",
+    "trust": "Bandeau de confiance",
+    "bestSellers": "Meilleures ventes",
+    "newArrivals": "Nouveautés",
+    "promoGift": "Bannière cadeau",
+    "bogo": "1 acheté = 1 offert",
+    "teaser": "Teaser « bientôt »"
    },
-   "productsEyebrow": "Petit titre de la liste",
-   "productsTitle": "Titre de la liste de produits"
+   "productsTitle": "Titre « Derniers produits »"
   },
   "product": {
    "perPage": "Produits par page",
@@ -1328,7 +1369,11 @@
   "apply": "Appliquer",
   "clear": "Effacer la sélection",
   "done": "Produits modifiés : {{count}}",
+  "localizeDone_one": "{{fields}} texte rempli sur {{products}} produit",
+  "localizeDone_other": "{{fields}} textes remplis sur {{products}} produits",
   "actions": {
+   "translateMissing": "Traduire les textes manquants",
+   "seoFill": "Remplir les titres et descriptions SEO manquants",
    "activate": "Afficher dans la boutique",
    "deactivate": "Masquer de la boutique",
    "feature": "Mettre en avant",
@@ -1342,9 +1387,15 @@
    "priceChange": "Modifier le prix de %…",
    "saleStart": "Lancer une promo : % de remise…",
    "saleEnd": "Terminer la promo (prix normal)",
-   "delete": "Supprimer"
+   "delete": "Supprimer",
+   "bogoOn": "Ajouter à l’offre 1+1",
+   "bogoOff": "Retirer de l’offre 1+1"
   },
   "confirm": {
+   "translateMissing_one": "{{count}} produit : les noms, descriptions et textes SEO vides sont traduits depuis l'anglais. Les textes existants restent. 500 produits maximum par exécution.",
+   "translateMissing_other": "{{count}} produits : les noms, descriptions et textes SEO vides sont traduits depuis l'anglais. Les textes existants restent. 500 produits maximum par exécution.",
+   "seoFill_one": "{{count}} produit : les titres et descriptions SEO manquants sont écrits depuis les données du produit (et traduits si besoin). Les textes SEO existants restent. 500 produits maximum par exécution.",
+   "seoFill_other": "{{count}} produits : les titres et descriptions SEO manquants sont écrits depuis les données du produit (et traduits si besoin). Les textes SEO existants restent. 500 produits maximum par exécution.",
    "delete": "Produits supprimés définitivement : {{count}}. Les commandes gardent leur copie.",
    "priceChange": "Les prix changent de {{value}} % (produits : {{count}}).",
    "saleStart": "{{value}} % de remise pour {{count}} produits ; le prix normal reste comme prix barré.",
@@ -1374,6 +1425,21 @@
   "more": "Afficher plus ({{count}} restants)"
  },
  "integrations": {
+  "shopify": {
+   "title": "Shopify (import de produits)",
+   "text": "Lit un produit Shopify exactement pour le formulaire produit : avec votre jeton Admin API s'il est enregistré, sinon depuis le JSON produit public de la boutique. Les autres boutiques, AliExpress, Alibaba, Facebook et Instagram sont lus depuis la page.",
+   "store": "Domaine de la boutique",
+   "storeHint": "L'adresse .myshopify.com de la boutique (un domaine personnalisé fonctionne aussi).",
+   "key": "Jeton d'accès Admin API",
+   "test": "Tester",
+   "works": "Connecté à {{name}} ({{currency}}).",
+   "saveToUse": "Enregistrez pour utiliser ce jeton pour les imports de produits.",
+   "where": "Utilisé dans le formulaire produit sous « Remplir depuis une page produit » quand le lien est un produit Shopify.",
+   "step1": "Dans Shopify : Paramètres > Applications et canaux de vente > Développer des applications, créez une application avec la portée read_products, puis révélez son jeton Admin API une fois.",
+   "step2": "Collez le domaine de la boutique et le jeton (shpat_…) ici, appuyez sur Tester, puis Enregistrer.",
+   "step3": "Pas de jeton ? Les liens produits Shopify fonctionnent toujours via le JSON produit public de la boutique.",
+   "why": "Le jeton reste sur ce serveur et n'est envoyé qu'à votre boutique Shopify. Il peut lire les produits ; il ne peut rien modifier."
+  },
   "googleSearch": {
    "title": "Recherche Google pour les produits",
    "text": "Trouvez des photos et des pages de produits sur Google à partir du nom du produit, directement dans le formulaire produit.",
@@ -1391,6 +1457,22 @@
    "step3": "Collez-la ici, choisissez le service, testez-la et enregistrez.",
    "step4": "Chaque nouvelle recherche consomme une recherche de votre forfait. La même recherche dans les 30 minutes est gratuite.",
    "why": "Pourquoi un service de recherche ? L'API de recherche de Google n'accepte plus de nouveaux clients depuis janvier 2026 et s'arrête le 1er janvier 2027 : un service fournit donc les résultats de Google."
+  },
+  "apify": {
+   "title": "Apify",
+   "text": "Votre compte Apify exécute des extracteurs prêts à l’emploi pour les pages que le serveur de la boutique ne peut pas lire lui-même, comme les publications Facebook des fournisseurs.",
+   "key": "Jeton API",
+   "fromEnv": "Un jeton du serveur (.env APIFY_TOKEN) est utilisé. Saisissez-en un ici pour le remplacer.",
+   "test": "Tester",
+   "works": "Connecté au compte Apify {{name}} (forfait : {{plan}}).",
+   "usage": "Utilisé ce mois-ci : {{used}} sur {{included}}.",
+   "usageOnly": "Utilisé ce mois-ci : {{used}}.",
+   "saveToUse": "Enregistrez pour utiliser ce jeton.",
+   "where": "Aucune fonction de la boutique ne l’utilise encore : les fonctions qui lisent des pages que la boutique ne peut pas ouvrir elle-même (comme les publications Facebook des fournisseurs) l’utiliseront. Le test ne consomme aucun crédit Apify.",
+   "step1": "Connectez-vous à Apify ou créez un compte gratuit :",
+   "step2": "Ouvrez Settings > API & Integrations et copiez votre jeton API personnel (apify_api_…) :",
+   "step3": "Collez-le ici, cliquez sur Tester, puis enregistrez.",
+   "why": "Le jeton reste sur ce serveur et n’est envoyé qu’à Apify. Quiconque le possède peut dépenser votre crédit Apify : collez-le ici vous-même, jamais dans une discussion ou un e-mail."
   },
   "intro": "Connexion Google et Facebook pour les clients, e-mails de commande, DeepL pour traduire les produits, recherche Google de photos de produits et Google AdSense. Les changements s'appliquent dès l'enregistrement.",
   "loading": "Chargement",

@@ -1,19 +1,15 @@
 import { useSiteSettings } from '../settings/SiteSettingsContext';
-import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Eye, Heart, PackageX, ShoppingCart, Star, TrendingUp, Zap } from 'lucide-react';
+import { Heart, PackageX, Star, TrendingUp, Zap } from 'lucide-react';
 import ProductImage from './ProductImage';
-import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { formatPrice, getProductImages, getProductView, webpCopies } from '../utils/product';
 import useLanguage from '../i18n/useLanguage';
 import { formatNumber } from '../utils/format';
 
-// Loaded the first time someone opens a Quick View
-// Image shape of the cards (Admin > Appearance > Products)
-const RATIOS = { square: 'aspect-square', portrait: 'aspect-[3/4]', landscape: 'aspect-[4/3]' };
-
-const QuickView = lazy(() => import('./QuickView'));
+// Every card image is square with object-fit: cover, so all cards in a row
+// have the same height (the photo fills the card width, cropped to a square)
 
 // "€1,234.56" shown as "€1,234" + smaller ".56"; screen readers get the plain price
 export function PriceTag({ value, className = '' }) {
@@ -32,9 +28,9 @@ export function PriceTag({ value, className = '' }) {
   );
 }
 
-// How wide a card photo is shown (2 columns on phones ... 6 on wide screens)
+// How wide a card photo is shown: two columns at every width
 // Phones: two columns between 16 px page margins and a 12 px gap
-const CARD_IMAGE_SIZES = '(min-width: 1536px) 240px, (min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, calc(50vw - 24px)';
+const CARD_IMAGE_SIZES = '(max-width: 639px) calc(50vw - 24px), (min-width: 1536px) 700px, 50vw';
 
 // The product's second photo, shown over the first while the card is hovered.
 // Stays invisible until it has loaded, so there is never a grey flash.
@@ -70,26 +66,19 @@ function HoverPhoto({ photo }) {
 export default function ProductCard({
   product,
   language,
-  onAddToCart,
   onToggleWishlist,
   priority = false,
 }) {
 
-  const { addItem } = useCart();
   const { t, lang } = useLanguage();
   const wishlist = useWishlist();
   const { settings } = useSiteSettings();
   const o = settings.product; // card options from Admin > Appearance > Products
-  const ratio = RATIOS[o.cardRatio] || RATIOS.square;
-  const [added, setAdded] = useState(false);
   const [pop, setPop] = useState(false);
   const [hovered, setHovered] = useState(false); // load the 2nd photo only once someone hovers
-  const [quickView, setQuickView] = useState(false);
-  const addedTimer = useRef(null);
   const popTimer = useRef(null);
 
   useEffect(() => () => {
-    clearTimeout(addedTimer.current);
     clearTimeout(popTimer.current);
   }, []);
 
@@ -100,14 +89,6 @@ export default function ProductCard({
   const secondPhoto = getProductImages(product)[1];
   const saved = wishlist.has(id);
   const soldOut = !view.inStock;
-
-  function handleAddToCart() {
-    const ok = onAddToCart ? (onAddToCart(product), true) : addItem(product);
-    if (!ok) return;
-    setAdded(true);
-    clearTimeout(addedTimer.current);
-    addedTimer.current = setTimeout(() => setAdded(false), 1600);
-  }
 
   function handleWishlist() {
     if (onToggleWishlist) onToggleWishlist(product);
@@ -144,8 +125,8 @@ export default function ProductCard({
             alt={title}
             priority={priority}
             sizes={CARD_IMAGE_SIZES}
-            fit={o.cardImageFit === 'contain' ? 'contain' : 'cover'}
-            className={ratio}
+            fit="cover"
+            className="aspect-square"
             imgClassName={`transition-transform duration-500 ease-out group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${soldOut ? 'opacity-60' : ''}`}
           />
           {/* Second photo fades in on hover (mouse only; fetched on first hover) */}
@@ -160,12 +141,19 @@ export default function ProductCard({
 
         {/* BADGES */}
 
-        {((o.cardShowDiscount && discount > 0) || product.best_seller || product.flash_sale || product.isNew || soldOut) && (
+        {((o.cardShowDiscount && discount > 0) || product.best_seller || product.flash_sale || product.isNew || product.bogo === true || soldOut) && (
           <div className="pointer-events-none absolute start-2.5 top-2.5 flex flex-col items-start gap-1.5">
 
             {soldOut && (
               <span className="inline-flex items-center gap-1 rounded-full bg-secondary/90 px-2.5 py-1 text-[11px] font-extrabold leading-none text-white shadow-sm">
                 <PackageX className="h-3 w-3" aria-hidden="true" /> {t('product.soldOut')}
+              </span>
+            )}
+
+            {/* Only products in the "1+1 free" offer (marked in Admin > Products) */}
+            {product.bogo === true && !soldOut && (
+              <span className="inline-flex items-center rounded-full bg-accent px-2.5 py-1 text-[11px] font-extrabold leading-none text-secondary shadow-md shadow-black/15" title={t('bogo.title')}>
+                <bdi dir="ltr">1+1</bdi><span className="sr-only"> {t('bogo.title')}</span>
               </span>
             )}
 
@@ -194,9 +182,9 @@ export default function ProductCard({
           </div>
         )}
 
-        {/* WISHLIST + QUICK VIEW */}
+        {/* WISHLIST (above the stretched title link, so it stays clickable) */}
 
-        <div className="absolute end-2.5 top-2.5 flex flex-col gap-2">
+        <div className="absolute end-2.5 top-2.5 z-10 flex flex-col gap-2">
           {o.cardShowWishlist && (
           <button
             type="button"
@@ -219,23 +207,6 @@ export default function ProductCard({
             />
           </button>
           )}
-          {o.cardShowQuickView && (
-          <button
-            type="button"
-            onClick={() => setQuickView(true)}
-            aria-label={t('product.quickViewNamed', { name: title })}
-            title={t('product.quickView')}
-            className="
-              grid h-9 w-9 place-items-center rounded-full bg-white/90 text-slate-600 shadow-sm ring-1 ring-slate-200/70 backdrop-blur
-              transition-all duration-200 hover:bg-white hover:text-primary-600 active:scale-90
-              focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500
-              pointer-fine:opacity-0 pointer-fine:translate-y-1 pointer-fine:group-hover:opacity-100 pointer-fine:group-hover:translate-y-0
-              pointer-fine:focus-visible:opacity-100 pointer-fine:focus-visible:translate-y-0
-            "
-          >
-            <Eye className="h-4.5 w-4.5" aria-hidden="true" />
-          </button>
-          )}
         </div>
 
       </div>
@@ -251,9 +222,10 @@ export default function ProductCard({
         )}
 
         <h3 className="mt-1 text-start text-sm font-semibold leading-snug text-slate-800">
+          {/* Stretched over the whole card: the image, title and price all link to the product */}
           <Link
             to={url}
-            className="line-clamp-2 min-h-[2.5rem] transition-colors hover:text-primary-600 focus-visible:underline focus-visible:outline-none"
+            className="line-clamp-2 min-h-[2.5rem] transition-colors after:absolute after:inset-0 after:content-[''] hover:text-primary-600 focus-visible:underline focus-visible:outline-none"
           >
             <bdi>{title}</bdi>
           </Link>
@@ -279,7 +251,7 @@ export default function ProductCard({
           </div>
         )}
 
-        {/* PRICE & CART (pinned to the bottom so every card in a row lines up) */}
+        {/* PRICE (pinned to the bottom so every card in a row lines up; no cart button on cards) */}
 
         <div className="mt-auto pt-3">
 
@@ -297,43 +269,9 @@ export default function ProductCard({
             {view.lowStock && <span className="text-amber-700">{t('product.onlyLeft', { count: view.stock })}</span>}
           </div>
 
-          {/* ADD TO CART */}
-
-          {o.cardShowAddToCart && (
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            disabled={soldOut}
-            aria-label={soldOut ? t('product.soldOutNamed', { name: title }) : t('product.addToCartNamed', { name: title })}
-            className={`
-              mt-2.5 inline-flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5
-              text-xs font-bold transition-all duration-200 active:scale-[0.98] sm:text-sm
-              focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500
-              disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none
-              ${added
-                ? 'bg-emerald-600 text-white'
-                : 'bg-secondary text-white hover:bg-primary-500 hover:shadow-lg hover:shadow-primary-500/25'}
-            `}
-          >
-            {soldOut ? (
-              <>{t('product.soldOut')}</>
-            ) : added ? (
-              <><Check className="h-4 w-4" aria-hidden="true" /> {t('product.added')}</>
-            ) : (
-              <><ShoppingCart className="h-4 w-4" aria-hidden="true" /> {t('product.addToCart')}</>
-            )}
-          </button>
-          )}
-
         </div>
 
       </div>
-
-      {quickView && (
-        <Suspense fallback={null}>
-          <QuickView product={product} open={quickView} onClose={() => setQuickView(false)} />
-        </Suspense>
-      )}
 
     </article>
 
@@ -344,10 +282,9 @@ export default function ProductCard({
 // Placeholder with the same layout as a product card (used while products load). One
 // pulse for the whole card: every animated element costs the browser work of its own.
 export function ProductCardSkeleton() {
-  const { settings } = useSiteSettings();
   return (
     <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden flex flex-col animate-pulse" aria-hidden="true">
-      <div className={`${RATIOS[settings.product.cardRatio] || RATIOS.square} bg-slate-200`} />
+      <div className="aspect-square bg-slate-200" />
       <div className="p-3 sm:p-3.5 flex-1 flex flex-col">
         <div className="h-2.5 w-1/3 rounded bg-slate-200" />
         <div className="mt-2 space-y-2">
@@ -356,7 +293,6 @@ export function ProductCardSkeleton() {
         </div>
         <div className="mt-auto pt-3">
           <div className="h-6 w-20 rounded bg-slate-200" />
-          <div className="mt-3 h-9 w-full rounded-xl bg-slate-200" />
         </div>
       </div>
     </div>

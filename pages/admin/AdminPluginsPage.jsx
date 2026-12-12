@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, ChevronDown, Code2, Loader2, Puzzle, Save, Server, Atom } from "lucide-react";
 import api, { getErrorMessage } from "../../src/services/api";
 import { PageHeader, Panel, Toggle, Field, ErrorState, EmptyState } from "../../src/components/admin/AdminUI";
@@ -9,6 +9,7 @@ import { FRONTEND_PLUGINS, SLOTS, isPluginEnabled, pluginConfig } from "../../sr
 import { useSiteSettings } from "../../src/settings/SiteSettingsContext";
 import ImageField from "../../src/components/admin/ImageField";
 import { LANGUAGES } from "../../src/i18n/languages";
+import { TranslateAllButton } from "../../src/components/admin/TranslateAll";
 
 // Backend (Node.js) and frontend (React) plugins with the same name are one plugin.
 function mergePlugins(backend, saved) {
@@ -37,6 +38,9 @@ function mergePlugins(backend, saved) {
 export default function AdminPluginsPage() {
   const { t } = useLanguage("admin");
   const { name } = useParams();
+  // ?edit=<plugin>: that plugin's settings open (the store's admin-only "Edit" links)
+  const [params] = useSearchParams();
+  const editName = params.get("edit");
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
 
@@ -73,22 +77,27 @@ export default function AdminPluginsPage() {
       <PageHeader title={t("layout.nav.plugins")} description={t("plugins.intro")} />
       <div className="space-y-4">
         {plugins.length === 0 && <div className="card"><EmptyState icon={Puzzle} title={t("plugins.none")} message={t("plugins.noneText")} /></div>}
-        {plugins.map((plugin) => <PluginCard key={plugin.name} plugin={plugin} onSaved={load} />)}
+        {plugins.map((plugin) => <PluginCard key={plugin.name} plugin={plugin} onSaved={load} startOpen={plugin.name === editName} />)}
         <DeveloperGuide events={data.events || []} hooks={data.hooks || []} />
       </div>
     </div>
   );
 }
 
-function PluginCard({ plugin, onSaved }) {
+function PluginCard({ plugin, onSaved, startOpen = false }) {
   const { t } = useLanguage("admin");
   const toast = useToast();
   const site = useSiteSettings();
   const [enabled, setEnabled] = useState(plugin.enabled);
   const [config, setConfig] = useState(plugin.config);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen && plugin.settings.length > 0);
   const [busy, setBusy] = useState(false);
+  const cardRef = useRef(null);
   useEffect(() => { setEnabled(plugin.enabled); setConfig(plugin.config); }, [plugin]);
+  // Opened from a link (?edit=<name>): bring it into view
+  useEffect(() => {
+    if (startOpen) cardRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [startOpen]);
 
   async function save(patch) {
     setBusy(true);
@@ -107,7 +116,7 @@ function PluginCard({ plugin, onSaved }) {
 
   const slots = Object.keys(plugin.frontend?.slots || {});
   return (
-    <section className="card overflow-hidden">
+    <section ref={cardRef} className={`card scroll-mt-24 overflow-hidden ${startOpen ? "ring-2 ring-primary-300" : ""}`}>
       <div className="flex flex-wrap items-start gap-4 p-5">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary-600"><Puzzle className="h-5 w-5" aria-hidden="true" /></span>
         <div className="min-w-0 flex-1">
@@ -171,11 +180,12 @@ function PluginCard({ plugin, onSaved }) {
   );
 }
 
-// Text per language: { en, ar, … }
+// Text per language: { en, ar, … }, with "Translate into all languages" from the language shown
 function LocalizedInput({ field, value, onChange }) {
   const [lang, setLang] = useState("en");
   const current = value && typeof value === "object" ? value : { en: typeof value === "string" ? value : "" };
   const Tag = field.multiline ? "textarea" : "input";
+  const translated = (result) => onChange({ ...current, ...Object.fromEntries(Object.entries(result).map(([code, values]) => [code, values.text])) });
   return (
     <div className="sm:col-span-2">
       <Field label={field.label} hint={field.help}>
@@ -195,6 +205,7 @@ function LocalizedInput({ field, value, onChange }) {
           className="input"
         />
       </Field>
+      <TranslateAllButton className="mt-2" from={lang} texts={{ text: current[lang] || "" }} onDone={translated} />
     </div>
   );
 }

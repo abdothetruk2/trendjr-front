@@ -146,7 +146,7 @@ export default function AdminProductsPage() {
         <FilterSelect label={t("products.stock")} value={filters.stock} onChange={setFilter("stock")}
           options={[{ value: "in", label: t("status.stock.in") }, { value: "low", label: t("products.lowRange", { max: LOW_STOCK }) }, { value: "out", label: t("status.stock.out") }, { value: "untracked", label: t("status.stock.untracked") }]} />
         <FilterSelect label={t("products.show")} value={filters.flag} onChange={setFilter("flag")}
-          options={[{ value: "featured", label: t("productPage.featured") }, { value: "best_seller", label: t("productPage.bestSeller") }, { value: "flash", label: t("productForm.flash") }, { value: "discounted", label: t("products.discounted") }]} />
+          options={[{ value: "featured", label: t("productPage.featured") }, { value: "best_seller", label: t("productPage.bestSeller") }, { value: "flash", label: t("productForm.flash") }, { value: "bogo", label: t("productForm.bogo") }, { value: "discounted", label: t("products.discounted") }]} />
         <FilterSelect label={t("categories.translations")} value={filters.translation} onChange={setFilter("translation")}
           options={[{ value: "missing", label: t("products.missingAny") }, { value: "missing-de", label: t("products.missingDe") }, { value: "missing-ar", label: t("products.missingAr") }, { value: "missing-fr", label: t("products.missingFr") }, { value: "missing-es", label: t("products.missingEs") }, { value: "complete", label: t("products.translationsComplete") }]} />
         <FilterSelect label={t("products.sort")} value={filters.sort} onChange={(v) => update({ sort: v, page: null })} options={SORT_OPTIONS.map((value) => ({ value, label: t(`products.sorts.${value}`) }))} allLabel={null} />
@@ -212,6 +212,7 @@ export default function AdminProductsPage() {
                                 {product.featured && <span className="inline-flex items-center gap-0.5 font-semibold text-amber-600"><Star className="h-3 w-3 fill-current" aria-hidden="true" />{t("productPage.featured")}</span>}
                                 {product.best_seller && <span className="inline-flex items-center gap-0.5 font-semibold text-orange-600"><TrendingUp className="h-3 w-3" aria-hidden="true" />{t("productPage.bestSeller")}</span>}
                                 {product.flash_sale && <span className="inline-flex items-center gap-0.5 font-semibold text-amber-600"><Zap className="h-3 w-3 fill-current" aria-hidden="true" />{t("product.flash")}</span>}
+                                {product.bogo === true && <span className="font-semibold text-primary-700" dir="ltr">1+1</span>}
                               </p>
                             </div>
                           </div>
@@ -303,7 +304,7 @@ export default function AdminProductsPage() {
   );
 }
 
-const ACTIONS = ["activate", "deactivate", "feature", "unfeature", "bestSellerOn", "bestSellerOff", "flashOn", "flashOff", "setCategory", "setStock", "priceChange", "saleStart", "saleEnd", "delete"];
+const ACTIONS = ["activate", "deactivate", "feature", "unfeature", "bestSellerOn", "bestSellerOff", "flashOn", "flashOff", "bogoOn", "bogoOff", "setCategory", "setStock", "priceChange", "saleStart", "saleEnd", "translateMissing", "seoFill", "delete"];
 const NEEDS_NUMBER = { setStock: { min: 0, max: 1000000, step: 1, def: 10 }, priceChange: { min: -90, max: 500, step: 1, def: 10 }, saleStart: { min: 1, max: 90, step: 1, def: 20 } };
 
 // Sticky bar with the bulk actions for the selected products
@@ -323,7 +324,7 @@ function BulkBar({ count, ids, query, categories, onClear, onDone }) {
 
   async function apply() {
     if (!action) return;
-    const risky = ["delete", "priceChange", "saleStart", "saleEnd", "setCategory", "setStock"].includes(action);
+    const risky = ["delete", "priceChange", "saleStart", "saleEnd", "setCategory", "setStock", "translateMissing", "seoFill"].includes(action);
     if (risky) {
       const ok = await confirm({
         title: t(`bulk.actions.${action}`),
@@ -338,8 +339,14 @@ function BulkBar({ count, ids, query, categories, onClear, onDone }) {
       const body = { action, ...(ids ? { ids } : { query }) };
       if (number) body.value = Number(value);
       if (action === "setCategory") body.value = value;
-      const res = await api.post("/api/admin/products/bulk", body, { timeout: 120000 });
-      toast.success(t("bulk.done", { count: res.data.modified }));
+      // Translating many products can take minutes; other actions are one database write
+      const long = action === "translateMissing" || action === "seoFill";
+      const res = await api.post("/api/admin/products/bulk", body, { timeout: long ? 600000 : 120000 });
+      if (long && typeof res.data.filled === "number") {
+        toast.success(t("bulk.localizeDone", { count: res.data.modified, products: res.data.modified, fields: res.data.filled }));
+      } else {
+        toast.success(t("bulk.done", { count: res.data.modified }));
+      }
       setAction("");
       onDone();
     } catch (err) {

@@ -21,7 +21,7 @@
  },
  "header": {
   "openMenu": "Menü öffnen",
-  "homeLink": "trend gr Startseite",
+  "homeLink": "trend-gr Startseite",
   "tagline": "Direkt-Marktplatz",
   "searchPlaceholder": "Gadgets, Beauty, Schmuck, Angebote suchen...",
   "searchLabel": "Produkte suchen",
@@ -48,13 +48,13 @@
   "coupon": "Gutschein",
   "code": "Code: {{code}}",
   "freeShipping": "Kostenloser Versand",
-  "onAllOrders": "auf alle Bestellungen ›",
+  "onAllOrders": "für Bestellungen über {{amount}} ›",
   "buyerProtected": "Käuferschutz",
   "cashOnDelivery": "Zahlung bei Lieferung",
   "help": "Hilfe",
   "trackOrder": "Bestellung verfolgen",
   "helpCenter": "Hilfecenter",
-  "sell": "Auf trend gr verkaufen"
+  "sell": "Auf trend-gr verkaufen"
  },
  "footer": {
   "allProducts": "Alle Produkte",
@@ -69,14 +69,14 @@
   "newsletterDone": "Danke! Du bist jetzt auf der Liste.",
   "newsletterLabel": "Wöchentliche Neuheiten & exklusive Codes erhalten",
   "join": "Anmelden",
-  "aboutUs": "Über trend gr",
+  "aboutUs": "Über trend-gr",
   "contactUs": "Kontakt",
   "createAccount": "Konto erstellen",
-  "about": "trend gr bietet dir angesagte Gadgets, Beauty-Tools, Schmuck, Accessoires und Wohn-Essentials zu klaren Preisen – mit kostenlosem Versand und Zahlung bei Lieferung.",
+  "about": "trend-gr bietet dir angesagte Gadgets, Beauty-Tools, Schmuck, Accessoires und Wohn-Essentials zu klaren Preisen – mit kostenlosem Versand und Zahlung bei Lieferung.",
   "shop": "Shop",
   "customerCare": "Kundenservice",
   "companyAccount": "Unternehmen & Konto",
-  "copyright": "© {{year}} trend gr Commerce. Alle Rechte vorbehalten.",
+  "copyright": "© {{year}} trend-gr Commerce. Alle Rechte vorbehalten.",
   "paymentDelivery": "Zahlung und Lieferung",
   "cod": "Zahlung bei Lieferung",
   "freeShipping": "Kostenloser Versand",
@@ -97,7 +97,7 @@
   "helpFaq": "Hilfe & FAQ",
   "title": "Menü",
   "close": "Menü schließen",
-  "welcome": "Willkommen bei trend gr",
+  "welcome": "Willkommen bei trend-gr",
   "welcomeText": "Melde dich an, um deine Bestellungen zu verfolgen und Favoriten zu speichern.",
   "browse": "Entdecken",
   "yourAccount": "Dein Konto"
@@ -175,11 +175,11 @@
   "viewDetails": "Alle Details ansehen"
  },
  "seo": {
-  "defaultTitle": "trend gr | Online direkt einkaufen: Technik, Mode & Wohnen",
-  "defaultDescription": "Angesagte Gadgets, Beauty-Tools, Schmuck, Accessoires und Wohn-Essentials bei trend gr. Klare Preise, kostenloser Versand und Zahlung bei Lieferung."
+  "defaultTitle": "trend-gr | Online direkt einkaufen: Technik, Mode & Wohnen",
+  "defaultDescription": "Angesagte Gadgets, Beauty-Tools, Schmuck, Accessoires und Wohn-Essentials bei trend-gr. Klare Preise, kostenloser Versand und Zahlung bei Lieferung."
  },
  "hero": {
-  "srTitle": "trend gr: die neuesten Trendprodukte an einem Ort",
+  "srTitle": "trend-gr: die neuesten Trendprodukte an einem Ort",
   "badge": "Die neuesten Trendprodukte",
   "subtitle": "Alles Neue und Besondere an einem Ort",
   "shopNow": "Jetzt shoppen",
@@ -205,25 +205,11 @@
   }
  },
  "trust": {
-  "eyebrow": "Warum trend gr?",
-  "title": "Von der Fabrik bis zu deiner Tür – volle Transparenz",
-  "text": "Weltweite Lieferung in durchschnittlich 7–21 Tagen mit Sendungsverfolgung von Anfang bis Ende.",
-  "delivery": {
-   "title": "Kostenlose Lieferung weltweit",
-   "text": "Jede Bestellung wird kostenlos versendet – ohne Mindestbestellwert und mit Live-Sendungsverfolgung."
-  },
-  "qc": {
-   "title": "Qualitätskontrolle vor dem Versand",
-   "text": "Die Artikel stammen direkt aus geprüften Werkstätten und werden vor dem Verlassen des Lagers kontrolliert."
-  },
-  "protection": {
-   "title": "100 % Käuferschutz",
-   "text": "Verschlüsselter Checkout und unkomplizierte Erstattung, wenn eine Bestellung beschädigt oder gar nicht ankommt."
-  },
-  "support": {
-   "title": "Schneller Kundenservice",
-   "text": "Echte Menschen helfen dir jederzeit bei Sendungsverfolgung, Größen oder Rücksendungen."
-  }
+  "label": "Darum bei uns",
+  "shipping": "Kostenloser Versand über {{amount}}",
+  "returns": "14 Tage Widerrufsrecht",
+  "payment": "Sichere Zahlung",
+  "support": "Kundenservice"
  },
  "loader": {
   "tagline": "ENTDECKE DEINEN NÄCHSTEN TREND",
@@ -236,7 +222,7 @@
  },
  "grid": {
   "tabs": {
-   "all": "Alle entdecken",
+   "all": "Alle",
    "popular": "Bestseller",
    "newest": "Neuheiten",
    "rating": "Top bewertet"
@@ -368,12 +354,8 @@
   "added": "In den Warenkorb gelegt",
   "viewCart": "Zum Warenkorb"
  },
- "gift": {
-  "toggle": "Das ist ein Geschenk",
-  "toggleHint": "Ohne Aufpreis – unser Packteam sieht den Hinweis beim Verpacken.",
-  "toggleNamed": "{{name}} ist ein Geschenk",
-  "badge": "Geschenk",
-  "addedToCart": "Als Geschenk in den Warenkorb gelegt"
+ "announcement": {
+  "edit": "Diese Meldung bearbeiten"
  },
  "account": {
   "emailInvalid": "Gib eine gültige E-Mail-Adresse ein.",
@@ -414,14 +396,17 @@
   "country": "Land"
  },
  "home": {
-  "eyebrow": "Nur für dich",
-  "title": "Produkte entdecken"
+  "bestSellers": "Bestseller",
+  "newArrivals": "Neu eingetroffen",
+  "latest": "Neueste Produkte",
+  "viewAll": "Alle ansehen",
+  "previous": "Zurück",
+  "next": "Weiter"
  },
  "shop": {
   "title": "Alle Produkte",
-  "eyebrow": "Entdecke etwas Gutes",
   "text": "Stöbere in unserer Auswahl an Alltagshelfern, Trendfunden und Produkten, die bleiben.",
-  "metaDescription": "Alle Produkte von trend gr: Gadgets, Beauty-Tools, Schmuck, Accessoires und Wohn-Essentials mit kostenlosem Versand und Zahlung bei Lieferung."
+  "metaDescription": "Alle Produkte von trend-gr: Gadgets, Beauty-Tools, Schmuck, Accessoires und Wohn-Essentials mit kostenlosem Versand und Zahlung bei Lieferung."
  },
  "categoryPage": {
   "notFound": "Kategorie nicht gefunden",
@@ -429,7 +414,7 @@
   "notFoundText": "Sie wurde vielleicht entfernt oder der Link ist falsch.",
   "browseAll": "Alle Produkte ansehen",
   "eyebrow": "Kollektion entdecken",
-  "metaDescription": "{{name}} bei trend gr kaufen: klare Preise, kostenloser Versand und Zahlung bei Lieferung."
+  "metaDescription": "{{name}} bei trend-gr kaufen: klare Preise, kostenloser Versand und Zahlung bei Lieferung."
  },
  "search": {
   "metaTitle": "Suche: {{q}}",
@@ -494,7 +479,7 @@
    "title": "Versand & Lieferung",
    "cost": {
     "q": "Was kostet der Versand?",
-    "a": "Der Versand ist bei jeder Bestellung kostenlos – ohne Mindestbestellwert."
+    "a": "Der Versand ist für Bestellungen über 49 € kostenlos. Bei kleineren Bestellungen siehst du die Versandkosten an der Kasse."
    },
    "time": {
     "q": "Wie lange dauert die Lieferung?",
@@ -570,7 +555,7 @@
    "product": "Frage zum Produkt",
    "shipping": "Versand und Lieferung",
    "returns": "Rücksendungen und Erstattungen",
-   "selling": "Auf trend gr verkaufen",
+   "selling": "Auf trend-gr verkaufen",
    "other": "Sonstiges"
   }
  },
@@ -664,7 +649,7 @@
   "couponHint": "Gutscheine kannst du an der Kasse einlösen.",
   "proceed": "Zur Kasse",
   "protection": "Käuferschutz für berechtigte Bestellungen",
-  "freeShipping": "Kostenloser Versand auf alle Bestellungen"
+  "freeShipping": "Kostenloser Versand für Bestellungen über 49 €"
  },
  "checkout": {
   "title": "Kasse",
@@ -861,7 +846,8 @@
   "payRetryText": "Deine Bestellung ist weiterhin reserviert. Du kannst jetzt bezahlen oder unten eine andere Zahlungsart wählen.",
   "processing": "Deine Zahlung wird bearbeitet (bei SEPA-Lastschrift oder Überweisung kann das einige Tage dauern). Wir aktualisieren deine Bestellung, sobald sie bestätigt ist.",
   "withdrawalReceived": "Deine Widerrufserklärung zu dieser Bestellung ist am {{date}} eingegangen.",
-  "withdrawHint": "Anders entschieden? Als Verbraucher kannst du den Vertrag innerhalb von 14 Tagen nach Erhalt der Ware widerrufen."
+  "withdrawHint": "Anders entschieden? Als Verbraucher kannst du den Vertrag innerhalb von 14 Tagen nach Erhalt der Ware widerrufen.",
+  "freeGift": "Gratis-Geschenk"
  },
  "app": {
   "loadingPage": "Seite wird geladen…",
@@ -977,5 +963,18 @@
   "checkoutApplied": "Willkommensgutschein automatisch abgezogen: du sparst {{amount}}",
   "checkoutMissing": "Dein Willkommensgutschein gilt ab {{minOrder}}: Es fehlen noch {{amount}}.",
   "useAgain": "Meinen Willkommensgutschein verwenden"
+ },
+ "promoGift": {
+  "title": "Über {{amount}} Bestellwert: ein Geschenk dazu",
+  "text": "Dein Geschenk legen wir dem Paket bei, sobald deine Bestellung abgeschlossen ist – du musst nichts in den Warenkorb legen."
+ },
+ "bogo": {
+  "title": "1+1 gratis",
+  "text": "Kauf ein Produkt und erhalte ein Produkt geschenkt"
+ },
+ "teaser": {
+  "title": "Bald neu: trend-gr mit tausenden Produkten zu Top-Preisen",
+  "text": "Freue dich auf tausende Trendprodukte, starke Deals und Dauerniedrigpreise – trag dich ein, dann sagen wir dir zuerst Bescheid.",
+  "cta": "Benachrichtige mich"
  }
 }

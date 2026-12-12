@@ -43,14 +43,13 @@ import {
 } from "../src/utils/product";
 import { useCart } from "../src/context/CartContext";
 import { useWishlist } from "../src/context/WishlistContext";
-import GiftToggle from "../src/components/GiftToggle";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta, toMetaDescription } from "../src/i18n/seo";
 import { currentLocale } from "../src/i18n";
 import { formatNumber } from "../src/utils/format";
 import { WhatsAppIcon, FacebookIcon } from "../src/components/BrandIcons";
 
-const STORE_NAME = "trend gr";
+const STORE_NAME = "trend-gr";
 const LOW_STOCK = 5;
 // Delivery promise (days), from Admin > Appearance > Products (default 7–21)
 function useDeliveryDays() {
@@ -137,6 +136,8 @@ function ProductDetails({ product }) {
   const rewardPoints = toNumber(product.reward_points);
   const wishlist = useWishlist();
   const saved = wishlist.has(product.id);
+  // One quantity for "Add to cart" (under the stock line) and "Buy now" (in the buy box)
+  const [quantity, setQuantity] = useState(1);
 
   // Title and description for the browser tab and search engines, in the visitor's
   // language: the product's own SEO texts when the admin filled them in for this language
@@ -220,11 +221,11 @@ function ProductDetails({ product }) {
           </div>
 
           <div className="min-w-0 md:col-start-2">
-            <ProductHeadline product={product} view={view} rewardPoints={rewardPoints} />
+            <ProductHeadline product={product} view={view} rewardPoints={rewardPoints} quantity={quantity} setQuantity={setQuantity} />
           </div>
 
           <div className="min-w-0 md:col-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:sticky xl:top-24">
-            <BuyBox product={product} view={view} saved={saved} onToggleSaved={() => wishlist.toggle(product)} />
+            <BuyBox product={product} view={view} quantity={quantity} saved={saved} onToggleSaved={() => wishlist.toggle(product)} />
           </div>
 
           <div className="min-w-0 md:col-start-2 xl:row-start-2">
@@ -283,11 +284,14 @@ function StockStatus({ view }) {
   );
 }
 
-// Brand, title, rating, price and stock
-function ProductHeadline({ product, view, rewardPoints }) {
-  const { title, price, oldPrice, discount, rating, reviews, sold, brand } = view;
+// Brand, title, rating, price and stock, then quantity and "Add to cart" right under the
+// stock line
+function ProductHeadline({ product, view, rewardPoints, quantity, setQuantity }) {
+  const { title, price, oldPrice, discount, rating, reviews, sold, brand, inStock } = view;
   const { t } = useLanguage();
   const opts = useSiteSettings().settings.product;
+  const { addItem } = useCart();
+  const maxQuantity = Math.max(1, view.maxQuantity);
 
   return (
     <div className="min-w-0">
@@ -349,6 +353,40 @@ function ProductHeadline({ product, view, rewardPoints }) {
           <div className="mt-3 empty:hidden">
             <StockStatus view={view} />
           </div>
+        )}
+        <div className="mt-4 flex items-stretch gap-2.5">
+          <div className="inline-flex shrink-0 items-center overflow-hidden rounded-2xl border border-slate-200 bg-white" role="group" aria-label={t("product.quantity")}>
+            <button
+              type="button"
+              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              disabled={quantity <= 1 || !inStock}
+              aria-label={t("product.decrease")}
+              className="grid h-full w-10 place-items-center text-slate-500 hover:text-primary-500 disabled:opacity-40"
+            >
+              <Minus size={16} aria-hidden="true" />
+            </button>
+            <strong className="grid h-full min-w-10 place-items-center border-x border-slate-200 px-2 text-secondary" aria-live="polite">
+              {quantity}
+            </strong>
+            <button
+              type="button"
+              onClick={() => setQuantity((q) => Math.min(maxQuantity, q + 1))}
+              disabled={quantity >= maxQuantity || !inStock}
+              aria-label={t("product.increase")}
+              className="grid h-full w-10 place-items-center text-slate-500 hover:text-primary-500 disabled:opacity-40"
+            >
+              <Plus size={16} aria-hidden="true" />
+            </button>
+          </div>
+          <button type="button" onClick={() => addItem(product, quantity)} disabled={!inStock} className="btn-primary min-w-0 flex-1 rounded-2xl py-3.5 text-base">
+            <ShoppingBag size={19} aria-hidden="true" /> {inStock ? t("product.addToCart") : t("product.outOfStock")}
+          </button>
+        </div>
+        {quantity > 1 && (
+          <p className="mt-2 flex justify-between text-sm text-slate-500">
+            <span>{t("productPage.total")}</span>
+            <strong className="text-secondary">{formatPrice(price * quantity)}</strong>
+          </p>
         )}
         {opts.pageShowRewards && rewardPoints > 0 && (
           <p className="mt-3 flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">
@@ -438,14 +476,11 @@ function ProductMore({ category, summary, highlights }) {
   );
 }
 
-function BuyBox({ product, view, saved, onToggleSaved }) {
-  const { title, price, inStock } = view;
+function BuyBox({ product, view, quantity, saved, onToggleSaved }) {
+  const { inStock, title } = view;
   const opts = useSiteSettings().settings.product;
-  const [quantity, setQuantity] = useState(1);
-  const [isGift, setIsGift] = useState(false); // "This is a gift", for every product (off by default)
   const { addItem } = useCart();
   const navigate = useNavigate();
-  const maxQuantity = Math.max(1, view.maxQuantity);
   const { t } = useLanguage();
 
   return (
@@ -464,48 +499,10 @@ function BuyBox({ product, view, saved, onToggleSaved }) {
         </div>
 
         <div className="space-y-4 p-4">
-          <div className="flex items-center justify-between gap-3">
-            <span id="qty-label" className="text-sm font-bold text-secondary">{t("product.quantity")}</span>
-            <div className="inline-flex items-center overflow-hidden rounded-xl border border-slate-200 bg-white" role="group" aria-labelledby="qty-label">
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                disabled={quantity <= 1}
-                aria-label={t("product.decrease")}
-                className="grid h-10 w-10 place-items-center text-slate-500 hover:text-primary-500 disabled:opacity-40"
-              >
-                <Minus size={16} aria-hidden="true" />
-              </button>
-              <strong className="min-w-10 border-x border-slate-200 px-3 py-2 text-center text-secondary" aria-live="polite">
-                {quantity}
-              </strong>
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => Math.min(maxQuantity, q + 1))}
-                disabled={quantity >= maxQuantity}
-                aria-label={t("product.increase")}
-                className="grid h-10 w-10 place-items-center text-slate-500 hover:text-primary-500 disabled:opacity-40"
-              >
-                <Plus size={16} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-          {quantity > 1 && (
-            <p className="flex justify-between text-sm text-slate-500">
-              <span>{t("productPage.total")}</span>
-              <strong className="text-secondary">{formatPrice(price * quantity)}</strong>
-            </p>
-          )}
-
-          <GiftToggle checked={isGift} onChange={setIsGift} disabled={!inStock} />
-
           <div className="grid gap-2.5">
-            <button type="button" onClick={() => addItem(product, quantity, isGift)} disabled={!inStock} className="btn-primary rounded-2xl py-3.5 text-base">
-              <ShoppingBag size={19} aria-hidden="true" /> {inStock ? t("product.addToCart") : t("product.outOfStock")}
-            </button>
             <button
               type="button"
-              onClick={() => { if (addItem(product, quantity, isGift)) navigate("/cart"); }}
+              onClick={() => { if (addItem(product, quantity)) navigate("/cart"); }}
               disabled={!inStock}
               className="btn-secondary rounded-2xl py-3.5 text-base"
             >
@@ -745,7 +742,7 @@ function RelatedProducts({ product, categorySlug }) {
           {t("productPage.viewAll")}
         </Link>
       </div>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4">
         {loading
           ? Array.from({ length: 4 }, (_, i) => <ProductCardSkeleton key={i} />)
           : items.map((item) => <ProductCard key={item.id} product={item} />)}

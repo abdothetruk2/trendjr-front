@@ -160,7 +160,7 @@ export default function Footer() {
             )}
             {(branding.showName || !branding.logo) && (
               <div className="text-xl font-extrabold text-white">
-                {branding.siteName?.trim() || <>Trend<span className="text-primary-400">Jr</span></>}
+                {branding.siteName?.trim() || 'trend-gr'}
               </div>
             )}
           </Link>

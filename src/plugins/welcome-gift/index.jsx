@@ -308,9 +308,9 @@ function WelcomeGift({ config }) {
           title={giftText('reopen')}
           data-print-hide
           style={{ background: accent, color: onAccent }}
-          className={`fixed left-4 z-[45] grid h-14 w-14 place-items-center rounded-full shadow-[0_12px_28px_-6px_rgb(78_13_108/0.55),0_4px_10px_-2px_rgb(78_13_108/0.35)] ring-4 ring-white transition-[scale,box-shadow] duration-200 hover:scale-105 hover:shadow-[0_16px_32px_-6px_rgb(78_13_108/0.6),0_5px_12px_-2px_rgb(78_13_108/0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary motion-safe:animate-[gift-pop_0.5s_cubic-bezier(0.2,0.8,0.3,1)_both] ${raised ? 'bottom-36 sm:bottom-24' : 'bottom-20 sm:bottom-6'}`}
+          className={`fixed left-4 z-[45] grid h-12 w-12 place-items-center rounded-full shadow-[0_12px_28px_-6px_rgb(78_13_108/0.55),0_4px_10px_-2px_rgb(78_13_108/0.35)] ring-4 ring-white transition-[scale,box-shadow] duration-200 hover:scale-105 hover:shadow-[0_16px_32px_-6px_rgb(78_13_108/0.6),0_5px_12px_-2px_rgb(78_13_108/0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary motion-safe:animate-[gift-pop_0.5s_cubic-bezier(0.2,0.8,0.3,1)_both] sm:h-14 sm:w-14 ${raised ? 'bottom-36 sm:bottom-24' : 'bottom-20 sm:bottom-6'}`}
         >
-          <Gift className="h-6 w-6 drop-shadow-[0_1.5px_2px_rgb(0_0_0/0.3)] motion-safe:animate-[gift-wiggle_1s_ease-in-out_0.7s_2]" aria-hidden="true" />
+          <Gift className="h-5 w-5 drop-shadow-[0_1.5px_2px_rgb(0_0_0/0.3)] motion-safe:animate-[gift-wiggle_1s_ease-in-out_0.7s_2] sm:h-6 sm:w-6" aria-hidden="true" />
           <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full bg-sale ring-2 ring-white" aria-hidden="true" />
         </button>
       )}
@@ -347,7 +347,7 @@ export default definePlugin({
   title: 'Gift card (welcome popup)',
   description: 'A popup with coupon tickets to collect, a countdown and a row of deals. Set it up under Admin > Gift card: coupons, deals, who sees it, where, when and how often.',
   version: '2.0.0',
-  author: 'trend gr',
+  author: 'trend-gr',
   enabledByDefault: false,
   // The settings and rules are edited on the plugin's own page (Admin > Gift card); their
   // defaults are in rules.js (normalizeConfig), read by both the popup and that page.
