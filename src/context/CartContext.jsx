@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { getProductView } from '../utils/product';
 
 const CartContext = createContext(null);
-const KEY = 'trendjr_cart';
+const KEY = 'trendgr_cart';
 const MAX_QTY = 10; // per line, when the product's stock isn't tracked
 
 // A line's `key` is its product id. Gift fields saved by an older version (the removed

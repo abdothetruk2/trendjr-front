@@ -6,36 +6,56 @@ import { Flag } from '../LanguageSwitcher';
 import { LANGUAGES } from '../../i18n/languages';
 import useLanguage from '../../i18n/useLanguage';
 
-// Multilingual fields ({ en, de, ar }) for products and categories.
+// Multilingual fields ({ en, de, ar, fr, es }) for products and categories.
 //
 //   fields:   [{ key, label, multiline, maxLength, required, placeholder, hint }]
-//   values:   { [key]: { en, de, ar } }
+//   values:   { [key]: { en, de, ar, fr, es } }
 //   onChange(key, lang, value)
 //   drafts:   Set of "key.lang" filled by AI and not reviewed yet
 //   onDrafts(nextSet)
 //   sourceVersion, sourceLang: text set from outside (e.g. "Fill from a product page"): each
-//             new version shows that language's tab, and English text is auto-translated
+//             new version shows that language's tab, and the text is auto-translated
 //             like typed text
 //
-// Each language has its own tab with a "missing" indicator. Machine translation (Claude,
-// or a free service when no API key is set) only fills EMPTY fields (existing translations
-// are never overwritten) and marks them as drafts until the admin edits them or marks them
-// as reviewed. With "Auto-translate" on, it runs by itself shortly after the English text
-// changes, and refreshes drafts whose English source changed.
+// Each language has its own tab with a "missing" indicator. A product may be written in
+// Arabic first: every field is translated FROM the first language that has text
+// (English, else Arabic, else the first filled language) into the empty languages.
+// Machine translation (Claude, DeepL, or a free service when no API key is set) only
+// fills EMPTY fields (existing translations are never overwritten) and marks them as
+// drafts until the admin edits them or marks them as reviewed. With "Auto-translate"
+// on, it runs by itself shortly after the source text changes, and refreshes drafts
+// whose source changed.
 
 export const LANGS = LANGUAGES.map((l) => l.code);
+// A field is translated from the first of these languages that has text
+const SOURCE_PRIORITY = ['en', 'ar'];
+const SOURCE_ORDER = [...SOURCE_PRIORITY, ...LANGS.filter((code) => !SOURCE_PRIORITY.includes(code))];
 export const emptyLocalized = () => Object.fromEntries(LANGS.map((code) => [code, '']));
 export const toLocalized = (value) => Object.fromEntries(LANGS.map((code) => [
   code,
   typeof value === 'string' ? (code === 'en' ? value : '') : value?.[code] || '',
 ]));
 
-// "name.de" style keys of the required-in-English fields that are empty in a language
-export function missingTranslations(fields, values, lang) {
-  return fields.filter((f) => (f.translate !== false) && values[f.key]?.en?.trim() && !values[f.key]?.[lang]?.trim()).map((f) => f.key);
+// The language a field is translated from: English when written, else Arabic, else the
+// first language with text (a product may be written in Arabic first). Null when empty.
+export function fieldSource(values, key) {
+  const entry = values?.[key];
+  if (!entry || typeof entry !== 'object') return null;
+  return SOURCE_ORDER.find((lang) => typeof entry[lang] === 'string' && entry[lang].trim()) || null;
 }
 
-export const AUTO_KEY = 'trendjr_autotranslate'; // "off" when the admin turned auto-translate off
+// "name.de" style keys of the fields that are empty in a language while another
+// language already has the text (i.e. what translating would fill in)
+export function missingTranslations(fields, values, lang) {
+  return fields.filter((f) => {
+    if (f.translate === false) return false;
+    if (values[f.key]?.[lang]?.trim()) return false;
+    const from = fieldSource(values, f.key);
+    return Boolean(from) && from !== lang;
+  }).map((f) => f.key);
+}
+
+export const AUTO_KEY = 'trendgr_autotranslate'; // "off" when the admin turned auto-translate off
 
 // Is translation available on the server, and which service? (asked once per page load)
 let aiStatus = null;
@@ -65,29 +85,41 @@ export default function TranslationEditor({ fields, values, onChange, drafts, on
   const [active, setActive] = useState('en');
   const [translating, setTranslating] = useState(false);
   const [auto, setAuto] = useState(() => localStorage.getItem(AUTO_KEY) !== 'off');
-  const [enEdits, setEnEdits] = useState(0); // bumps on every English edit
+  const [edits, setEdits] = useState(0); // bumps on every edit, in any language
   const [autoError, setAutoError] = useState('');
   // Latest props for the async translation (the admin may keep typing meanwhile)
   const valuesRef = useRef(values);
   const draftsRef = useRef(drafts);
   valuesRef.current = values;
   draftsRef.current = drafts;
-  const sourceRef = useRef({}); // "name.de" -> the English text that draft was made from
+  const sourceRef = useRef({}); // "name.de" -> the source text that draft was made from
   const busyRef = useRef(false);
   const againRef = useRef(false);
+  const pickedTabRef = useRef(false); // an existing text already chose the open tab, once
 
   const missing = Object.fromEntries(LANGS.map((lang) => [
     lang,
-    lang === 'en'
-      ? fields.filter((f) => f.required && !values[f.key]?.en?.trim()).map((f) => f.key)
+    lang === 'en' || lang === 'ar'
+      ? [
+        // Required but unwritten in every source language
+        ...fields.filter((f) => f.required && !fieldSource(values, f.key)).map((f) => f.key),
+        ...missingTranslations(fields, values, lang),
+      ]
       : missingTranslations(fields, values, lang),
   ]));
   const draftsIn = (lang) => [...drafts].filter((d) => d.endsWith(`.${lang}`)).length;
-  const totalMissing = LANGS.filter((code) => code !== 'en').reduce((sum, code) => sum + missing[code].length, 0);
+  const totalMissing = LANGS.reduce((sum, code) => sum + missing[code].length, 0);
+
+  // An existing product written in another language first opens on that language
+  if (!pickedTabRef.current && fields.some((f) => fieldSource(values, f.key))) {
+    pickedTabRef.current = true;
+    const first = fields.map((f) => fieldSource(values, f.key)).find(Boolean);
+    if (first && first !== active) setActive(first);
+  }
 
   function edit(key, lang, value) {
     onChange(key, lang, value);
-    if (lang === 'en') setEnEdits((n) => n + 1);
+    setEdits((n) => n + 1);
     const id = `${key}.${lang}`;
     if (drafts.has(id)) {
       const next = new Set(drafts);
@@ -107,25 +139,31 @@ export default function TranslationEditor({ fields, values, onChange, drafts, on
     localStorage.setItem(AUTO_KEY, next ? 'on' : 'off');
   }
 
-  // Fields to translate per language: empty ones, and unreviewed drafts whose English changed
+  // Fields to translate per language: empty ones, and unreviewed drafts whose source
+  // text changed. Each field is translated from its own source language (English when
+  // written, else Arabic, else the first filled language).
   function pendingJobs() {
     const current = valuesRef.current;
-    const jobs = {};
-    for (const lang of LANGS.filter((code) => code !== 'en')) {
-      for (const field of fields) {
-        const english = field.translate !== false && current[field.key]?.en?.trim();
-        if (!english) continue;
+    const jobs = {}; // lang -> [{ key, from }]
+    for (const field of fields) {
+      if (field.translate === false) continue;
+      const from = fieldSource(current, field.key);
+      if (!from) continue;
+      const source = String(current[field.key][from]).trim();
+      for (const lang of LANGS) {
+        if (lang === from) continue;
         const id = `${field.key}.${lang}`;
         const empty = !current[field.key]?.[lang]?.trim();
-        const stale = draftsRef.current.has(id) && sourceRef.current[id] !== undefined && sourceRef.current[id] !== english;
-        if (empty || stale) (jobs[lang] ||= []).push(field.key);
+        const stale = draftsRef.current.has(id) && sourceRef.current[id] !== undefined && sourceRef.current[id] !== source;
+        if (empty || stale) (jobs[lang] ||= []).push({ key: field.key, from });
       }
     }
     return jobs;
   }
 
-  // Fill the empty fields of the other languages from the English text (never
+  // Fill the empty fields of the other languages from each field's source text (never
   // overwrites the admin's own text). isAuto: started by typing, so it stays quiet.
+  // The API translates from a single language per call, so one request runs per source.
   async function translateMissing(isAuto = false) {
     if (busyRef.current) {
       againRef.current = true; // run once more when this one is done
@@ -137,17 +175,26 @@ export default function TranslationEditor({ fields, values, onChange, drafts, on
       if (!isAuto) toast.info(t('translate.nothingMissing'));
       return;
     }
-    const keys = [...new Set(langs.flatMap((lang) => jobs[lang]))];
-    const source = Object.fromEntries(keys.map((key) => [key, valuesRef.current[key].en.trim()]));
+    const bySource = new Map(); // from -> [{ key, lang }]
+    for (const lang of langs) {
+      for (const { key, from } of jobs[lang]) {
+        if (!bySource.has(from)) bySource.set(from, []);
+        bySource.get(from).push({ key, lang });
+      }
+    }
     busyRef.current = true;
     setTranslating(true);
     try {
-      const res = await api.post('/api/admin/translate', { from: 'en', to: langs, fields: source }, { timeout: 90000 });
-      const result = res.data?.translations || {};
-      const next = new Set(draftsRef.current);
       let filled = 0;
-      for (const lang of langs) {
-        for (const key of jobs[lang]) {
+      const filledLangs = [];
+      for (const [from, list] of bySource) {
+        const keys = [...new Set(list.map((job) => job.key))];
+        const source = Object.fromEntries(keys.map((key) => [key, valuesRef.current[key][from].trim()]));
+        const targets = [...new Set(list.map((job) => job.lang))];
+        const res = await api.post('/api/admin/translate', { from, to: targets, fields: source }, { timeout: 90000 });
+        const result = res.data?.translations || {};
+        const next = new Set(draftsRef.current);
+        for (const { key, lang } of list) {
           const text = result[lang]?.[key];
           const id = `${key}.${lang}`;
           // Re-check: the admin may have typed something while the request ran
@@ -158,15 +205,16 @@ export default function TranslationEditor({ fields, values, onChange, drafts, on
             next.add(id);
             sourceRef.current[id] = source[key];
             filled += 1;
+            if (!filledLangs.includes(lang)) filledLangs.push(lang);
           }
         }
+        onDrafts(next);
       }
-      onDrafts(next);
       setAutoError('');
       if (!isAuto) {
         if (filled) {
           toast.success(t('translate.filled', { count: filled }));
-          setActive(langs[0]);
+          setActive(filledLangs[0]);
         } else {
           toast.error(t('translate.noResult'));
         }
@@ -184,19 +232,19 @@ export default function TranslationEditor({ fields, values, onChange, drafts, on
     }
   }
 
-  // Text set from outside: show it, and translate English text like typed text
+  // Text set from outside: show it, and translate it like typed text
   useEffect(() => {
     if (!sourceVersion) return;
     setActive(LANGS.includes(sourceLang) ? sourceLang : 'en');
-    if (sourceLang === 'en') setEnEdits((n) => n + 1);
+    setEdits((n) => n + 1);
   }, [sourceVersion]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Auto-translate 1.5 s after the admin stops typing in English
+  // Auto-translate 1.5 s after the admin stops typing
   useEffect(() => {
-    if (!auto || !ai?.enabled || enEdits === 0) return undefined;
+    if (!auto || !ai?.enabled || edits === 0) return undefined;
     const timer = setTimeout(() => translateMissing(true), 1500);
     return () => clearTimeout(timer);
-  }, [enEdits, auto, ai?.enabled]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [edits, auto, ai?.enabled]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const tabId = (lang) => `${baseId}-tab-${lang}`;
   const panelId = (lang) => `${baseId}-panel-${lang}`;
@@ -296,18 +344,20 @@ export default function TranslationEditor({ fields, values, onChange, drafts, on
 
         {fields.map((field) => {
           const value = values[field.key]?.[active] || '';
-          const english = values[field.key]?.en || '';
+          const from = fieldSource(values, field.key);
+          const fromText = from && from !== active ? values[field.key][from] || '' : '';
+          const fromInfo = LANGUAGES.find((l) => l.code === from);
           const isDraft = drafts.has(`${field.key}.${active}`);
-          const isMissing = active !== 'en' && field.translate !== false && english.trim() && !value.trim();
+          const isMissing = field.translate !== false && from && from !== active && !value.trim();
           const inputId = `${baseId}-${field.key}-${active}`;
           const Tag = field.multiline ? 'textarea' : 'input';
-          const error = active === 'en' ? errors[field.key] : undefined;
+          const error = !value.trim() ? errors[field.key] : undefined;
           return (
             <div key={field.key}>
               <div className="mb-1.5 flex flex-wrap items-center gap-2">
                 <label htmlFor={inputId} className="text-xs font-bold text-slate-600">
                   {field.label} <span className="font-semibold text-slate-400">({info.short})</span>
-                  {field.required && active === 'en' && <span className="text-rose-500"> *</span>}
+                  {field.required && (active === 'en' || active === 'ar') && <span className="text-rose-500"> *</span>}
                 </label>
                 {isMissing && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800">
@@ -327,15 +377,15 @@ export default function TranslationEditor({ fields, values, onChange, drafts, on
                 lang={active}
                 dir={info.dir}
                 maxLength={field.maxLength}
-                placeholder={active === 'en' ? field.placeholder : english ? t('translate.translationOf', { text: english.slice(0, 60) }) : ''}
+                placeholder={from && from !== active && fromText ? t('translate.translationOf', { text: fromText.slice(0, 60) }) : field.placeholder}
                 aria-invalid={error ? true : undefined}
                 className={`input ${field.multiline ? 'min-h-32' : ''} ${field.mono ? 'font-mono text-xs' : ''} ${isDraft ? 'border-violet-300 bg-violet-50/40' : isMissing ? 'border-amber-300' : ''}`}
               />
               {error ? (
                 <p className="mt-1.5 text-xs font-semibold text-rose-600">{error}</p>
-              ) : active !== 'en' && english ? (
-                <p className="mt-1.5 line-clamp-2 text-[11px] text-slate-400" dir="ltr" lang="en">
-                  <span className="font-bold">EN:</span> {english}
+              ) : from && from !== active && fromText ? (
+                <p className="mt-1.5 line-clamp-2 text-[11px] text-slate-400" dir={fromInfo?.dir || 'auto'} lang={from}>
+                  <span className="font-bold">{from.toUpperCase()}:</span> {fromText}
                 </p>
               ) : field.hint ? (
                 <p className="mt-1.5 text-xs text-slate-400">{field.hint}</p>

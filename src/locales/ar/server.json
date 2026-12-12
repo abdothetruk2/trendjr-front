@@ -272,5 +272,6 @@
  "Enter your Shopify shop domain first (like your-shop.myshopify.com)": "أدخل أولاً نطاق متجر Shopify الخاص بك (مثل متجرك.myshopify.com)",
  "Enter the Shopify Admin API access token first": "أدخل أولاً رمز وصول Shopify Admin API",
  "At most 500 products can be translated at once. Narrow the selection and run it again": "يمكن ترجمة 500 منتج كحد أقصى في المرة الواحدة. ضيّق الاختيار وحاول مرة أخرى",
- "Shopify did not accept the access token for this shop. Check the token and that it may read products": "لم يقبل Shopify رمز الوصول لهذا المتجر. تحقق من الرمز ومن أنه يمكنه قراءة المنتجات"
+ "Shopify did not accept the access token for this shop. Check the token and that it may read products": "لم يقبل Shopify رمز الوصول لهذا المتجر. تحقق من الرمز ومن أنه يمكنه قراءة المنتجات",
+ "The gift you chose has just run out. Please choose another one.": "نفدت الهدية التي اخترتها للتو. يُرجى اختيار هدية أخرى."
 }

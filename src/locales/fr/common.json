@@ -211,6 +211,7 @@
   }
  },
  "trust": {
+  "title": "Pourquoi choisir trend-gr ?",
   "label": "Pourquoi nous choisir",
   "shipping": "Livraison gratuite pour les commandes de plus de {{amount}}",
   "returns": "Droit de rétractation de 14 jours",
@@ -988,11 +989,24 @@
  },
  "bogo": {
   "title": "1 acheté = 1 offert",
-  "text": "Achetez un produit et recevez-en un autre en cadeau"
+  "text": "Achetez un produit et recevez le second en cadeau",
+  "eyebrow": "Offre spéciale",
+  "free": "Offert",
+  "note": "Sur les produits portant le badge 1+1",
+  "cta": "Voir l’offre"
  },
  "teaser": {
-  "title": "Bientôt : le nouveau trend-gr avec des milliers de produits à prix top",
-  "text": "Des milliers de produits tendance, des offres fortes et des prix bas tous les jours – inscrivez-vous : nous vous préviendrons dès le lancement.",
+  "title": "Bientôt : le lancement du nouveau trend-gr",
+  "text": "Des milliers de produits d’exception à prix compétitifs ! Inscrivez-vous pour être prévenu dès le lancement.",
   "cta": "Me prévenir"
+ },
+ "giftPicker": {
+  "title": "Cadeau offert",
+  "choose": "Votre commande donne droit à plusieurs cadeaux : choisissez-en un.",
+  "yours": "Ce cadeau est offert avec votre commande :",
+  "free": "Offert avec votre commande",
+  "addMore": "Encore {{amount}} pour l’avoir offert",
+  "unlock": "Encore {{amount}} pour recevoir un cadeau offert",
+  "included": "Un cadeau offert est ajouté à votre colis"
  }
 }

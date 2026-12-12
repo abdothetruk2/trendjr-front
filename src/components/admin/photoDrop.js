@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 // into the store, like a pasted address (copyFromUrl in ImageField.jsx).
 
 // A result of "Find photos on Google" being dragged: { imageUrl, thumbnailUrl, pageUrl, title }
-export const PHOTO_TYPE = 'application/x-trendjr-photo';
+export const PHOTO_TYPE = 'application/x-trendgr-photo';
 
 export function setPhotoDragData(dataTransfer, photo) {
   dataTransfer.effectAllowed = 'copy';
@@ -150,7 +150,7 @@ export function usePhotoDragging() {
 }
 
 // A dropped result was copied into the product: "Find photos on Google" marks it as added
-const ADDED_EVENT = 'trendjr:photo-added';
+const ADDED_EVENT = 'trendgr:photo-added';
 export function announcePhotoAdded(imageUrl) {
   window.dispatchEvent(new CustomEvent(ADDED_EVENT, { detail: { imageUrl } }));
 }

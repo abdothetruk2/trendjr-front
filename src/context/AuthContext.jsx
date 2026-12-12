@@ -6,7 +6,7 @@ const AuthContext = createContext(null);
 
 // How this device signed in last time ('password' | 'google' | 'facebook'): the sign-in page
 // marks that button "Last used"
-const LAST_METHOD_KEY = 'trendjr_last_login';
+const LAST_METHOD_KEY = 'trendgr_last_login';
 function rememberMethod(method) {
     try { localStorage.setItem(LAST_METHOD_KEY, method); } catch { /* private mode */ }
 }

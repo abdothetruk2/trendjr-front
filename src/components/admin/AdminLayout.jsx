@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, Package, Boxes, FolderTree, ShoppingCart, Users, TicketPercent, Settings,
+  LayoutDashboard, Package, Boxes, FolderTree, ShoppingCart, Users, TicketPercent, Gift, Settings,
   Menu, Store, LogOut, Loader2, Palette, FileSpreadsheet, Images, Puzzle, KeyRound, Globe2, CreditCard, Link2,
 } from 'lucide-react';
 import Drawer from '../Drawer';
@@ -30,6 +30,7 @@ const SECTIONS = [
     items: [
       { to: '/admin/orders', label: 'orders', icon: ShoppingCart },
       { to: '/admin/coupons', label: 'coupons', icon: TicketPercent },
+      { to: '/admin/gifts', label: 'gifts', icon: Gift },
       { to: '/admin/payments', label: 'payments', icon: CreditCard },
     ],
   },

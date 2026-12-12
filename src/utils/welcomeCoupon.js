@@ -6,11 +6,11 @@ import api from '../services/api';
 
 // { shownAt: ms, claim: { code, type, value, maxDiscount, minOrder, expiresAt } }
 // The version in the name: a new format starts from scratch instead of misreading the old one.
-const STORE_KEY = 'trendjr_welcome_v1';
-const DEVICE_KEY = 'trendjr_device';
+const STORE_KEY = 'trendgr_welcome_v1';
+const DEVICE_KEY = 'trendgr_device';
 // The popup that opens by itself in this visit (tab): one per visit, this one or the gift card
 // plugin's. "<name>:waiting" while it waits for its moment (6 s / scrolling), "<name>" once open.
-const SESSION_KEY = 'trendjr_popup';
+const SESSION_KEY = 'trendgr_popup';
 
 export const POPUP_NAME = 'welcome-coupon';
 export const SHOW_EVERY_DAYS = 14;

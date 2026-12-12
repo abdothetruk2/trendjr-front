@@ -205,6 +205,7 @@
   }
  },
  "trust": {
+  "title": "Warum trend-gr?",
   "label": "Darum bei uns",
   "shipping": "Kostenloser Versand über {{amount}}",
   "returns": "14 Tage Widerrufsrecht",
@@ -970,11 +971,24 @@
  },
  "bogo": {
   "title": "1+1 gratis",
-  "text": "Kauf ein Produkt und erhalte ein Produkt geschenkt"
+  "text": "Kaufe ein Produkt und erhalte das zweite als Geschenk",
+  "eyebrow": "Sonderangebot",
+  "free": "Gratis",
+  "note": "Für Produkte mit dem 1+1-Abzeichen",
+  "cta": "Zum Angebot"
  },
  "teaser": {
-  "title": "Bald neu: trend-gr mit tausenden Produkten zu Top-Preisen",
-  "text": "Freue dich auf tausende Trendprodukte, starke Deals und Dauerniedrigpreise – trag dich ein, dann sagen wir dir zuerst Bescheid.",
+  "title": "Bald startet der neue trend-gr-Shop",
+  "text": "Tausende ausgewählte Produkte zu starken Preisen! Trag dich ein und erfahre als Erstes vom Start.",
   "cta": "Benachrichtige mich"
+ },
+ "giftPicker": {
+  "title": "Gratis-Geschenk",
+  "choose": "Deine Bestellung erreicht mehrere Geschenke: Wähle eines aus.",
+  "yours": "Dieses Geschenk bekommst du gratis dazu:",
+  "free": "Gratis zu deiner Bestellung",
+  "addMore": "Noch {{amount}} bis es gratis ist",
+  "unlock": "Noch {{amount}} bis zu deinem Gratis-Geschenk",
+  "included": "Ein Gratis-Geschenk liegt deinem Paket bei"
  }
 }

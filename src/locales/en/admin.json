@@ -31,7 +31,8 @@
    "plugins": "Plugins",
    "integrations": "Sign-in & services",
    "localization": "Currency & language",
-   "payments": "Payments"
+   "payments": "Payments",
+   "gifts": "Free gifts"
   }
  },
  "confirm": {
@@ -215,13 +216,13 @@
   "applied": "Filled in from {{site}}. Check everything before saving.",
   "photosFailed_one": "{{count}} photo could not be copied",
   "photosFailed_other": "{{count}} photos could not be copied",
-  "englishNeeded": "Add the English product name before saving: it is required.",
+  "englishNeeded": "Add the product name in English or Arabic before saving: one of them is required.",
   "waitForPhotos": "Wait until the photos are copied, then save."
  },
  "translate": {
   "title": "Content in all languages",
-  "missingSummary_one": "{{count}} translation is missing. Customers see the English text until it is added.",
-  "missingSummary_other": "{{count}} translations are missing. Customers see the English text until they are added.",
+  "missingSummary_one": "{{count}} translation is missing. Customers see another language's text until it is added.",
+  "missingSummary_other": "{{count}} translations are missing. Customers see another language's text until they are added.",
   "complete": "All languages are filled in.",
   "button": "Translate missing with AI",
   "working": "Translating…",
@@ -242,7 +243,7 @@
   "aiDraft": "AI draft · review",
   "translationOf": "Translation of: {{text}}",
   "auto": "Auto-translate",
-  "autoHint": "Other languages are filled in automatically as you type in English (as drafts to review).",
+  "autoHint": "Other languages are filled in automatically as you type (as drafts to review).",
   "manualHint": "Auto-translate is off: use the button to fill in missing languages.",
   "autoFailed": "Auto-translate failed: {{message}}",
   "provider": {
@@ -261,7 +262,7 @@
  },
  "productForm": {
   "errors": {
-   "name": "Enter the product name (English).",
+   "name": "Enter the product name (English or Arabic).",
    "price": "Enter a price of 0 or more.",
    "oldPriceInvalid": "Enter a valid amount, or leave it empty.",
    "oldPriceLow": "The compare-at price must be higher than the price.",
@@ -288,6 +289,16 @@
   "missingText": "Missing in: {{languages}}. Customers using these languages will see the English text.",
   "saveAnyway": "Save anyway",
   "addTranslations": "Add translations",
+  "seoEnhance": "Enhance SEO",
+  "seoEnhanceHint": "SEO descriptions missing in: {{languages}}. One click writes them from the product data.",
+  "seoTitlesHint": "SEO titles missing in: {{languages}}. Enhance writes them from the product name and brand.",
+  "seoCompleteHint": "SEO titles and descriptions are filled for every language with a product name.",
+  "seoEnhanced": "{{count}} SEO fields filled from the product data. Please review them before saving.",
+  "seoNothingToEnhance": "Nothing to enhance: every language with a name already has its SEO texts.",
+  "seoMissingTitle": "SEO descriptions missing",
+  "seoMissingText": "No SEO description in: {{languages}}. Search engines will show a cut-off description instead.",
+  "seoPublishAnyway": "Publish anyway",
+  "seoEnhanceNow": "Enhance now",
   "saved": "Changes saved",
   "created": "Product created",
   "deleteTitle": "Delete this product?",
@@ -542,7 +553,9 @@
   "freeGift": {
    "badge": "Gift",
    "title": "Add a free gift",
-   "text": "This order reached {{amount}}: put a gift in the parcel."
+   "text": "This order reached {{amount}}: put a gift in the parcel.",
+   "chosen": "The customer chose:",
+   "from": "Gift from {{amount}}"
   }
  },
  "customers": {
@@ -1199,7 +1212,7 @@
    "sticky": "Keep the header visible while scrolling",
    "stickyHint": "Off = it scrolls away with the page.",
    "showPromoBar": "Show the info bar on the homepage",
-   "showPromoBarHint": "The dark strip with free shipping, buyer protection and the promo code.",
+   "showPromoBarHint": "The dark strip with Free shipping on orders over 49 €, buyer protection and the promo code.",
    "showNav": "Show the menu links",
    "navLinks": "Menu links",
    "navLinksHint": "Empty = the standard menu (Home, Shop, Offers, About Us, Contact, FAQ).",
@@ -1950,5 +1963,35 @@
   "viewProducts": "View products",
   "keepWorking": "Keep working",
   "startOver": "Start over"
+ },
+ "gifts": {
+  "intro": "Products the customer gets for free at checkout once the order reaches the amount. When several are reached, the customer chooses one.",
+  "loading": "Loading free gifts…",
+  "openCheckout": "Open the checkout",
+  "enabled": "Offer free gifts",
+  "enabledHint": "Off: no gift at checkout, no gift mark on orders, and the homepage gift banner is hidden.",
+  "listTitle": "Gift products",
+  "listHint": "Up to {{max}} products. The lowest amount is the one the homepage gift banner shows.",
+  "empty": "No gift products yet. Orders from {{amount}} still get a gift that you pick when packing.",
+  "missingProduct": "Product #{{id}} no longer exists",
+  "hidden": "Hidden – not offered",
+  "soldOut": "Sold out – not offered",
+  "chosenTimes_one": "Chosen once",
+  "chosenTimes_other": "Chosen {{count}} times",
+  "neverChosen": "Not chosen yet",
+  "amount": "Free from (order value)",
+  "remove": "Remove gift",
+  "search": "Search products to add as a gift",
+  "full": "At most {{max}} gifts",
+  "noResults": "No products found",
+  "add": "Add",
+  "added": "Added",
+  "saved": "Free gifts saved",
+  "badAmount": "Enter an amount of 0 or more for every gift.",
+  "howTitle": "How it works",
+  "how1": "The checkout shows every gift: the ones the order reaches can be chosen, the others say how much is still missing.",
+  "how2": "The amount counts what the products cost after a coupon. Shipping does not count.",
+  "how3": "The order keeps the chosen gift: Orders shows it with its picture, and so do the customer’s order page and email.",
+  "how4": "A gift with tracked stock takes one unit, given back if the order is cancelled. Sold-out or hidden gifts are not offered; with none left, orders from {{amount}} get a gift you pick."
  }
 }

@@ -245,5 +245,6 @@
  "Enter your Shopify shop domain first (like your-shop.myshopify.com)": "Introduce primero el dominio de tu tienda Shopify (p. ej., tu-tienda.myshopify.com)",
  "Enter the Shopify Admin API access token first": "Introduce primero el token de acceso de la API de administración de Shopify",
  "At most 500 products can be translated at once. Narrow the selection and run it again": "Como máximo se pueden traducir 500 productos a la vez. Reduce la selección y vuelve a intentarlo",
- "Shopify did not accept the access token for this shop. Check the token and that it may read products": "Shopify no aceptó el token de acceso para esta tienda. Comprueba el token y que pueda leer productos"
+ "Shopify did not accept the access token for this shop. Check the token and that it may read products": "Shopify no aceptó el token de acceso para esta tienda. Comprueba el token y que pueda leer productos",
+ "The gift you chose has just run out. Please choose another one.": "El regalo que elegiste se acaba de agotar. Elige otro, por favor."
 }

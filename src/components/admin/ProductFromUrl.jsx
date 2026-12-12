@@ -320,8 +320,11 @@ export default function ProductFromUrl({ form, defaultOpen = true, onApply, onPh
       const done = t('fromPage.applied', { site });
       toast.success(photoResult.copied ? `${done} · ${t('gallery.copied', { count: photoResult.copied })}` : done);
       if (photoResult.failed) toast.error(t('fromPage.photosFailed', { count: photoResult.failed }));
-      // The English name is required to save
-      if (!translated && changes.name && isEmpty(form.name.en)) toast.info(t('fromPage.englishNeeded'));
+      // A name in English or Arabic is required to save
+      if (!translated && changes.name) {
+        const names = { ...form.name, ...(textLang === 'en' || textLang === 'ar' ? { [textLang]: changes.name } : {}) };
+        if (isEmpty(names.en) && isEmpty(names.ar)) toast.info(t('fromPage.englishNeeded'));
+      }
     } finally {
       onBusy?.(false);
     }

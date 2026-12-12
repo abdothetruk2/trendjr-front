@@ -16,9 +16,9 @@ import { getCachedSettings, preloadIsFresh, rememberSettings, storeLocalization 
 // Live preview: the Appearance page shows the store in an <iframe> with ?preview=1.
 // That frame takes the unsaved draft from the dashboard through postMessage.
 
-const PREVIEW_KEY = 'trendjr_preview';
-const MSG_DRAFT = 'trendjr:preview-settings';
-const MSG_READY = 'trendjr:preview-ready';
+const PREVIEW_KEY = 'trendgr_preview';
+const MSG_DRAFT = 'trendgr:preview-settings';
+const MSG_READY = 'trendgr:preview-ready';
 
 export function isPreviewFrame() {
   if (typeof window === 'undefined' || window.parent === window) return false;

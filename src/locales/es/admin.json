@@ -31,7 +31,8 @@
    "plugins": "Complementos",
    "integrations": "Inicio de sesión y servicios",
    "localization": "Moneda e idioma",
-   "payments": "Pagos"
+   "payments": "Pagos",
+   "gifts": "Regalos gratis"
   }
  },
  "confirm": {
@@ -218,13 +219,13 @@
   "applied": "Rellenado desde {{site}}. Revisa todo antes de guardar.",
   "photosFailed_one": "No se pudo copiar {{count}} foto",
   "photosFailed_other": "No se pudieron copiar {{count}} fotos",
-  "englishNeeded": "Añade el nombre del producto en inglés antes de guardar: es obligatorio.",
+  "englishNeeded": "Añade el nombre del producto en inglés o en árabe antes de guardar: uno de los dos es obligatorio.",
   "waitForPhotos": "Espera a que se copien las fotos y luego guarda."
  },
  "translate": {
   "title": "Contenido en todos los idiomas",
-  "missingSummary_one": "Falta {{count}} traducción. Los clientes ven el texto en inglés hasta que se añada.",
-  "missingSummary_other": "Faltan {{count}} traducciones. Los clientes ven el texto en inglés hasta que se añadan.",
+  "missingSummary_one": "Falta {{count}} traducción. Los clientes ven el texto en otro idioma hasta que se añada.",
+  "missingSummary_other": "Faltan {{count}} traducciones. Los clientes ven el texto en otro idioma hasta que se añadan.",
   "complete": "Todos los idiomas están completos.",
   "button": "Traducir lo que falta con IA",
   "working": "Traduciendo…",
@@ -244,12 +245,12 @@
   "missing": "Falta",
   "aiDraft": "Borrador de IA · revisar",
   "translationOf": "Traducción de: {{text}}",
-  "missingSummary_many": "Faltan {{count}} traducciones. Los clientes ven el texto en inglés hasta que se añadan.",
+  "missingSummary_many": "Faltan {{count}} traducciones. Los clientes ven el texto en otro idioma hasta que se añadan.",
   "filled_many": "{{count}} traducciones en borrador. Revísalas antes de guardar.",
   "missingIn_many": "Faltan {{count}} campos",
   "toReview_many": "{{count}} borradores de IA por revisar",
   "auto": "Traducción automática",
-  "autoHint": "Los demás idiomas se rellenan solos mientras escribes en inglés (como borradores para revisar).",
+  "autoHint": "Los demás idiomas se rellenan solos mientras escribes (como borradores para revisar).",
   "manualHint": "La traducción automática está desactivada: usa el botón para rellenar los idiomas que faltan.",
   "autoFailed": "La traducción automática falló: {{message}}",
   "provider": {
@@ -269,7 +270,7 @@
  },
  "productForm": {
   "errors": {
-   "name": "Introduce el nombre del producto (inglés).",
+   "name": "Introduce el nombre del producto (inglés o árabe).",
    "price": "Introduce un precio de 0 o más.",
    "oldPriceInvalid": "Introduce un importe válido o deja el campo vacío.",
    "oldPriceLow": "El precio de comparación debe ser mayor que el precio.",
@@ -296,6 +297,16 @@
   "missingText": "Faltan en: {{languages}}. Los clientes en esos idiomas verán el texto en inglés.",
   "saveAnyway": "Guardar de todos modos",
   "addTranslations": "Añadir traducciones",
+  "seoEnhance": "Mejorar SEO",
+  "seoEnhanceHint": "Faltan descripciones SEO en: {{languages}}. Un clic las escribe desde los datos del producto.",
+  "seoTitlesHint": "Faltan títulos SEO en: {{languages}}. Mejorar los escribe desde el nombre y la marca.",
+  "seoCompleteHint": "Títulos y descripciones SEO completos para cada idioma con nombre de producto.",
+  "seoEnhanced": "{{count}} campos SEO rellenados desde los datos del producto. Revíselos antes de guardar.",
+  "seoNothingToEnhance": "Nada que mejorar: cada idioma con nombre ya tiene sus textos SEO.",
+  "seoMissingTitle": "Faltan descripciones SEO",
+  "seoMissingText": "Sin descripción SEO en: {{languages}}. Los buscadores mostrarán una descripción recortada.",
+  "seoPublishAnyway": "Publicar igualmente",
+  "seoEnhanceNow": "Mejorar ahora",
   "saved": "Cambios guardados",
   "created": "Producto creado",
   "deleteTitle": "¿Eliminar este producto?",
@@ -564,7 +575,9 @@
   "freeGift": {
    "badge": "Regalo",
    "title": "Añadir un regalo",
-   "text": "Este pedido llega a {{amount}}: pon un regalo en el paquete."
+   "text": "Este pedido llega a {{amount}}: pon un regalo en el paquete.",
+   "chosen": "El cliente eligió:",
+   "from": "Regalo desde {{amount}}"
   }
  },
  "customers": {
@@ -1949,5 +1962,35 @@
   "viewProducts": "Ver productos",
   "keepWorking": "Seguir trabajando",
   "startOver": "Empezar de nuevo"
+ },
+ "gifts": {
+  "intro": "Productos que el cliente recibe gratis al pagar cuando el pedido alcanza el importe. Si alcanza varios, el cliente elige uno.",
+  "loading": "Cargando regalos…",
+  "openCheckout": "Abrir la caja",
+  "enabled": "Ofrecer regalos gratis",
+  "enabledHint": "Desactivado: sin regalo al pagar, sin marca de regalo en los pedidos, y el banner de regalo de la portada se oculta.",
+  "listTitle": "Productos de regalo",
+  "listHint": "Hasta {{max}} productos. El importe más bajo es el que muestra el banner de regalo de la portada.",
+  "empty": "Aún no hay productos de regalo. Los pedidos desde {{amount}} siguen recibiendo un regalo que eliges al empaquetar.",
+  "missingProduct": "El producto #{{id}} ya no existe",
+  "hidden": "Oculto – no se ofrece",
+  "soldOut": "Agotado – no se ofrece",
+  "chosenTimes_one": "Elegido una vez",
+  "chosenTimes_other": "Elegido {{count}} veces",
+  "neverChosen": "Aún no elegido",
+  "amount": "Gratis desde (valor del pedido)",
+  "remove": "Quitar regalo",
+  "search": "Buscar productos para añadir como regalo",
+  "full": "Como máximo {{max}} regalos",
+  "noResults": "No se encontraron productos",
+  "add": "Añadir",
+  "added": "Añadido",
+  "saved": "Regalos guardados",
+  "badAmount": "Introduce un importe de 0 o más para cada regalo.",
+  "howTitle": "Cómo funciona",
+  "how1": "La caja muestra todos los regalos: los alcanzados se pueden elegir, los demás indican cuánto falta.",
+  "how2": "El importe cuenta el precio de los productos tras el cupón. El envío no cuenta.",
+  "how3": "El pedido guarda el regalo elegido: Pedidos lo muestra con su foto, igual que la página y el correo del pedido del cliente.",
+  "how4": "Un regalo con stock controlado usa una unidad, que vuelve si se cancela el pedido. Los regalos agotados u ocultos no se ofrecen; si no queda ninguno, los pedidos desde {{amount}} reciben un regalo que eliges tú."
  }
 }

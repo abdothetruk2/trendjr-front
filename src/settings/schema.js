@@ -30,6 +30,7 @@ const f = {
   links: (max) => ({ type: 'links', max, default: [] }),
   sections: (ids) => ({ type: 'sections', ids, default: ids.map((id) => ({ id, enabled: true })) }),
   multi: (options, d) => ({ type: 'multi', options, default: d }),
+  giftList: (max) => ({ type: 'giftList', max, default: [] }), // [{ product: <id>, minOrder: <euros> }]
 };
 
 export const SCHEMA = {
@@ -82,7 +83,7 @@ export const SCHEMA = {
     showTagline: f.bool(true),
   },
   home: {
-    sections: f.sections(['categories', 'banner', 'bestSellers', 'newArrivals', 'products', 'trust', 'promoGift', 'bogo', 'teaser', 'flashDeals']),
+    sections: f.sections(['categories', 'banner', 'bestSellers', 'newArrivals', 'products', 'bogo', 'flashDeals', 'promoGift', 'trust', 'teaser']),
     productsTitle: f.loc(80),
   },
   product: {
@@ -223,6 +224,12 @@ export const SCHEMA = {
     defaultCurrency: f.oneOf(CURRENCIES, 'EUR'),
     currencies: f.multi(CURRENCIES, CURRENCIES),
   },
+  // Free gifts at checkout (Admin > Free gifts, its own page): products the customer gets for
+  // free from an order amount. No products: the old rule (src/config/offers.js giftFrom).
+  gifts: {
+    enabled: f.bool(true),
+    items: f.giftList(12),
+  },
 };
 
 const defaultsOf = (section) => Object.fromEntries(Object.entries(SCHEMA[section]).map(([k, spec]) => [k, structuredClone(spec.default)]));
@@ -272,8 +279,8 @@ export const FORM = [
 ];
 
 // Sections with their own dashboard page (Admin > Sign-in & services, Admin > Currency & language,
-// Admin > Payments)
-export const SERVICE_SECTIONS = ['auth', 'integrations', 'localization', 'payments', 'mail'];
+// Admin > Payments, Admin > Free gifts)
+export const SERVICE_SECTIONS = ['auth', 'integrations', 'localization', 'payments', 'mail', 'gifts'];
 
 // Every section the Appearance page edits and saves
 export const EDITABLE_SECTIONS = [...Object.keys(SCHEMA).filter((s) => !SERVICE_SECTIONS.includes(s)), 'banner', 'customCode', 'texts'];

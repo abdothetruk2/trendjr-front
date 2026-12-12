@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   LockKeyhole, Truck, CreditCard, ShieldCheck, ChevronRight, Loader2, TicketPercent, AlertTriangle, X,
-  ShoppingBag, CheckCircle2, Banknote, Landmark, Wallet, RefreshCw,
+  ShoppingBag, CheckCircle2, Banknote, Landmark, Wallet, RefreshCw, Gift,
 } from "lucide-react";
 import { Trans } from "react-i18next";
 import api, { getErrorMessage } from "../src/services/api";
@@ -21,6 +21,7 @@ import GiftCodeChips from "../src/plugins/welcome-gift/GiftCodeChips";
 import { useSiteSettings } from "../src/settings/SiteSettingsContext";
 import { usePaymentOptions, isOnlineMethod, takesCurrency, methodKey, startOnlinePayment, startPayPalCheckout } from "../src/utils/payments";
 import PayPalButton from "../src/components/PayPalButton";
+import GiftPicker from "../src/components/GiftPicker";
 import { markWelcomeUsed, welcomeClaim } from "../src/utils/welcomeCoupon";
 
 const METHOD_ICONS = { cash: Banknote, bank_transfer: Landmark, stripe: CreditCard, paypal: Wallet, mollie: CreditCard };
@@ -85,6 +86,7 @@ export default function CheckoutPage() {
   const [couponCode, setCouponCode] = useState(() => welcome?.code || "");
   const [couponNote, setCouponNote] = useState(null); // { ok, text }
   const [quote, setQuote] = useState(null);
+  const [giftChoice, setGiftChoice] = useState(null); // the free gift the customer picked (product id)
   const [quotedIn, setQuotedIn] = useState(""); // the currency the quote was asked for in
   const [quoteError, setQuoteError] = useState("");
   const [quoting, setQuoting] = useState(true);
@@ -229,6 +231,11 @@ export default function CheckoutPage() {
     return true;
   }
 
+  // The free gift that goes with the order: the one picked, while the order reaches it; else the
+  // reached gift with the highest amount (the server picks the same way)
+  const reachedGifts = (quote?.gifts?.options || []).filter((o) => o.eligible);
+  const chosenGift = reachedGifts.find((o) => o.id === giftChoice) || reachedGifts[reachedGifts.length - 1] || null;
+
   // Places the order (stock is reserved, the coupon used) and returns it
   async function createShopOrder() {
     const shippingAddress = {
@@ -247,6 +254,7 @@ export default function CheckoutPage() {
       notes: form.notes.trim() || undefined,
       couponCode: couponCode || undefined,
       currency: orderCurrency,
+      giftProduct: chosenGift?.id,
     });
     if (welcome && couponCode === welcome.code) markWelcomeUsed(); // not tried again on this device
     if (saveAddress) {
@@ -576,6 +584,9 @@ export default function CheckoutPage() {
               )}
             </div>
 
+            {/* Free gift (Admin > Free gifts) */}
+            <GiftPicker gifts={quote?.gifts || null} chosen={chosenGift} onChoose={setGiftChoice} displayCode={shown?.code || ""} />
+
             <dl className="mt-5 space-y-3 border-t border-slate-100 pt-5 text-sm" aria-live="polite">
               <div className="flex justify-between text-slate-500">
                 <dt>{t("checkout.subtotal")}</dt>
@@ -591,6 +602,16 @@ export default function CheckoutPage() {
                 <dt>{t("cartPage.shipping")}</dt>
                 <dd className="font-bold text-emerald-700">{quote && quote.shippingFee > 0 ? money("shippingFee") : t("cartPage.free")}</dd>
               </div>
+              {quote?.gifts?.eligible && (
+                <div className="flex justify-between gap-3 text-primary-700">
+                  <dt className="flex min-w-0 items-center gap-1">
+                    <Gift className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    {/* line-clamp, not truncate: a no-wrap name would widen the whole page on phones */}
+                    <span className="line-clamp-1 min-w-0 [overflow-wrap:anywhere]">{chosenGift ? <bdi>{getText(chosenGift.name)}</bdi> : t("orderDetail.freeGift")}</span>
+                  </dt>
+                  <dd className="shrink-0 font-bold">{t("cartPage.free")}</dd>
+                </div>
+              )}
             </dl>
             <div className="mt-5 flex items-baseline justify-between border-t border-slate-100 pt-5">
               <strong className="text-secondary">{t("productPage.total")}</strong>

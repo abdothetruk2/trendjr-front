@@ -346,11 +346,15 @@ export default function OrderDetailPage() {
               </div>
             )}
             <div className="flex justify-between text-slate-500"><dt>{t("cartPage.shipping")}</dt><dd>{order.shippingFee ? money.shipping() : t("cartPage.free")}</dd></div>
-            {/* The order reached the gift amount (src/config/offers.js): packed with it, free */}
+            {/* The order reached the gift amount (Admin > Free gifts): packed with it, free.
+                order.gift: the gift product the customer chose */}
             {order.freeGift === true && (
               <div className="flex justify-between gap-3 text-primary-700">
-                <dt className="inline-flex items-center gap-1"><Gift className="h-3.5 w-3.5" aria-hidden="true" /> {t("orderDetail.freeGift")}</dt>
-                <dd>{t("cartPage.free")}</dd>
+                <dt className="inline-flex min-w-0 items-center gap-1">
+                  <Gift className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  {order.gift?.name ? <span>{t("orderDetail.freeGift")}: <bdi className="font-semibold">{getText(order.gift.name)}</bdi></span> : t("orderDetail.freeGift")}
+                </dt>
+                <dd className="shrink-0">{t("cartPage.free")}</dd>
               </div>
             )}
             <div className="flex justify-between border-t border-slate-100 pt-2 text-base font-black text-secondary"><dt>{t("productPage.total")}</dt><dd className="tabular-nums">{money.total()}</dd></div>

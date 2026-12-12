@@ -31,7 +31,7 @@ import HomePage from '../pages/Homepage';
 
 // After a new deploy, an open tab may ask for a page file that no longer exists:
 // reload once to get the new version instead of failing.
-const RELOAD_KEY = 'trendjr_chunk_reload';
+const RELOAD_KEY = 'trendgr_chunk_reload';
 function lazyPage(load) {
   return lazy(() => load().catch((error) => {
     const last = Number(sessionStorage.getItem(RELOAD_KEY)) || 0;
@@ -80,6 +80,7 @@ const AdminCategoriesPage = lazyPage(() => import('../pages/admin/AdminCategorie
 const AdminOrdersPage = lazyPage(() => import('../pages/admin/AdminOrdersPage'));
 const AdminCustomersPage = lazyPage(() => import('../pages/admin/AdminCustomersPage'));
 const AdminCouponsPage = lazyPage(() => import('../pages/admin/AdminCouponsPage'));
+const AdminGiftsPage = lazyPage(() => import('../pages/admin/AdminGiftsPage'));
 const AdminSettingsPage = lazyPage(() => import('../pages/admin/AdminSettingsPage'));
 const AdminAppearancePage = lazyPage(() => import('../pages/admin/AdminAppearancePage'));
 const AdminImportPage = lazyPage(() => import('../pages/admin/AdminImportPage'));
@@ -314,6 +315,7 @@ export default function App() {
           <Route path="orders" element={<AdminOrdersPage />} />
           <Route path="customers" element={<AdminCustomersPage />} />
           <Route path="coupons" element={<AdminCouponsPage />} />
+          <Route path="gifts" element={<AdminGiftsPage />} />
           <Route path="payments" element={<AdminPaymentsPage />} />
           <Route path="settings" element={<AdminSettingsPage />} />
           <Route path="appearance" element={<AdminAppearancePage />} />

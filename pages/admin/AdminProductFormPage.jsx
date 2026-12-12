@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Loader2, Save, Trash2, ExternalLink, Search as SearchIcon } from "lucide-react";
+import { ArrowLeft, Loader2, Save, Trash2, ExternalLink, Search as SearchIcon, Sparkles } from "lucide-react";
 import useApi from "../../src/hooks/useApi";
 import api, { getErrorMessage } from "../../src/services/api";
 import { useToast } from "../../src/context/ToastContext";
@@ -11,6 +11,7 @@ import ProductFromUrl from "../../src/components/admin/ProductFromUrl";
 import GooglePhotoSearch from "../../src/components/admin/GooglePhotoSearch";
 import { Field, Panel, Toggle, ErrorState } from "../../src/components/admin/AdminUI";
 import { categoryOptions } from "../../src/utils/categories";
+import { enhanceSeo, missingSeoDescriptionLangs, missingSeoLangs } from "../../src/utils/seo";
 import { formatPrice, isStockTracked, productPath, toNumber } from "../../src/utils/product";
 import { CURRENCY_SYMBOL } from "../../src/config/site";
 import TranslationEditor, { LANGS, toLocalized, emptyLocalized, missingTranslations } from "../../src/components/admin/TranslationEditor";
@@ -78,7 +79,8 @@ function toForm(product) {
 
 function validate(form) {
   const errors = {};
-  if (!form.name.en.trim()) errors.name = tr("productForm.errors.name");
+  // The name may be written in Arabic first: one of the two is enough
+  if (!form.name.en.trim() && !form.name.ar.trim()) errors.name = tr("productForm.errors.name");
   const price = Number(form.price);
   if (form.price === "" || !Number.isFinite(price) || price < 0) errors.price = tr("productForm.errors.price");
   if (form.old_price !== "") {
@@ -140,7 +142,12 @@ export default function AdminProductFormPage() {
   ];
   const changeText = (key, language, value) => setForm((f) => {
     const next = { ...f, [key]: { ...f[key], [language]: value } };
-    if (key === "name" && language === "en" && !slugTouched) next.slug = slugify(value);
+    // Suggest a URL slug from the typed name (Arabic slugifies to nothing, so it is
+    // left alone until a Latin-script name is typed or the slug is written by hand)
+    if (key === "name" && !slugTouched) {
+      const slug = slugify(value);
+      if (slug) next.slug = slug;
+    }
     return next;
   });
 
@@ -151,6 +158,29 @@ export default function AdminProductFormPage() {
 
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
   const setText = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  // SEO descriptions the store still needs: a name exists but no SEO description yet
+  const seoMissingLangs = useMemo(() => missingSeoDescriptionLangs(form, LANGS), [form]);
+  // Any language still missing a title or a description: the Enhance button works for these
+  const seoWorkLangs = useMemo(() => missingSeoLangs(form, LANGS), [form]);
+
+  // "Enhance SEO": write the missing SEO titles/descriptions from the product's own
+  // name, brand, description and price (existing texts are never overwritten)
+  function handleEnhanceSeo() {
+    const { patch, filled } = enhanceSeo(formRef.current, LANGS);
+    if (!filled) {
+      toast.info(t("productForm.seoNothingToEnhance"));
+      return 0;
+    }
+    setForm((f) => ({ ...f, ...patch }));
+    setErrors((e) => {
+      const next = { ...e };
+      delete next.seoDescription;
+      return next;
+    });
+    toast.success(t("productForm.seoEnhanced", { count: filled }));
+    return filled;
+  }
 
   // "Fill from a product page": what the admin chose to use
   function applyImport({ lang, name, description, brand, sku, price, old_price }) {
@@ -170,7 +200,10 @@ export default function AdminProductFormPage() {
     }
     setErrors((e) => {
       const next = { ...e };
-      if (name !== undefined && lang === "en") delete next.name;
+      if (name !== undefined) {
+        const names = { ...formRef.current.name, [lang]: name };
+        if (names.en?.trim() || names.ar?.trim()) delete next.name;
+      }
       if (price !== undefined) delete next.price;
       if (old_price !== undefined) delete next.old_price;
       if (sku !== undefined) delete next.sku;
@@ -219,13 +252,25 @@ export default function AdminProductFormPage() {
       confirmLabel: t("productForm.publishAnyway"),
       cancelLabel: t("productForm.reviewFirst"),
     }))) return;
-    const missing = LANGS.filter((l) => l !== "en").filter((l) => missingTranslations(textFields.slice(0, 2), form, l).length > 0);
+    // Any language can be the unwritten one now (an Arabic-first product misses English)
+    const missing = LANGS.filter((l) => missingTranslations(textFields.slice(0, 2), form, l).length > 0);
     if (missing.length && !(await confirm({
       title: t("productForm.missingTitle"),
       message: t("productForm.missingText", { languages: missing.map((l) => l.toUpperCase()).join(", ") }),
       confirmLabel: t("productForm.saveAnyway"),
       cancelLabel: t("productForm.addTranslations"),
     }))) return;
+    // SEO descriptions are required for search results: enhance them now, or publish anyway
+    const seoMissing = missingSeoDescriptionLangs(formRef.current, LANGS);
+    if (seoMissing.length && !(await confirm({
+      title: t("productForm.seoMissingTitle"),
+      message: t("productForm.seoMissingText", { languages: seoMissing.map((l) => l.toUpperCase()).join(", ") }),
+      confirmLabel: t("productForm.seoPublishAnyway"),
+      cancelLabel: t("productForm.seoEnhanceNow"),
+    }))) {
+      handleEnhanceSeo();
+      return;
+    }
 
     const clean = (key) => Object.fromEntries(LANGS.map((l) => [l, form[key][l].trim()]));
     const payload = {
@@ -324,7 +369,7 @@ export default function AdminProductFormPage() {
           </button>
           <div className="min-w-0">
             <h1 className="truncate text-2xl font-black tracking-tight text-secondary">
-              {isEdit ? form.name[lang] || form.name.en || t("productForm.edit") : t("productForm.add")}
+              {isEdit ? form.name[lang] || form.name.en || form.name.ar || t("productForm.edit") : t("productForm.add")}
             </h1>
             <p className="text-sm text-slate-500">{isEdit ? t("productForm.number", { id }) : t("productForm.addIntro")}</p>
           </div>
@@ -369,6 +414,23 @@ export default function AdminProductFormPage() {
               sourceVersion={textSource.version}
               sourceLang={textSource.lang}
             />
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+              <p className="min-w-0 flex-1 text-xs text-slate-500">
+                {seoMissingLangs.length
+                  ? t("productForm.seoEnhanceHint", { languages: seoMissingLangs.map((l) => l.toUpperCase()).join(", ") })
+                  : seoWorkLangs.length
+                    ? t("productForm.seoTitlesHint", { languages: seoWorkLangs.map((l) => l.toUpperCase()).join(", ") })
+                    : t("productForm.seoCompleteHint")}
+              </p>
+              <button
+                type="button"
+                onClick={handleEnhanceSeo}
+                disabled={seoWorkLangs.length === 0}
+                className="btn-outline btn-sm"
+              >
+                <Sparkles className="h-4 w-4 text-primary-500" aria-hidden="true" /> {t("productForm.seoEnhance")}
+              </button>
+            </div>
             <p className="flex items-start gap-1.5 text-xs text-slate-400">
               <SearchIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {t("productForm.specsHint")}
             </p>

@@ -10,10 +10,10 @@ import { isPreviewFrame } from '../../settings/SiteSettingsContext';
 // The message until the admin writes their own, in every language. The homepage outline in
 // index.html has the same texts (it sizes its bar with them): keep both in step.
 const DEFAULT_TEXT = {
-  en: 'Free shipping on orders over 49\u00a0€',
-  de: 'Kostenloser Versand ab 49\u00a0€',
-  ar: 'شحن مجاني للطلبات فوق 49\u00a0€',
-  fr: 'Livraison gratuite dès 49\u00a0€ d’achat',
+  en: 'Free shipping on orders over 49 € on orders over 49\u00a0€',
+  de: 'Kostenloser Versand für Bestellungen über 49\u00a0€',
+  ar: 'الشحن مجاني للطلبات الأعلى من 49 يورو',
+  fr: 'Livraison gratuite pour les commandes de plus de 49\u00a0€',
   es: 'Envío gratis en pedidos de más de 49\u00a0€',
 };
 
@@ -26,7 +26,7 @@ function AnnouncementBar({ config }) {
   const { user } = useAuth();
   const canEdit = user?.role === 'admin' && !isPreviewFrame();
   const text = getText(config.text, lang).trim();
-  const key = `trendjr_announcement_closed:${text}`;
+  const key = `trendgr_announcement_closed:${text}`;
   const [closedKey, setClosedKey] = useState(() => (sessionStorage.getItem(key) === '1' ? key : null));
   if (!text || closedKey === key) return null;
   const background = config.background || '#4e0d6c';

@@ -231,5 +231,6 @@
  "Enter your Shopify shop domain first (like your-shop.myshopify.com)": "Enter your Shopify shop domain first (like your-shop.myshopify.com)",
  "Enter the Shopify Admin API access token first": "Enter the Shopify Admin API access token first",
  "At most 500 products can be translated at once. Narrow the selection and run it again": "At most 500 products can be translated at once. Narrow the selection and run it again",
- "Shopify did not accept the access token for this shop. Check the token and that it may read products": "Shopify did not accept the access token for this shop. Check the token and that it may read products"
+ "Shopify did not accept the access token for this shop. Check the token and that it may read products": "Shopify did not accept the access token for this shop. Check the token and that it may read products",
+ "The gift you chose has just run out. Please choose another one.": "The gift you chose has just run out. Please choose another one."
 }

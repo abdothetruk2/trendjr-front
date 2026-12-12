@@ -31,7 +31,8 @@
    "plugins": "Extensions",
    "integrations": "Connexion et services",
    "localization": "Devise et langue",
-   "payments": "Paiements"
+   "payments": "Paiements",
+   "gifts": "Cadeaux offerts"
   }
  },
  "confirm": {
@@ -218,13 +219,13 @@
   "applied": "Rempli depuis {{site}}. Vérifiez tout avant d’enregistrer.",
   "photosFailed_one": "{{count}} photo n’a pas pu être copiée",
   "photosFailed_other": "{{count}} photos n’ont pas pu être copiées",
-  "englishNeeded": "Ajoutez le nom du produit en anglais avant d’enregistrer : il est obligatoire.",
+  "englishNeeded": "Ajoutez le nom du produit en anglais ou en arabe avant d’enregistrer : l’un des deux est obligatoire.",
   "waitForPhotos": "Attendez que les photos soient copiées, puis enregistrez."
  },
  "translate": {
   "title": "Contenu dans toutes les langues",
-  "missingSummary_one": "{{count}} traduction manque. Les clients voient le texte anglais en attendant.",
-  "missingSummary_other": "{{count}} traductions manquent. Les clients voient le texte anglais en attendant.",
+  "missingSummary_one": "{{count}} traduction manque. Les clients voient le texte dans une autre langue en attendant.",
+  "missingSummary_other": "{{count}} traductions manquent. Les clients voient le texte dans une autre langue en attendant.",
   "complete": "Toutes les langues sont renseignées.",
   "button": "Traduire les manquants avec l'IA",
   "working": "Traduction…",
@@ -244,12 +245,12 @@
   "missing": "Manquant",
   "aiDraft": "Brouillon IA · à vérifier",
   "translationOf": "Traduction de : {{text}}",
-  "missingSummary_many": "{{count}} traductions manquent. Les clients voient le texte anglais en attendant.",
+  "missingSummary_many": "{{count}} traductions manquent. Les clients voient le texte dans une autre langue en attendant.",
   "filled_many": "{{count}} traductions proposées. Vérifiez-les avant d'enregistrer.",
   "missingIn_many": "{{count}} champs manquants",
   "toReview_many": "{{count}} brouillons IA à vérifier",
   "auto": "Traduction auto",
-  "autoHint": "Les autres langues se remplissent automatiquement pendant que vous écrivez en anglais (brouillons à vérifier).",
+  "autoHint": "Les autres langues se remplissent automatiquement pendant que vous écrivez (brouillons à vérifier).",
   "manualHint": "Traduction auto désactivée : utilisez le bouton pour remplir les langues manquantes.",
   "autoFailed": "La traduction auto a échoué : {{message}}",
   "provider": {
@@ -269,7 +270,7 @@
  },
  "productForm": {
   "errors": {
-   "name": "Saisissez le nom du produit (anglais).",
+   "name": "Saisissez le nom du produit (anglais ou arabe).",
    "price": "Saisissez un prix de 0 ou plus.",
    "oldPriceInvalid": "Saisissez un montant valide ou laissez le champ vide.",
    "oldPriceLow": "Le prix barré doit être supérieur au prix.",
@@ -296,6 +297,16 @@
   "missingText": "Manquantes en : {{languages}}. Les clients dans ces langues verront le texte anglais.",
   "saveAnyway": "Enregistrer quand même",
   "addTranslations": "Ajouter les traductions",
+  "seoEnhance": "Améliorer le SEO",
+  "seoEnhanceHint": "Descriptions SEO manquantes en : {{languages}}. Un clic les rédige depuis les données produit.",
+  "seoTitlesHint": "Titres SEO manquants en : {{languages}}. Améliorer les rédige depuis le nom et la marque.",
+  "seoCompleteHint": "Titres et descriptions SEO renseignés pour chaque langue avec un nom de produit.",
+  "seoEnhanced": "{{count}} champs SEO remplis depuis les données produit. Vérifiez-les avant d'enregistrer.",
+  "seoNothingToEnhance": "Rien à améliorer : chaque langue avec un nom a déjà ses textes SEO.",
+  "seoMissingTitle": "Descriptions SEO manquantes",
+  "seoMissingText": "Aucune description SEO en : {{languages}}. Les moteurs de recherche afficheront une description tronquée.",
+  "seoPublishAnyway": "Publier quand même",
+  "seoEnhanceNow": "Améliorer",
   "saved": "Modifications enregistrées",
   "created": "Produit créé",
   "deleteTitle": "Supprimer ce produit ?",
@@ -564,7 +575,9 @@
   "freeGift": {
    "badge": "Cadeau",
    "title": "Ajouter un cadeau offert",
-   "text": "Cette commande atteint {{amount}} : mettez un cadeau dans le colis."
+   "text": "Cette commande atteint {{amount}} : mettez un cadeau dans le colis.",
+   "chosen": "Le client a choisi :",
+   "from": "Cadeau dès {{amount}}"
   }
  },
  "customers": {
@@ -1949,5 +1962,35 @@
   "viewProducts": "Voir les produits",
   "keepWorking": "Continuer",
   "startOver": "Recommencer"
+ },
+ "gifts": {
+  "intro": "Produits offerts au client lors du paiement dès que la commande atteint le montant. S’il en atteint plusieurs, le client en choisit un.",
+  "loading": "Chargement des cadeaux…",
+  "openCheckout": "Ouvrir la caisse",
+  "enabled": "Offrir des cadeaux",
+  "enabledHint": "Désactivé : pas de cadeau à la caisse, pas de marque cadeau sur les commandes, et la bannière cadeau de l’accueil est masquée.",
+  "listTitle": "Produits offerts",
+  "listHint": "Jusqu’à {{max}} produits. Le plus petit montant est celui affiché dans la bannière cadeau de l’accueil.",
+  "empty": "Aucun produit offert pour l’instant. Les commandes dès {{amount}} reçoivent toujours un cadeau que vous choisissez à l’emballage.",
+  "missingProduct": "Le produit #{{id}} n’existe plus",
+  "hidden": "Masqué – non proposé",
+  "soldOut": "Épuisé – non proposé",
+  "chosenTimes_one": "Choisi une fois",
+  "chosenTimes_other": "Choisi {{count}} fois",
+  "neverChosen": "Pas encore choisi",
+  "amount": "Offert dès (montant de la commande)",
+  "remove": "Retirer le cadeau",
+  "search": "Rechercher des produits à offrir",
+  "full": "{{max}} cadeaux au maximum",
+  "noResults": "Aucun produit trouvé",
+  "add": "Ajouter",
+  "added": "Ajouté",
+  "saved": "Cadeaux enregistrés",
+  "badAmount": "Saisissez un montant de 0 ou plus pour chaque cadeau.",
+  "howTitle": "Fonctionnement",
+  "how1": "La caisse montre tous les cadeaux : ceux atteints peuvent être choisis, les autres indiquent ce qu’il manque.",
+  "how2": "Le montant compte le prix des produits après coupon. La livraison ne compte pas.",
+  "how3": "La commande garde le cadeau choisi : Commandes l’affiche avec sa photo, tout comme la page et l’e-mail de commande du client.",
+  "how4": "Un cadeau dont le stock est suivi consomme une unité, rendue si la commande est annulée. Les cadeaux épuisés ou masqués ne sont pas proposés ; s’il n’en reste aucun, les commandes dès {{amount}} reçoivent un cadeau de votre choix."
  }
 }

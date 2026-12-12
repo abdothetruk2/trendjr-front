@@ -11,9 +11,9 @@
 //   onCatalogChange(callback) -> unsubscribe     (useApi(path, { live: true }) uses it)
 //   announceCatalogChange()                      (api.js calls it after a saved change)
 
-const CHANNEL = 'trendjr-catalog';
-const STORAGE_KEY = 'trendjr_catalog_changed';
-const LOCAL_EVENT = 'trendjr:catalog-changed'; // the tab that saved the change
+const CHANNEL = 'trendgr-catalog';
+const STORAGE_KEY = 'trendgr_catalog_changed';
+const LOCAL_EVENT = 'trendgr:catalog-changed'; // the tab that saved the change
 const STALE_AFTER_MS = 30 * 1000; // hidden at least this long: ask again when shown
 const SETTLE_MS = 400; // the API drops its cached answers right after it has answered the change
 

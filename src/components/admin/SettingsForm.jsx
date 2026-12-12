@@ -230,7 +230,7 @@ export function SettingControl({ section, name, spec, value, onChange, lang }) {
     case 'font':
       return (
         <Field label={label} hint={hint}>
-          <input list="trendjr-fonts" value={value} onChange={(e) => onChange(e.target.value.replace(/[^A-Za-z0-9 ]/g, ''))} className="input" />
+          <input list="trendgr-fonts" value={value} onChange={(e) => onChange(e.target.value.replace(/[^A-Za-z0-9 ]/g, ''))} className="input" />
         </Field>
       );
     case 'localized': {
@@ -307,7 +307,7 @@ export function SettingsGroup({ group, value, onChange, lang }) {
         />
       ))}
       {group.fields.some((name) => specs[name].type === 'font') && (
-        <datalist id="trendjr-fonts">{FONT_CHOICES.map((font) => <option key={font} value={font} />)}</datalist>
+        <datalist id="trendgr-fonts">{FONT_CHOICES.map((font) => <option key={font} value={font} />)}</datalist>
       )}
     </Panel>
   );

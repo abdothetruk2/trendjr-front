@@ -23,15 +23,18 @@ import { methodKey } from "../../src/utils/payments";
 const PAGE_SIZE = 20;
 
 const itemsCount = (order) => (order.items || []).reduce((sum, item) => sum + (item.quantity || 0), 0);
-// The order reached the gift amount (OFFERS.giftFrom): the packing team adds a free gift.
-// Set by the server when the order is placed; older orders have no mark.
+// The order reached the free gift amount (Admin > Free gifts): the packing team adds the gift.
+// order.gift: the gift product the customer chose (missing when no gift product was set up:
+// then the team picks one). Set by the server when the order is placed; older orders: no mark.
 const hasFreeGift = (order) => order.freeGift === true;
 
-function FreeGiftBadge() {
+function FreeGiftBadge({ gift }) {
   const { t } = useLanguage("admin");
+  const name = gift?.name ? getText(gift.name) : "";
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-primary-100 px-2 py-0.5 text-[11px] font-bold text-primary-700">
-      <Gift className="h-3 w-3" aria-hidden="true" /> {t("adminOrders.freeGift.badge")}
+    <span className="inline-flex max-w-56 items-center gap-1 rounded-full bg-primary-100 px-2 py-0.5 text-[11px] font-bold text-primary-700">
+      <Gift className="h-3 w-3 shrink-0" aria-hidden="true" />
+      <span className="truncate">{name ? <bdi>{name}</bdi> : t("adminOrders.freeGift.badge")}</span>
     </span>
   );
 }
@@ -112,7 +115,7 @@ export default function AdminOrdersPage() {
                       <td className="px-4 py-3">
                         <p className="flex flex-wrap items-center gap-2 font-mono text-sm font-bold text-secondary">
                           {order.orderNumber}
-                          {hasFreeGift(order) && <span title={t("adminOrders.freeGift.title")} className="font-sans"><FreeGiftBadge /></span>}
+                          {hasFreeGift(order) && <span title={t("adminOrders.freeGift.title")} className="font-sans"><FreeGiftBadge gift={order.gift} /></span>}
                         </p>
                         <p className="text-xs text-slate-400">{formatDateTime(order.createdAt)} · {t("orders.items", { count: itemsCount(order) })}</p>
                       </td>
@@ -217,10 +220,29 @@ function OrderDetail({ order, onChanged }) {
     <div className="space-y-6">
       {hasFreeGift(order) && (
         <div className="flex items-start gap-3 rounded-2xl border-2 border-primary-300 bg-primary-50 p-4 text-sm text-secondary" role="note">
-          <Gift className="mt-0.5 h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
-          <div>
+          {order.gift?.name ? (
+            <ProductImage
+              src={order.gift.image ? getImageUrl(order.gift.image) : ""}
+              fallbackSrc={order.gift.image && isExternalUrl(order.gift.image) ? order.gift.image : ""}
+              alt=""
+              fit="contain"
+              className="h-14 w-14 shrink-0 rounded-xl ring-1 ring-primary-200"
+            />
+          ) : (
+            <Gift className="mt-0.5 h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+          )}
+          <div className="min-w-0">
             <p className="font-extrabold">{t("adminOrders.freeGift.title")}</p>
-            <p className="mt-0.5">{t("adminOrders.freeGift.text", { amount: formatPrice(OFFERS.giftFrom) })}</p>
+            {order.gift?.name ? (
+              <p className="mt-0.5">
+                {t("adminOrders.freeGift.chosen")}{" "}
+                <bdi className="font-bold">{getText(order.gift.name)}</bdi>
+                {order.gift.productId !== undefined && <span className="text-slate-500" dir="ltr"> · #{order.gift.productId}</span>}
+                {Number(order.gift.minOrder) > 0 && <span className="block text-xs text-slate-500">{t("adminOrders.freeGift.from", { amount: formatPrice(order.gift.minOrder) })}</span>}
+              </p>
+            ) : (
+              <p className="mt-0.5">{t("adminOrders.freeGift.text", { amount: formatPrice(OFFERS.giftFrom) })}</p>
+            )}
           </div>
         </div>
       )}

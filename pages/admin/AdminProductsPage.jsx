@@ -75,7 +75,7 @@ export default function AdminProductsPage() {
       const url = URL.createObjectURL(res.data);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `trendjr-products.${format}`;
+      a.download = `trendgr-products.${format}`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (err) {

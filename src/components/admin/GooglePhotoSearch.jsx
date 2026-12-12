@@ -37,7 +37,7 @@ function GoogleWindowLink({ words, className, title, children }) {
   function onClick(e) {
     const width = Math.min(960, Math.round((window.screen?.availWidth || 1280) / 2));
     const height = window.screen?.availHeight || 900;
-    const win = window.open(href, 'trendjr-google-images', `popup=yes,width=${width},height=${height},left=0,top=0`);
+    const win = window.open(href, 'trendgr-google-images', `popup=yes,width=${width},height=${height},left=0,top=0`);
     if (!win) return; // blocked: the link opens a tab instead
     e.preventDefault();
     try { win.opener = null; } catch { /* nothing to clear */ }

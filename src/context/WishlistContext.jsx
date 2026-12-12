@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { getProductView } from '../utils/product';
 
 const WishlistContext = createContext(null);
-const KEY = 'trendjr_wishlist';
+const KEY = 'trendgr_wishlist';
 
 function readWishlist() {
     try {

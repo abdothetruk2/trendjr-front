@@ -46,7 +46,7 @@ const TRUST_ITEMS = [
   {
     key: "shipping",
     icon: Truck,
-    title: "Free Shipping",
+    title: "Free shipping on orders over 49 €",
     subtitle: "Worldwide tracked delivery",
     to: "/faq#shipping",
   },
@@ -112,8 +112,7 @@ function DefaultBanner({ onShopNow, style }) {
     <span className="relative block h-full w-full overflow-hidden bg-[#2c0540]">
       <img
         src={HERO_WIDE.src}
-        width={HERO_WIDE.width}
-        height={HERO_WIDE.height}
+        width={"1392px"}
         alt=""
         aria-hidden="true"
         loading="eager"

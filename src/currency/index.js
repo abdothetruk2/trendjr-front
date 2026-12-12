@@ -18,8 +18,8 @@ const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replac
 export const BASE_CURRENCY = 'EUR';
 // The main currency until the store's own choice is known (prices are still stored in BASE_CURRENCY)
 export const DEFAULT_CURRENCY = String(import.meta.env.VITE_DEFAULT_CURRENCY || 'EUR').toUpperCase();
-const PREF_KEY = 'trendjr_currency'; // { code, manual }
-const RATES_KEY = 'trendjr_rates'; // { base, rates, currencies, default, updatedAt, savedAt }
+const PREF_KEY = 'trendgr_currency'; // { code, manual }
+const RATES_KEY = 'trendgr_rates'; // { base, rates, currencies, default, updatedAt, savedAt }
 const RATES_MAX_AGE = 6 * 60 * 60 * 1000;
 
 let state = {
@@ -74,9 +74,9 @@ function applyRates(data) {
 // The rates request index.html starts on a first visit, while the app's code downloads
 // (a response can be read once, so only the first caller gets it)
 function earlyRates(timeout) {
-  const early = typeof window !== 'undefined' ? window.__trendjrRates : null;
+  const early = typeof window !== 'undefined' ? window.__trendgrRates : null;
   if (!early) return null;
-  window.__trendjrRates = null;
+  window.__trendgrRates = null;
   let timer;
   return Promise.race([
     early.then((res) => {

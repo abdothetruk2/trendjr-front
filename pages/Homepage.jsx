@@ -8,6 +8,7 @@ import FlashDeals from '../src/components/FlashDeals';
 import TrustBar from '../src/components/home/TrustBar';
 import ProductRow from '../src/components/home/ProductRow';
 import PromoGiftBanner from '../src/components/home/PromoGiftBanner';
+import BogoSection from '../src/components/home/BogoSection';
 import TeaserBanner from '../src/components/home/TeaserBanner';
 import { PluginSlot, PluginSection, withPluginSections } from '../src/plugins';
 import { useSiteSettings } from '../src/settings/SiteSettingsContext';
@@ -127,18 +128,8 @@ export default function Homepage() {
                         case 'promoGift':
                             return <PromoGiftBanner key="promoGift" />;
                         case 'bogo':
-                            // Only products marked for "1+1 free" (the list stays empty on a server
-                            // that doesn't know the mark yet, instead of showing every product)
-                            return (
-                                <ProductRow
-                                    key="bogo"
-                                    id="buy-one-get-one"
-                                    title={t('bogo.title')}
-                                    text={t('bogo.text')}
-                                    path="/api/products?bogo=true&page=1&limit=12"
-                                    keep={(p) => p.bogo === true}
-                                />
-                            );
+                            // "1+1 free": the offer banner, then the products marked for it
+                            return <BogoSection key="bogo" />;
                         case 'teaser':
                             return <TeaserBanner key="teaser" />;
                         default:

@@ -16,7 +16,7 @@ window.jQuery = $;
 // last visit at once, else loaded first). On the homepage, also once the outline from
 // index.html shows its banner picture: replacing it earlier would only paint the same
 // picture a second time, later.
-Promise.allSettled([i18nReady, initCurrency(), window.__trendjrShellPainted]).finally(() => {
+Promise.allSettled([i18nReady, initCurrency(), window.__trendgrShellPainted]).finally(() => {
   const language = i18n.resolvedLanguage || i18n.language;
   applyDocumentLanguage(language);
 

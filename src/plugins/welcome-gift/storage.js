@@ -1,9 +1,9 @@
 // What the welcome gift remembers on this device. Nothing is sent anywhere: it only decides
 // when the popup shows again and which codes the checkout suggests.
-export const CODES_KEY = 'trendjr_gift_codes'; // [{ code, expiresAt }]: collected codes (checkout suggests them)
-const SEEN_KEY = 'trendjr_gift_seen'; // { at, sig }: when the popup was last closed
-const TIMER_KEY = 'trendjr_gift_timer'; // { start, sig }: when this visitor's countdown started
-const RETURNING_KEY = 'trendjr_gift_returning'; // 1: someone signed in on this device before
+export const CODES_KEY = 'trendgr_gift_codes'; // [{ code, expiresAt }]: collected codes (checkout suggests them)
+const SEEN_KEY = 'trendgr_gift_seen'; // { at, sig }: when the popup was last closed
+const TIMER_KEY = 'trendgr_gift_timer'; // { start, sig }: when this visitor's countdown started
+const RETURNING_KEY = 'trendgr_gift_returning'; // 1: someone signed in on this device before
 
 const CODE = /^[A-Z0-9_-]{3,32}$/;
 const DAY = 24 * 60 * 60 * 1000;

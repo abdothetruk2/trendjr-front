@@ -14,19 +14,9 @@ import useLanguage from '../../i18n/useLanguage';
 export default function ProductRow({ id, title, text = '', path, keep, viewAllHref = '', minItems = 2 }) {
   const { t } = useLanguage();
   const { data, loading, error, retry } = useApi(path, { live: true });
-  const scroller = useRef(null);
   const items = (Array.isArray(data) ? data : []).filter((p) => !keep || keep(p));
 
   if (!loading && !error && items.length < minItems) return null;
-
-  // One screen of cards per click; in Arabic the row runs right to left
-  const scroll = (step) => {
-    const el = scroller.current;
-    if (!el) return;
-    const rtl = getComputedStyle(el).direction === 'rtl';
-    el.scrollBy({ left: step * (rtl ? -1 : 1) * el.clientWidth, behavior: 'smooth' });
-  };
-  const arrow = 'absolute top-[38%] z-10 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-slate-200 bg-white/95 text-secondary shadow-md transition hover:border-primary-300 hover:text-primary-600 sm:grid';
 
   return (
     <section id={id} className="container-page render-later scroll-mt-24 py-5" aria-labelledby={`${id}-title`}>
@@ -54,26 +44,45 @@ export default function ProductRow({ id, title, text = '', path, keep, viewAllHr
           </button>
         </div>
       ) : (
-        <div className="relative">
-          <ul ref={scroller} className="no-scrollbar -mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-1 pb-3 pt-1 sm:gap-4">
-            {items.map((product) => (
-              <li key={product.id ?? product._id} className="flex w-[calc(50%-6px)] shrink-0 snap-start sm:w-[calc(50%-8px)] [&>*]:w-full">
-                <ProductCard product={product} />
-              </li>
-            ))}
-          </ul>
-          {items.length > 2 && (
-            <>
-              <button type="button" onClick={() => scroll(-1)} className={`${arrow} -start-3`} aria-label={t('home.previous')}>
-                <ChevronLeft className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
-              </button>
-              <button type="button" onClick={() => scroll(1)} className={`${arrow} -end-3`} aria-label={t('home.next')}>
-                <ChevronRight className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
-              </button>
-            </>
-          )}
-        </div>
+        <CardRow items={items} />
       )}
     </section>
+  );
+}
+
+// The cards themselves: two fill the width, more scroll sideways (arrows from tablet up)
+export function CardRow({ items }) {
+  const { t } = useLanguage();
+  const scroller = useRef(null);
+
+  // One screen of cards per click; in Arabic the row runs right to left
+  const scroll = (step) => {
+    const el = scroller.current;
+    if (!el) return;
+    const rtl = getComputedStyle(el).direction === 'rtl';
+    el.scrollBy({ left: step * (rtl ? -1 : 1) * el.clientWidth, behavior: 'smooth' });
+  };
+  const arrow = 'absolute top-[38%] z-10 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-slate-200 bg-white/95 text-secondary shadow-md transition hover:border-primary-300 hover:text-primary-600 sm:grid';
+
+  return (
+    <div className="relative">
+      <ul ref={scroller} className="no-scrollbar -mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-1 pb-3 pt-1 sm:gap-4">
+        {items.map((product) => (
+          <li key={product.id ?? product._id} className="flex w-[calc(50%-6px)] shrink-0 snap-start sm:w-[calc(50%-8px)] [&>*]:w-full">
+            <ProductCard product={product} />
+          </li>
+        ))}
+      </ul>
+      {items.length > 2 && (
+        <>
+          <button type="button" onClick={() => scroll(-1)} className={`${arrow} -start-3`} aria-label={t('home.previous')}>
+            <ChevronLeft className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
+          </button>
+          <button type="button" onClick={() => scroll(1)} className={`${arrow} -end-3`} aria-label={t('home.next')}>
+            <ChevronRight className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
+          </button>
+        </>
+      )}
+    </div>
   );
 }

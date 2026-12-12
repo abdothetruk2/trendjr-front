@@ -8,12 +8,12 @@ export const SITE = {
   name: 'trend-gr',
   tagline: 'Direct online shopping for tech, beauty, fashion & home',
   description:
-    'Shop trending gadgets, beauty tools, jewelry, accessories and home essentials at trend-gr. Clear prices, free shipping and cash on delivery.',
+    'Shop trending gadgets, beauty tools, jewelry, accessories and home essentials at trend-gr. Clear prices, Free shipping on orders over 49 € and cash on delivery.',
   // Public address of the storefront, used for canonical links, sharing and the sitemap
   url: (clean(env.VITE_SITE_URL) || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/+$/, ''),
   currency: clean(env.VITE_CURRENCY) || 'EUR',
   locale: 'en-US',
-  supportEmail: clean(env.VITE_SUPPORT_EMAIL) || 'support@trendjr.shop',
+  supportEmail: clean(env.VITE_SUPPORT_EMAIL) || 'support@trendgr.shop',
   supportPhone: clean(env.VITE_SUPPORT_PHONE),
   // Digits only with country code, e.g. 4915123456789 (empty = no WhatsApp link)
   whatsapp: clean(env.VITE_WHATSAPP_NUMBER).replace(/[^\d]/g, ''),

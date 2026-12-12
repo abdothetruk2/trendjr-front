@@ -7,8 +7,8 @@
 // reads the cookie, so a form posted from another site can't act for the user (no CSRF).
 // Tokens kept by older versions (localStorage / sessionStorage) move into the cookie.
 // If cookies are blocked, the token is kept in memory: signed in until the page is reloaded.
-const KEY = 'trendjr_token';
-const REMEMBER_KEY = 'trendjr_remember'; // "1" while a remembered sign-in lasts (admin settings)
+const KEY = 'trendgr_token';
+const REMEMBER_KEY = 'trendgr_remember'; // "1" while a remembered sign-in lasts (admin settings)
 const DAY = 24 * 60 * 60; // seconds
 
 let memory = null; // only when the cookie could not be saved (cookies blocked)

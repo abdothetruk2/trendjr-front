@@ -12,7 +12,7 @@ export const LANGUAGES = [
 
 export const DEFAULT_LANGUAGE = 'en';
 export const LANGUAGE_CODES = LANGUAGES.map((l) => l.code);
-export const STORAGE_KEY = 'trendjr_lang'; // { code, manual: true }: the visitor's own choice
+export const STORAGE_KEY = 'trendgr_lang'; // { code, manual: true }: the visitor's own choice
 
 export const isSupported = (code) => LANGUAGE_CODES.includes(code);
 export const languageInfo = (code) => LANGUAGES.find((l) => l.code === code) || LANGUAGES[0];

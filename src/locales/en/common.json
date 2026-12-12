@@ -47,7 +47,7 @@
   "copied": "Copied!",
   "coupon": "Coupon",
   "code": "Code: {{code}}",
-  "freeShipping": "Free Shipping",
+  "freeShipping": "Free shipping on orders over 49 € ",
   "onAllOrders": "on orders over {{amount}} ›",
   "buyerProtected": "Buyer Protected",
   "cashOnDelivery": "cash on delivery",
@@ -72,14 +72,14 @@
   "aboutUs": "About trend-gr",
   "contactUs": "Contact Us",
   "createAccount": "Create Account",
-  "about": "trend-gr brings you trending gadgets, beauty tools, jewelry, accessories and home essentials at clear prices, with free shipping and cash on delivery.",
+  "about": "trend-gr brings you trending gadgets, beauty tools, jewelry, accessories and home essentials at clear prices, with Free shipping on orders over 49 € and cash on delivery.",
   "shop": "Shop",
   "customerCare": "Customer Care",
   "companyAccount": "Company & Account",
   "copyright": "© {{year}} trend-gr Commerce. All rights reserved.",
   "paymentDelivery": "Payment and delivery",
   "cod": "Cash on delivery",
-  "freeShipping": "Free shipping",
+  "freeShipping": "Free shipping on orders over 49 €",
   "followUs": "Follow us",
   "links": "Links",
   "withdraw": "Withdraw from contract",
@@ -176,7 +176,7 @@
  },
  "seo": {
   "defaultTitle": "trend-gr | Direct Online Shopping for Tech, Fashion & Home",
-  "defaultDescription": "Shop trending gadgets, beauty tools, jewelry, accessories and home essentials at trend-gr. Clear prices, free shipping and cash on delivery."
+  "defaultDescription": "Shop trending gadgets, beauty tools, jewelry, accessories and home essentials at trend-gr. Clear prices, Free shipping on orders over 49 € and cash on delivery."
  },
  "hero": {
   "srTitle": "trend-gr: the latest trending products, all in one place",
@@ -205,8 +205,9 @@
   }
  },
  "trust": {
+  "title": "Why choose trend-gr?",
   "label": "Why shop with us",
-  "shipping": "Free shipping over {{amount}}",
+  "shipping": "Free shipping on orders over 49 € over {{amount}}",
   "returns": "14-day right of withdrawal",
   "payment": "Secure payment",
   "support": "Customer support"
@@ -406,7 +407,7 @@
  "shop": {
   "title": "Shop all products",
   "text": "Browse our collection of everyday essentials, trending finds, and products worth keeping.",
-  "metaDescription": "Browse every trend-gr product: gadgets, beauty tools, jewelry, accessories and home essentials with free shipping and cash on delivery."
+  "metaDescription": "Browse every trend-gr product: gadgets, beauty tools, jewelry, accessories and home essentials with Free shipping on orders over 49 € and cash on delivery."
  },
  "categoryPage": {
   "notFound": "Category not found",
@@ -414,7 +415,7 @@
   "notFoundText": "It may have been removed or the link is wrong.",
   "browseAll": "Browse all products",
   "eyebrow": "Explore collection",
-  "metaDescription": "Shop {{name}} at trend-gr: clear prices, free shipping and cash on delivery."
+  "metaDescription": "Shop {{name}} at trend-gr: clear prices, Free shipping on orders over 49 € and cash on delivery."
  },
  "search": {
   "metaTitle": "Search: {{q}}",
@@ -649,7 +650,7 @@
   "couponHint": "Coupons can be added at checkout.",
   "proceed": "Proceed to checkout",
   "protection": "Buyer protection on eligible orders",
-  "freeShipping": "Free shipping on orders over €49"
+  "freeShipping": "Free shipping on orders over 49 € on orders over €49"
  },
  "checkout": {
   "title": "Checkout",
@@ -970,11 +971,24 @@
  },
  "bogo": {
   "title": "Buy 1, get 1 free",
-  "text": "Buy one product and get another one free"
+  "text": "Buy one product and get the second one as a gift",
+  "eyebrow": "Special offer",
+  "free": "Free",
+  "note": "On products with the 1+1 badge",
+  "cta": "Shop the offer"
  },
  "teaser": {
-  "title": "Coming soon: the new trend-gr with thousands of products at top prices",
-  "text": "Get ready for thousands of trending products, strong deals and everyday low prices – sign up and we’ll tell you first when it launches.",
+  "title": "Coming soon: the all-new trend-gr",
+  "text": "Thousands of standout products at competitive prices! Sign up and be the first to know when we launch.",
   "cta": "Notify me"
+ },
+ "giftPicker": {
+  "title": "Free gift",
+  "choose": "Your order reaches several gifts: choose one.",
+  "yours": "Your order gets this gift for free:",
+  "free": "Free with your order",
+  "addMore": "Add {{amount}} more to get it free",
+  "unlock": "Add {{amount}} more and get a free gift",
+  "included": "A free gift is packed with your order"
  }
 }

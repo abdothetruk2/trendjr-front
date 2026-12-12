@@ -64,7 +64,7 @@ export default function AdminImportPage() {
       const url = URL.createObjectURL(res.data);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "trendjr-products-template.xlsx";
+      a.download = "trendgr-products-template.xlsx";
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (err) {

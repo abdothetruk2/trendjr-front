@@ -85,7 +85,7 @@ const fontStack = (name) => (name && name !== 'System' ? `"${name}", ui-sans-ser
 
 function ensureFont(name) {
   if (!name || name === 'System' || !/^[A-Za-z0-9 ]{2,40}$/.test(name)) return;
-  const id = `trendjr-font-${name.replace(/\s+/g, '-').toLowerCase()}`;
+  const id = `trendgr-font-${name.replace(/\s+/g, '-').toLowerCase()}`;
   if (document.getElementById(id)) return;
   const link = document.createElement('link');
   link.id = id;
@@ -135,7 +135,7 @@ export function applyTheme(theme) {
   }
   const scale = Math.min(130, Math.max(80, Number(t.fontScale) || 100));
 
-  styleTag('trendjr-theme').textContent = [
+  styleTag('trendgr-theme').textContent = [
     `:root { ${vars.join(' ')} }`,
     `html { font-size: ${scale}%; }`,
     `body { font-family: ${fontStack(t.font)}; }`,
@@ -162,9 +162,9 @@ export function applyFavicon(path, resolve) {
 export function applyCustomCode(code, { allowScripts = true } = {}) {
   const c = code || {};
   const on = c.enabled !== false;
-  styleTag('trendjr-custom-css').textContent = on ? c.css || '' : '';
+  styleTag('trendgr-custom-css').textContent = on ? c.css || '' : '';
 
-  document.querySelectorAll('[data-trendjr-custom]').forEach((node) => node.remove());
+  document.querySelectorAll('[data-trendgr-custom]').forEach((node) => node.remove());
   if (!on || !allowScripts) return;
   const insert = (html, parent, where) => {
     if (!html || !html.trim()) return;
@@ -172,7 +172,7 @@ export function applyCustomCode(code, { allowScripts = true } = {}) {
     const fragment = document.createRange().createContextualFragment(html);
     for (const node of [...fragment.childNodes]) {
       if (node.nodeType !== Node.ELEMENT_NODE) continue; // loose text between tags is dropped
-      node.setAttribute('data-trendjr-custom', where);
+      node.setAttribute('data-trendgr-custom', where);
       parent.appendChild(node);
     }
   };

@@ -3,13 +3,17 @@ import { Link } from 'react-router-dom';
 import { Gift, ChevronRight } from 'lucide-react';
 import useLanguage from '../../i18n/useLanguage';
 import { formatPrice } from '../../utils/product';
-import { OFFERS } from '../../config/offers';
+import { useSiteSettings } from '../../settings/SiteSettingsContext';
+import { giftFrom } from '../../config/offers';
 
-// "Spend 19.99 € and get a gift". The gift is never a cart line: once the order is placed,
-// the server marks it (freeGift) and the packing team adds the gift to the parcel.
+// "Spend 19.99 € and get a gift": the lowest amount of Admin > Free gifts. The gift is never a
+// cart line: the customer picks it at checkout (or the packing team does) and it is packed free.
 export default function PromoGiftBanner() {
   const { t } = useLanguage();
-  const amount = formatPrice(OFFERS.giftFrom);
+  const { settings } = useSiteSettings();
+  const from = giftFrom(settings);
+  if (from === null) return null; // gifts switched off
+  const amount = formatPrice(from);
   return (
     <section className="container-page render-later py-5" aria-labelledby="promo-gift-title">
       <div className="relative flex flex-col items-start gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-primary-600 to-primary-800 px-6 py-7 text-white sm:flex-row sm:items-center sm:gap-6 sm:px-10">

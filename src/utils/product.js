@@ -6,12 +6,14 @@ import i18n, { currentLanguage, currentLocale } from '../i18n';
 import { BASE_CURRENCY, convertPrice, currencyDecimals, displayCurrency } from '../currency';
 
 // Localized values look like { en, de, ar }; plain strings are returned as-is.
-// Without a language, the visitor's current language is used (English if missing).
+// Without a language, the visitor's current language is used. When the visitor's
+// language is missing, English is shown first, then Arabic (a product may be written
+// in Arabic first), then the other languages.
 export function getText(value, language = currentLanguage()) {
   if (typeof value === 'string') return value;
   if (typeof value === 'number') return String(value);
   if (value && typeof value === 'object') {
-    return value[language] || value.en || value.de || value.fr || value.es || value.ar || '';
+    return value[language] || value.en || value.ar || value.de || value.fr || value.es || '';
   }
   return '';
 }

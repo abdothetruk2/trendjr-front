@@ -31,7 +31,8 @@
    "plugins": "Plugins",
    "integrations": "Anmeldung & Dienste",
    "localization": "Währung & Sprache",
-   "payments": "Zahlungen"
+   "payments": "Zahlungen",
+   "gifts": "Gratis-Geschenke"
   }
  },
  "confirm": {
@@ -215,13 +216,13 @@
   "applied": "Aus {{site}} übernommen. Prüfe alles vor dem Speichern.",
   "photosFailed_one": "{{count}} Foto konnte nicht kopiert werden",
   "photosFailed_other": "{{count}} Fotos konnten nicht kopiert werden",
-  "englishNeeded": "Ergänze vor dem Speichern den englischen Produktnamen: Er ist Pflicht.",
+  "englishNeeded": "Ergänze vor dem Speichern den Produktnamen auf Englisch oder Arabisch: Einer ist Pflicht.",
   "waitForPhotos": "Warte, bis die Fotos kopiert sind, und speichere dann."
  },
  "translate": {
   "title": "Inhalt in allen Sprachen",
-  "missingSummary_one": "{{count}} Übersetzung fehlt. Kunden sehen den englischen Text, bis sie ergänzt ist.",
-  "missingSummary_other": "{{count}} Übersetzungen fehlen. Kunden sehen den englischen Text, bis sie ergänzt sind.",
+  "missingSummary_one": "{{count}} Übersetzung fehlt. Kunden sehen bis dahin den Text in einer anderen Sprache.",
+  "missingSummary_other": "{{count}} Übersetzungen fehlen. Kunden sehen bis dahin den Text in einer anderen Sprache.",
   "complete": "Alle Sprachen sind ausgefüllt.",
   "button": "Fehlende mit KI übersetzen",
   "working": "Wird übersetzt…",
@@ -242,7 +243,7 @@
   "aiDraft": "KI-Entwurf · prüfen",
   "translationOf": "Übersetzung von: {{text}}",
   "auto": "Automatisch übersetzen",
-  "autoHint": "Andere Sprachen werden beim Tippen auf Englisch automatisch ausgefüllt (als Entwürfe zum Prüfen).",
+  "autoHint": "Andere Sprachen werden beim Tippen automatisch ausgefüllt (als Entwürfe zum Prüfen).",
   "manualHint": "Automatisches Übersetzen ist aus: Fehlende Sprachen über die Schaltfläche ausfüllen.",
   "autoFailed": "Automatische Übersetzung fehlgeschlagen: {{message}}",
   "provider": {
@@ -261,7 +262,7 @@
  },
  "productForm": {
   "errors": {
-   "name": "Gib den Produktnamen (Englisch) ein.",
+   "name": "Gib den Produktnamen (Englisch oder Arabisch) ein.",
    "price": "Gib einen Preis von 0 oder mehr ein.",
    "oldPriceInvalid": "Gib einen gültigen Betrag ein oder lass das Feld leer.",
    "oldPriceLow": "Der Vergleichspreis muss höher als der Preis sein.",
@@ -288,6 +289,16 @@
   "missingText": "Fehlt in: {{languages}}. Kunden in diesen Sprachen sehen den englischen Text.",
   "saveAnyway": "Trotzdem speichern",
   "addTranslations": "Übersetzungen ergänzen",
+  "seoEnhance": "SEO verbessern",
+  "seoEnhanceHint": "SEO-Beschreibungen fehlen in: {{languages}}. Ein Klick schreibt sie aus den Produktdaten.",
+  "seoTitlesHint": "SEO-Titel fehlen in: {{languages}}. Verbessern schreibt sie aus Produktname und Marke.",
+  "seoCompleteHint": "SEO-Titel und Beschreibungen sind für jede Sprache mit Produktnamen ausgefüllt.",
+  "seoEnhanced": "{{count}} SEO-Felder aus den Produktdaten gefüllt. Bitte vor dem Speichern prüfen.",
+  "seoNothingToEnhance": "Nichts zu verbessern: Jede Sprache mit Namen hat bereits ihre SEO-Texte.",
+  "seoMissingTitle": "SEO-Beschreibungen fehlen",
+  "seoMissingText": "Keine SEO-Beschreibung in: {{languages}}. Suchmaschinen zeigen stattdessen eine abgeschnittene Beschreibung.",
+  "seoPublishAnyway": "Trotzdem veröffentlichen",
+  "seoEnhanceNow": "Jetzt verbessern",
   "saved": "Änderungen gespeichert",
   "created": "Produkt erstellt",
   "deleteTitle": "Dieses Produkt löschen?",
@@ -542,7 +553,9 @@
   "freeGift": {
    "badge": "Geschenk",
    "title": "Gratis-Geschenk beilegen",
-   "text": "Diese Bestellung erreicht {{amount}}: Bitte ein Geschenk ins Paket legen."
+   "text": "Diese Bestellung erreicht {{amount}}: Bitte ein Geschenk ins Paket legen.",
+   "chosen": "Der Kunde hat gewählt:",
+   "from": "Geschenk ab {{amount}}"
   }
  },
  "customers": {
@@ -1912,5 +1925,35 @@
   "viewProducts": "Produkte ansehen",
   "keepWorking": "Weiterarbeiten",
   "startOver": "Neu starten"
+ },
+ "gifts": {
+  "intro": "Produkte, die Kunden an der Kasse gratis erhalten, sobald die Bestellung den Betrag erreicht. Werden mehrere erreicht, wählt der Kunde eines.",
+  "loading": "Gratis-Geschenke werden geladen…",
+  "openCheckout": "Kasse öffnen",
+  "enabled": "Gratis-Geschenke anbieten",
+  "enabledHint": "Aus: kein Geschenk an der Kasse, keine Geschenk-Markierung an Bestellungen, und das Geschenk-Banner der Startseite wird ausgeblendet.",
+  "listTitle": "Geschenk-Produkte",
+  "listHint": "Bis zu {{max}} Produkte. Der niedrigste Betrag erscheint im Geschenk-Banner der Startseite.",
+  "empty": "Noch keine Geschenk-Produkte. Bestellungen ab {{amount}} erhalten weiterhin ein Geschenk, das ihr beim Packen auswählt.",
+  "missingProduct": "Produkt #{{id}} gibt es nicht mehr",
+  "hidden": "Ausgeblendet – nicht angeboten",
+  "soldOut": "Ausverkauft – nicht angeboten",
+  "chosenTimes_one": "Einmal gewählt",
+  "chosenTimes_other": "{{count}}-mal gewählt",
+  "neverChosen": "Noch nicht gewählt",
+  "amount": "Gratis ab (Bestellwert)",
+  "remove": "Geschenk entfernen",
+  "search": "Produkte suchen, um sie als Geschenk hinzuzufügen",
+  "full": "Höchstens {{max}} Geschenke",
+  "noResults": "Keine Produkte gefunden",
+  "add": "Hinzufügen",
+  "added": "Hinzugefügt",
+  "saved": "Gratis-Geschenke gespeichert",
+  "badAmount": "Gib für jedes Geschenk einen Betrag von 0 oder mehr ein.",
+  "howTitle": "So funktioniert es",
+  "how1": "Die Kasse zeigt alle Geschenke: Erreichte können gewählt werden, bei den anderen steht, wie viel noch fehlt.",
+  "how2": "Es zählt der Warenwert nach einem Gutschein. Versand zählt nicht.",
+  "how3": "Die Bestellung speichert das gewählte Geschenk: Bestellungen zeigt es mit Bild, ebenso die Bestellseite und E-Mail des Kunden.",
+  "how4": "Ein Geschenk mit Bestandsführung verbraucht eine Einheit, die bei Stornierung zurückgebucht wird. Ausverkaufte oder ausgeblendete Geschenke werden nicht angeboten; ist keines mehr übrig, erhalten Bestellungen ab {{amount}} ein Geschenk eurer Wahl."
  }
 }

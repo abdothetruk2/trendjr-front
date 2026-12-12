@@ -18,7 +18,7 @@ function adsense(client) {
   const ownFile = () => fs.existsSync(path.resolve('public/ads.txt'));
   const line = valid ? `google.com, ${client.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n` : '';
   return {  
-    name: 'trendjr-adsense',
+    name: 'trendgr-adsense',
     transformIndexHtml() {
       return valid ? [{ tag: 'meta', attrs: { name: 'google-adsense-account', content: client }, injectTo: 'head' }] : [];
     },
@@ -42,7 +42,7 @@ function adsense(client) {
 //   <meta name="google-site-verification" content="...">
 function siteVerification(code) {
   return {
-    name: 'trendjr-site-verification',
+    name: 'trendgr-site-verification',
     transformIndexHtml() {
       return code ? [{ tag: 'meta', attrs: { name: 'google-site-verification', content: code }, injectTo: 'head' }] : [];
     },
@@ -55,7 +55,7 @@ function siteVerification(code) {
 // before the app's code has loaded.
 function bootHints(apiUrl) {
   return {
-    name: 'trendjr-boot-hints',
+    name: 'trendgr-boot-hints',
     transformIndexHtml: {
       order: 'post',
       handler(html, ctx) {
@@ -65,8 +65,8 @@ function bootHints(apiUrl) {
           if (match) (texts[match[1]] ||= []).push(`/${chunk.fileName}`);
         }
         return html
-          .replace('__TRENDJR_API_URL__', JSON.stringify(apiUrl))
-          .replace('__TRENDJR_LOCALE_CHUNKS__', JSON.stringify(texts));
+          .replace('__trendgr_API_URL__', JSON.stringify(apiUrl))
+          .replace('__trendgr_LOCALE_CHUNKS__', JSON.stringify(texts));
       },
     },
   };

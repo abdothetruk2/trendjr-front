@@ -5,7 +5,7 @@
 // Kept free of React and of services/api.js: the i18n and currency modules read it while
 // the app starts.
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '').replace(/\/api$/, '');
-const CACHE_KEY = 'trendjr_site_settings';
+const CACHE_KEY = 'trendgr_site_settings';
 
 function readCache() {
   try {
@@ -39,7 +39,7 @@ export function preloadSettings(timeout = 2500) {
       const timer = setTimeout(() => controller.abort(), timeout);
       try {
         // index.html starts this request while the app's code is still downloading
-        const early = typeof window !== 'undefined' ? window.__trendjrSettings : null;
+        const early = typeof window !== 'undefined' ? window.__trendgrSettings : null;
         const res = await (early
           ? Promise.race([early, new Promise((_, reject) => controller.signal.addEventListener('abort', () => reject(new Error('timeout'))))])
           : fetch(`${API_URL}/api/settings`, { signal: controller.signal }));

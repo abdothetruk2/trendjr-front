@@ -327,12 +327,12 @@ function ThemeEditor({ value, onChange }) {
 
       <Panel title={t("appearance.fonts")} bodyClassName="space-y-4 p-5">
         <Field label={t("appearance.font")} hint={t("appearance.fontHint")}>
-          <input list="trendjr-fonts" value={value.font} onChange={(e) => onChange({ font: e.target.value.replace(/[^A-Za-z0-9 ]/g, "") })} className="input" />
+          <input list="trendgr-fonts" value={value.font} onChange={(e) => onChange({ font: e.target.value.replace(/[^A-Za-z0-9 ]/g, "") })} className="input" />
         </Field>
         <Field label={t("appearance.headingFont")} hint={t("appearance.headingFontHint")}>
-          <input list="trendjr-fonts" value={value.headingFont} onChange={(e) => onChange({ headingFont: e.target.value.replace(/[^A-Za-z0-9 ]/g, "") })} className="input" placeholder={t("appearance.sameAsText")} />
+          <input list="trendgr-fonts" value={value.headingFont} onChange={(e) => onChange({ headingFont: e.target.value.replace(/[^A-Za-z0-9 ]/g, "") })} className="input" placeholder={t("appearance.sameAsText")} />
         </Field>
-        <datalist id="trendjr-fonts">{FONT_CHOICES.map((f) => <option key={f} value={f} />)}</datalist>
+        <datalist id="trendgr-fonts">{FONT_CHOICES.map((f) => <option key={f} value={f} />)}</datalist>
         <p className="rounded-xl bg-slate-50 px-3 py-2 text-sm" style={{ fontFamily: `"${value.headingFont || value.font}", system-ui` }}>
           <span className="font-extrabold">Aa</span> · {t("appearance.fontSample")}
         </p>
