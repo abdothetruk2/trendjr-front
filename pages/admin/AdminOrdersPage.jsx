@@ -8,7 +8,7 @@ import { useToast } from "../../src/context/ToastContext";
 import { useConfirm } from "../../src/components/admin/ConfirmDialog";
 import Modal from "../../src/components/admin/Modal";
 import ProductImage from "../../src/components/ProductImage";
-import { GiftBadge } from "../../src/components/GiftLine";
+import { OFFERS } from "../../src/config/offers";
 import {
   PageHeader, Panel, Toolbar, SearchBox, FilterSelect, StatusBadge, EmptyState, ErrorState, TableSkeleton, ListFooter,
   ORDER_STATUS_OPTIONS, PAYMENT_STATUS_OPTIONS,
@@ -23,8 +23,18 @@ import { methodKey } from "../../src/utils/payments";
 const PAGE_SIZE = 20;
 
 const itemsCount = (order) => (order.items || []).reduce((sum, item) => sum + (item.quantity || 0), 0);
-// Lines marked as a gift (older orders have no gift flag: none)
-const hasGift = (order) => (order.items || []).some((item) => item.isGift === true);
+// The order reached the gift amount (OFFERS.giftFrom): the packing team adds a free gift.
+// Set by the server when the order is placed; older orders have no mark.
+const hasFreeGift = (order) => order.freeGift === true;
+
+function FreeGiftBadge() {
+  const { t } = useLanguage("admin");
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-primary-100 px-2 py-0.5 text-[11px] font-bold text-primary-700">
+      <Gift className="h-3 w-3" aria-hidden="true" /> {t("adminOrders.freeGift.badge")}
+    </span>
+  );
+}
 const methodLabel = (method) => i18n.t(`payment.methods.${methodKey(method)}`, { ns: "common" });
 const customerName = (order) => order.user?.username || order.user?.email || order.shippingAddress?.fullName || i18n.t("dashboard.deletedCustomer", { ns: "admin" });
 
@@ -102,7 +112,7 @@ export default function AdminOrdersPage() {
                       <td className="px-4 py-3">
                         <p className="flex flex-wrap items-center gap-2 font-mono text-sm font-bold text-secondary">
                           {order.orderNumber}
-                          {hasGift(order) && <span title={t("adminOrders.gift.contains")} className="font-sans"><GiftBadge /></span>}
+                          {hasFreeGift(order) && <span title={t("adminOrders.freeGift.title")} className="font-sans"><FreeGiftBadge /></span>}
                         </p>
                         <p className="text-xs text-slate-400">{formatDateTime(order.createdAt)} · {t("orders.items", { count: itemsCount(order) })}</p>
                       </td>
@@ -205,12 +215,12 @@ function OrderDetail({ order, onChanged }) {
 
   return (
     <div className="space-y-6">
-      {hasGift(order) && (
+      {hasFreeGift(order) && (
         <div className="flex items-start gap-3 rounded-2xl border-2 border-primary-300 bg-primary-50 p-4 text-sm text-secondary" role="note">
           <Gift className="mt-0.5 h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
           <div>
-            <p className="font-extrabold">{t("adminOrders.gift.contains")}</p>
-            <p className="mt-0.5">{t("adminOrders.gift.banner")}</p>
+            <p className="font-extrabold">{t("adminOrders.freeGift.title")}</p>
+            <p className="mt-0.5">{t("adminOrders.freeGift.text", { amount: formatPrice(OFFERS.giftFrom) })}</p>
           </div>
         </div>
       )}
@@ -279,11 +289,10 @@ function OrderDetail({ order, onChanged }) {
         <h3 className="mb-2 text-sm font-extrabold text-secondary">{t("orderDetail.items")}</h3>
         <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200">
           {(order.items || []).map((item, index) => (
-            <li key={`${item.product}-${index}`} className={`p-3 ${item.isGift ? "border-s-4 border-s-primary-500 bg-primary-50/60 first:rounded-t-2xl last:rounded-b-2xl" : ""}`}>
+            <li key={`${item.product}-${index}`} className="p-3">
               <div className="flex items-center gap-3">
                 <ProductImage src={getImageUrl(item.image)} fallbackSrc={isExternalUrl(item.image) ? item.image : ""} alt="" className="h-12 w-12 shrink-0 rounded-xl" />
                 <div className="min-w-0 flex-1">
-                  {item.isGift && <GiftBadge large className="mb-1" />}
                   <p className="truncate text-sm font-bold text-secondary">{getText(item.name) || t("product.unnamed")}</p>
                   <p className="text-xs text-slate-400">{item.quantity} × {formatPrice(item.price)}{item.sku ? ` · ${t("productPage.sku")} ${item.sku}` : ""}</p>
                 </div>

@@ -85,6 +85,11 @@
  "You can't change your own role": "لا يمكنك تغيير دورك",
  "Server error": "خطأ في الخادم. يرجى المحاولة لاحقاً.",
  "The request body is not valid JSON": "الطلب غير صالح",
+ "Enter your Apify API token first": "أدخل رمز Apify API أولاً",
+ "This doesn't look like an Apify API token": "لا يبدو هذا رمز Apify API",
+ "Apify did not accept this API token": "لم يقبل Apify رمز API هذا",
+ "This Apify token can't read the account. Use your personal API token.": "لا يستطيع رمز Apify هذا قراءة الحساب. استخدم رمز API الشخصي.",
+ "Apify: too many requests. Please wait a minute.": "Apify: طلبات كثيرة جداً. يُرجى الانتظار دقيقة.",
  "pattern": {
   "searchKeyRejected": "لم تقبل {{name}} مفتاح API. تحقّق من المفتاح في تسجيل الدخول والخدمات.",
   "searchNoCredits": "{{name}}: لم يتبقَّ رصيد بحث، أو هناك عمليات بحث كثيرة في وقت واحد. تحقّق من خطتك لدى {{name}}.",
@@ -263,5 +268,9 @@
  "This is not the code of a web page. Open the page's source (Ctrl+U), copy all of it and paste it here": "هذا ليس كود صفحة ويب. افتح مصدر الصفحة (Ctrl+U)، وانسخه كله، ثم الصقه هنا",
  "The pasted code is larger than 32 MB. Paste the code of one product page": "الكود الملصق أكبر من 32 ميغابايت. الصق كود صفحة منتج واحدة",
  "Enter the product page's web address too": "أدخل عنوان صفحة المنتج أيضاً",
- "This is the code of a security check, not of the product. Open the product page in your browser first, then copy its code": "هذا كود صفحة تحقق أمني وليس كود المنتج. افتح صفحة المنتج في متصفحك أولاً، ثم انسخ كودها"
+ "This is the code of a security check, not of the product. Open the product page in your browser first, then copy its code": "هذا كود صفحة تحقق أمني وليس كود المنتج. افتح صفحة المنتج في متصفحك أولاً، ثم انسخ كودها",
+ "Enter your Shopify shop domain first (like your-shop.myshopify.com)": "أدخل أولاً نطاق متجر Shopify الخاص بك (مثل متجرك.myshopify.com)",
+ "Enter the Shopify Admin API access token first": "أدخل أولاً رمز وصول Shopify Admin API",
+ "At most 500 products can be translated at once. Narrow the selection and run it again": "يمكن ترجمة 500 منتج كحد أقصى في المرة الواحدة. ضيّق الاختيار وحاول مرة أخرى",
+ "Shopify did not accept the access token for this shop. Check the token and that it may read products": "لم يقبل Shopify رمز الوصول لهذا المتجر. تحقق من الرمز ومن أنه يمكنه قراءة المنتجات"
 }

@@ -21,7 +21,7 @@
  },
  "header": {
   "openMenu": "Open menu",
-  "homeLink": "trend gr home",
+  "homeLink": "trend-gr home",
   "tagline": "Direct Market",
   "searchPlaceholder": "Search gadgets, beauty, jewelry, deals...",
   "searchLabel": "Search products",
@@ -48,13 +48,13 @@
   "coupon": "Coupon",
   "code": "Code: {{code}}",
   "freeShipping": "Free Shipping",
-  "onAllOrders": "on all orders ›",
+  "onAllOrders": "on orders over {{amount}} ›",
   "buyerProtected": "Buyer Protected",
   "cashOnDelivery": "cash on delivery",
   "help": "Help",
   "trackOrder": "Track Order",
   "helpCenter": "Help Center",
-  "sell": "Sell on trend gr"
+  "sell": "Sell on trend-gr"
  },
  "footer": {
   "allProducts": "All Products",
@@ -69,14 +69,14 @@
   "newsletterDone": "Thanks! You're on the list.",
   "newsletterLabel": "Get weekly drop alerts & private codes",
   "join": "Join",
-  "aboutUs": "About trend gr",
+  "aboutUs": "About trend-gr",
   "contactUs": "Contact Us",
   "createAccount": "Create Account",
-  "about": "trend gr brings you trending gadgets, beauty tools, jewelry, accessories and home essentials at clear prices, with free shipping and cash on delivery.",
+  "about": "trend-gr brings you trending gadgets, beauty tools, jewelry, accessories and home essentials at clear prices, with free shipping and cash on delivery.",
   "shop": "Shop",
   "customerCare": "Customer Care",
   "companyAccount": "Company & Account",
-  "copyright": "© {{year}} trend gr Commerce. All rights reserved.",
+  "copyright": "© {{year}} trend-gr Commerce. All rights reserved.",
   "paymentDelivery": "Payment and delivery",
   "cod": "Cash on delivery",
   "freeShipping": "Free shipping",
@@ -97,7 +97,7 @@
   "helpFaq": "Help & FAQ",
   "title": "Menu",
   "close": "Close menu",
-  "welcome": "Welcome to trend gr",
+  "welcome": "Welcome to trend-gr",
   "welcomeText": "Sign in to follow your orders and keep your favorites.",
   "browse": "Browse",
   "yourAccount": "Your account"
@@ -175,11 +175,11 @@
   "viewDetails": "View full details"
  },
  "seo": {
-  "defaultTitle": "trend gr | Direct Online Shopping for Tech, Fashion & Home",
-  "defaultDescription": "Shop trending gadgets, beauty tools, jewelry, accessories and home essentials at trend gr. Clear prices, free shipping and cash on delivery."
+  "defaultTitle": "trend-gr | Direct Online Shopping for Tech, Fashion & Home",
+  "defaultDescription": "Shop trending gadgets, beauty tools, jewelry, accessories and home essentials at trend-gr. Clear prices, free shipping and cash on delivery."
  },
  "hero": {
-  "srTitle": "trend gr: the latest trending products, all in one place",
+  "srTitle": "trend-gr: the latest trending products, all in one place",
   "badge": "The latest trending products",
   "subtitle": "Everything new and special in one place",
   "shopNow": "Shop now",
@@ -205,25 +205,11 @@
   }
  },
  "trust": {
-  "eyebrow": "Why Choose trend gr?",
-  "title": "From Factory to Your Door — Full Transparency",
-  "text": "Average worldwide delivery in 7–21 days with end-to-end parcel visibility.",
-  "delivery": {
-   "title": "Worldwide Free Delivery",
-   "text": "Every single order ships free with no minimum basket required and live milestone tracking."
-  },
-  "qc": {
-   "title": "Pre-Shipment QC Check",
-   "text": "Items are sourced directly from vetted workshops and inspected before leaving the warehouse."
-  },
-  "protection": {
-   "title": "100% Buyer Protection",
-   "text": "Encrypted checkout and full hassle-free refunds if an order arrives damaged or undelivered."
-  },
-  "support": {
-   "title": "Responsive Support Team",
-   "text": "Real human specialists ready to help with tracking updates, sizing, or returns anytime."
-  }
+  "label": "Why shop with us",
+  "shipping": "Free shipping over {{amount}}",
+  "returns": "14-day right of withdrawal",
+  "payment": "Secure payment",
+  "support": "Customer support"
  },
  "loader": {
   "tagline": "DISCOVER YOUR NEXT TREND",
@@ -236,7 +222,7 @@
  },
  "grid": {
   "tabs": {
-   "all": "Explore All",
+   "all": "All",
    "popular": "Best-Selling",
    "newest": "New Arrivals",
    "rating": "Top Rated"
@@ -368,12 +354,8 @@
   "added": "Added to cart",
   "viewCart": "View cart"
  },
- "gift": {
-  "toggle": "This is a gift",
-  "toggleHint": "No extra charge – our packing team will see it when packing.",
-  "toggleNamed": "{{name}} is a gift",
-  "badge": "Gift",
-  "addedToCart": "Added to cart as a gift"
+ "announcement": {
+  "edit": "Edit this message"
  },
  "account": {
   "emailInvalid": "Enter a valid email address.",
@@ -414,14 +396,17 @@
   "country": "Country"
  },
  "home": {
-  "eyebrow": "Just for you",
-  "title": "Discover products"
+  "bestSellers": "Best sellers",
+  "newArrivals": "Newly arrived",
+  "latest": "Latest products",
+  "viewAll": "View all",
+  "previous": "Previous",
+  "next": "Next"
  },
  "shop": {
   "title": "Shop all products",
-  "eyebrow": "Discover something good",
   "text": "Browse our collection of everyday essentials, trending finds, and products worth keeping.",
-  "metaDescription": "Browse every trend gr product: gadgets, beauty tools, jewelry, accessories and home essentials with free shipping and cash on delivery."
+  "metaDescription": "Browse every trend-gr product: gadgets, beauty tools, jewelry, accessories and home essentials with free shipping and cash on delivery."
  },
  "categoryPage": {
   "notFound": "Category not found",
@@ -429,7 +414,7 @@
   "notFoundText": "It may have been removed or the link is wrong.",
   "browseAll": "Browse all products",
   "eyebrow": "Explore collection",
-  "metaDescription": "Shop {{name}} at trend gr: clear prices, free shipping and cash on delivery."
+  "metaDescription": "Shop {{name}} at trend-gr: clear prices, free shipping and cash on delivery."
  },
  "search": {
   "metaTitle": "Search: {{q}}",
@@ -494,7 +479,7 @@
    "title": "Shipping & delivery",
    "cost": {
     "q": "How much does shipping cost?",
-    "a": "Shipping is free on every order, with no minimum basket."
+    "a": "Shipping is free on orders over €49. For smaller orders you will see the shipping cost at checkout."
    },
    "time": {
     "q": "How long does delivery take?",
@@ -570,7 +555,7 @@
    "product": "Product question",
    "shipping": "Shipping and delivery",
    "returns": "Returns and refunds",
-   "selling": "Selling on trend gr",
+   "selling": "Selling on trend-gr",
    "other": "Other"
   }
  },
@@ -664,7 +649,7 @@
   "couponHint": "Coupons can be added at checkout.",
   "proceed": "Proceed to checkout",
   "protection": "Buyer protection on eligible orders",
-  "freeShipping": "Free shipping on all orders"
+  "freeShipping": "Free shipping on orders over €49"
  },
  "checkout": {
   "title": "Checkout",
@@ -861,7 +846,8 @@
   "payRetryText": "Your order is still reserved. You can pay now or choose another payment method below.",
   "processing": "Your payment is being processed (with SEPA Direct Debit or bank transfer this can take a few days). We'll update your order as soon as it's confirmed.",
   "withdrawalReceived": "Your withdrawal declaration for this order was received on {{date}}.",
-  "withdrawHint": "Changed your mind? As a consumer you can withdraw from the contract within 14 days of delivery."
+  "withdrawHint": "Changed your mind? As a consumer you can withdraw from the contract within 14 days of delivery.",
+  "freeGift": "Free gift"
  },
  "app": {
   "loadingPage": "Loading the page…",
@@ -977,5 +963,18 @@
   "checkoutApplied": "Welcome coupon applied automatically: you save {{amount}}",
   "checkoutMissing": "Your welcome coupon applies from {{minOrder}}: add {{amount}} more.",
   "useAgain": "Use my welcome coupon"
+ },
+ "promoGift": {
+  "title": "Orders over {{amount}}: a free gift included",
+  "text": "Your gift is added to the parcel once your order is complete – nothing to add to the cart."
+ },
+ "bogo": {
+  "title": "Buy 1, get 1 free",
+  "text": "Buy one product and get another one free"
+ },
+ "teaser": {
+  "title": "Coming soon: the new trend-gr with thousands of products at top prices",
+  "text": "Get ready for thousands of trending products, strong deals and everyday low prices – sign up and we’ll tell you first when it launches.",
+  "cta": "Notify me"
  }
 }

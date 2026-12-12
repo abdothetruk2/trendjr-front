@@ -86,6 +86,11 @@
  "Server error": "Error del servidor. Inténtalo más tarde.",
  "The request body is not valid JSON": "La solicitud no es válida",
  "Exchange rates are not available right now": "Los tipos de cambio no están disponibles en este momento",
+ "Enter your Apify API token first": "Primero escribe tu token de API de Apify",
+ "This doesn't look like an Apify API token": "Esto no parece un token de API de Apify",
+ "Apify did not accept this API token": "Apify no aceptó este token de API",
+ "This Apify token can't read the account. Use your personal API token.": "Este token de Apify no puede leer la cuenta. Usa tu token de API personal.",
+ "Apify: too many requests. Please wait a minute.": "Apify: demasiadas solicitudes. Espera un minuto.",
  "pattern": {
   "searchKeyRejected": "{{name}} no aceptó la clave API. Revisa la clave en Inicio de sesión y servicios.",
   "searchNoCredits": "{{name}}: no quedan búsquedas o hay demasiadas a la vez. Revisa tu plan en {{name}}.",
@@ -236,5 +241,9 @@
  "This is not the code of a web page. Open the page's source (Ctrl+U), copy all of it and paste it here": "Esto no es el código de una página web. Abre el código fuente de la página (Ctrl+U), cópialo todo y pégalo aquí",
  "The pasted code is larger than 32 MB. Paste the code of one product page": "El código pegado supera los 32 MB. Pega el código de una sola página de producto",
  "Enter the product page's web address too": "Introduce también la dirección web de la página del producto",
- "This is the code of a security check, not of the product. Open the product page in your browser first, then copy its code": "Este es el código de una comprobación de seguridad, no del producto. Abre primero la página del producto en tu navegador y luego copia su código"
+ "This is the code of a security check, not of the product. Open the product page in your browser first, then copy its code": "Este es el código de una comprobación de seguridad, no del producto. Abre primero la página del producto en tu navegador y luego copia su código",
+ "Enter your Shopify shop domain first (like your-shop.myshopify.com)": "Introduce primero el dominio de tu tienda Shopify (p. ej., tu-tienda.myshopify.com)",
+ "Enter the Shopify Admin API access token first": "Introduce primero el token de acceso de la API de administración de Shopify",
+ "At most 500 products can be translated at once. Narrow the selection and run it again": "Como máximo se pueden traducir 500 productos a la vez. Reduce la selección y vuelve a intentarlo",
+ "Shopify did not accept the access token for this shop. Check the token and that it may read products": "Shopify no aceptó el token de acceso para esta tienda. Comprueba el token y que pueda leer productos"
 }

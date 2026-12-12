@@ -82,8 +82,7 @@ export const SCHEMA = {
     showTagline: f.bool(true),
   },
   home: {
-    sections: f.sections(['categories', 'banner', 'flashDeals', 'products', 'trust']),
-    productsEyebrow: f.loc(60),
+    sections: f.sections(['categories', 'banner', 'bestSellers', 'newArrivals', 'products', 'trust', 'promoGift', 'bogo', 'teaser', 'flashDeals']),
     productsTitle: f.loc(80),
   },
   product: {
@@ -151,6 +150,11 @@ export const SCHEMA = {
     // Google AdSense (store pages only; the publisher ID is public by design)
     adsense: f.bool(false),
     adsenseClient: f.text('', 30),
+    // Shopify product import (utils/shopify.js): shop domain + Admin API access token
+    shopifyStore: f.text('', 100),
+    shopifyApiKey: f.secret(),
+    // Apify (backend utils/apify.js): the owner's Apify account, for pages the server can't read itself
+    apifyToken: f.secret(),
   },
   // Checkout payment methods (Admin > Payments). Not in the public settings: the storefront
   // reads GET /api/payments/options.
@@ -225,7 +229,9 @@ const defaultsOf = (section) => Object.fromEntries(Object.entries(SCHEMA[section
 
 export const DEFAULT_SETTINGS = {
   ...Object.fromEntries(Object.keys(SCHEMA).map((s) => [s, defaultsOf(s)])),
-  banner: { mode: 'default', heightDesktop: 520, heightMobile: 420, autoplay: true, interval: 6, slides: [] },
+  // Size per device (Admin > Appearance > Banner): phone <640px, tablet 640-1023,
+  // laptop 1024-1279, desktop 1280+. Heights px, widths % of the page content.
+  banner: { mode: 'default', heightDesktop: 300, heightLaptop: 275, heightTablet: 215, heightMobile: 260, widthDesktop: 100, widthLaptop: 100, widthTablet: 100, widthMobile: 100, autoplay: true, interval: 6, slides: [] },
   customCode: { enabled: true, css: '', head: '', body: '' },
   // { [lang]: { 'about.title': '…' } }: replaces store texts (Admin > Appearance > Texts)
   texts: {},
@@ -242,7 +248,7 @@ export const FORM = [
   { key: 'banner', custom: true },
   { key: 'layout', groups: [
     { key: 'header', section: 'header', fields: ['sticky', 'showPromoBar', 'showNav', 'navLinks', 'showCategoriesButton', 'showSearch', 'showLanguage', 'showCurrency', 'showAccount', 'showWishlist', 'showCartTotal', 'showTagline'] },
-    { key: 'home', section: 'home', fields: ['sections', 'productsEyebrow', 'productsTitle'] },
+    { key: 'home', section: 'home', fields: ['sections', 'productsTitle'] },
   ] },
   { key: 'products', groups: [
     { key: 'grid', section: 'product', fields: ['perPage', 'gridColumns', 'gridColumnsPhone', 'hideWithoutImage', 'searchGoogleLink'] },

@@ -17,7 +17,7 @@ function adsense(client) {
   if (client && !valid) console.warn(`VITE_ADSENSE_CLIENT "${client}" is not a publisher ID like ca-pub-1234567890123456: ignored`);
   const ownFile = () => fs.existsSync(path.resolve('public/ads.txt'));
   const line = valid ? `google.com, ${client.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n` : '';
-  return {
+  return {  
     name: 'trendjr-adsense',
     transformIndexHtml() {
       return valid ? [{ tag: 'meta', attrs: { name: 'google-adsense-account', content: client }, injectTo: 'head' }] : [];
@@ -80,7 +80,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       adsense(String(env.VITE_ADSENSE_CLIENT || '').trim()),
       siteVerification(String(env.VITE_GOOGLE_SITE_VERIFICATION || '').trim()),
-      bootHints((env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '')),
+      bootHints((env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '').replace(/\/api$/, '')),
     ],
 
     // Source maps for the built files: silences Lighthouse's "missing source map"

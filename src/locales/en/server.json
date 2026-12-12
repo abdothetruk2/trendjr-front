@@ -227,5 +227,9 @@
  "This is not the code of a web page. Open the page's source (Ctrl+U), copy all of it and paste it here": "This is not the code of a web page. Open the page's source (Ctrl+U), copy all of it and paste it here",
  "The pasted code is larger than 32 MB. Paste the code of one product page": "The pasted code is larger than 32 MB. Paste the code of one product page",
  "Enter the product page's web address too": "Enter the product page's web address too",
- "This is the code of a security check, not of the product. Open the product page in your browser first, then copy its code": "This is the code of a security check, not of the product. Open the product page in your browser first, then copy its code"
+ "This is the code of a security check, not of the product. Open the product page in your browser first, then copy its code": "This is the code of a security check, not of the product. Open the product page in your browser first, then copy its code",
+ "Enter your Shopify shop domain first (like your-shop.myshopify.com)": "Enter your Shopify shop domain first (like your-shop.myshopify.com)",
+ "Enter the Shopify Admin API access token first": "Enter the Shopify Admin API access token first",
+ "At most 500 products can be translated at once. Narrow the selection and run it again": "At most 500 products can be translated at once. Narrow the selection and run it again",
+ "Shopify did not accept the access token for this shop. Check the token and that it may read products": "Shopify did not accept the access token for this shop. Check the token and that it may read products"
 }

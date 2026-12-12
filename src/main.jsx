@@ -1,10 +1,15 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import $ from 'jquery';
 import App from './App.jsx'
 import "./index.css" // Tailwind + theme, loaded once for every page
 import i18n, { i18nReady, applyDocumentLanguage } from './i18n';
 import { saveLanguage } from './i18n/languages';
 import { initCurrency } from './currency';
+
+// Global jQuery: custom code from Admin > Appearance (src/settings/theme.js) may call $()
+window.$ = $;
+window.jQuery = $;
 
 // Render once the visitor's language (and only that language) and currency are known. Both
 // follow the store's choice in Admin > Currency & language (src/settings/cache.js: from the

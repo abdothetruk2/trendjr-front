@@ -1,24 +1,30 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { X } from 'lucide-react';
+import { Pencil, X } from 'lucide-react';
 import { contrastText } from '../../settings/theme';
 import useLanguage from '../../i18n/useLanguage';
 import { getText } from '../../utils/product';
+import { useAuth } from '../../context/AuthContext';
+import { isPreviewFrame } from '../../settings/SiteSettingsContext';
 
 // The message until the admin writes their own, in every language. The homepage outline in
 // index.html has the same texts (it sizes its bar with them): keep both in step.
 const DEFAULT_TEXT = {
-  en: 'Free shipping on every order this week!',
-  de: 'Diese Woche versandkostenfrei bestellen!',
-  ar: 'شحن مجاني لكل الطلبات هذا الأسبوع!',
-  fr: 'Livraison offerte sur chaque commande cette semaine\u00a0!',
-  es: '¡Envío gratis en cada pedido esta semana!',
+  en: 'Free shipping on orders over 49\u00a0€',
+  de: 'Kostenloser Versand ab 49\u00a0€',
+  ar: 'شحن مجاني للطلبات فوق 49\u00a0€',
+  fr: 'Livraison gratuite dès 49\u00a0€ d’achat',
+  es: 'Envío gratis en pedidos de más de 49\u00a0€',
 };
 
 // A colored message strip above the header (sales, shipping news, opening hours).
 // The message is per language (older settings: one text for every language).
+// Signed-in admins also see a pencil that opens its settings (Admin > Plugins), except in the
+// dashboard's live preview.
 function AnnouncementBar({ config }) {
   const { t, lang } = useLanguage();
+  const { user } = useAuth();
+  const canEdit = user?.role === 'admin' && !isPreviewFrame();
   const text = getText(config.text, lang).trim();
   const key = `trendjr_announcement_closed:${text}`;
   const [closedKey, setClosedKey] = useState(() => (sessionStorage.getItem(key) === '1' ? key : null));
@@ -35,6 +41,16 @@ function AnnouncementBar({ config }) {
           ? <a href={config.link} className="underline-offset-2 hover:underline" target="_blank" rel="noopener noreferrer">{content}</a>
           : <Link to={config.link} className="underline-offset-2 hover:underline">{content}</Link>
       ) : content}
+      {canEdit && (
+        <Link
+          to="/admin/plugins?edit=announcement-bar"
+          className="absolute start-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full opacity-80 hover:opacity-100"
+          aria-label={t('announcement.edit')}
+          title={t('announcement.edit')}
+        >
+          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      )}
       {config.closable && (
         <button
           type="button"
@@ -54,7 +70,7 @@ export default {
   title: 'Announcement bar',
   description: 'A colored message strip above the store header, with an optional link.',
   version: '1.0.0',
-  author: 'trend gr',
+  author: 'trend-gr',
   enabledByDefault: false,
   settings: [
     { key: 'text', label: 'Message', type: 'localized', default: DEFAULT_TEXT, help: 'One per language; an empty language shows the English one.' },

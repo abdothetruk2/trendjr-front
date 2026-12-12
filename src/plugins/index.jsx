@@ -116,8 +116,27 @@ export const PLUGIN_SECTIONS = FRONTEND_PLUGINS.flatMap((plugin) =>
 
 // The homepage order (settings.home.sections) with plugin sections: new ones are added at
 // the end, ones of turned-off or removed plugins are left out.
+// The homepage's built-in sections in their default order (2026-12-11: banner, trust row,
+// best sellers, new arrivals, latest products, then the offers). Keep in step with
+// src/settings/schema.js and backend/config/settingsSchema.js.
+export const HOME_SECTIONS = ['categories', 'banner', 'trust', 'bestSellers', 'newArrivals', 'products', 'promoGift', 'bogo', 'teaser', 'flashDeals'];
+
+// A list saved before that layout (no "bestSellers") is shown in the new order, keeping the
+// sections that were hidden hidden; a newer list keeps its own order (new sections at the end).
+export function homeLayout(saved) {
+  const list = (Array.isArray(saved) ? saved : []).filter((s) => s && typeof s.id === 'string');
+  if (list.some((s) => s.id === 'bestSellers')) {
+    return [...list, ...HOME_SECTIONS.filter((id) => !list.some((s) => s.id === id)).map((id) => ({ id, enabled: true }))];
+  }
+  const enabled = new Map(list.map((s) => [s.id, s.enabled !== false]));
+  return [
+    ...HOME_SECTIONS.map((id) => ({ id, enabled: enabled.has(id) ? enabled.get(id) : true })),
+    ...list.filter((s) => s.id.startsWith('plugin:')),
+  ];
+}
+
 export function withPluginSections(sections, pluginState) {
-  const list = (sections || []).filter((s) => !s.id.startsWith('plugin:') || PLUGIN_SECTIONS.some((p) => p.id === s.id));
+  const list = homeLayout(sections).filter((s) => HOME_SECTIONS.includes(s.id) || PLUGIN_SECTIONS.some((p) => p.id === s.id));
   for (const section of PLUGIN_SECTIONS) {
     if (!list.some((s) => s.id === section.id)) list.push({ id: section.id, enabled: true });
   }

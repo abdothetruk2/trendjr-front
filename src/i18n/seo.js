@@ -60,7 +60,24 @@ function apply(page) {
   setMeta('property', 'og:description', desc);
   setMeta('property', 'og:site_name', siteName());
   setMeta('property', 'og:locale', languageInfo(currentLanguage()).locale.split('-u-')[0].replace('-', '_'));
-  setMeta('property', 'og:image', image || defaults.image || '');
+  // og:locale:alternate for the other offered languages (as the API writes them; kept
+  // from the server page until the layout has told us the offered languages)
+  if (place) {
+    document.head.querySelectorAll('meta[property="og:locale:alternate"]').forEach((el) => el.remove());
+    for (const info of LANGUAGES.filter((l) => place.languages.includes(l.code) && l.code !== currentLanguage())) {
+      const el = document.createElement('meta');
+      el.setAttribute('property', 'og:locale:alternate');
+      el.setAttribute('content', info.locale.split('-u-')[0].replace('-', '_'));
+      document.head.appendChild(el);
+    }
+  }
+  const ogImage = image || defaults.image || '';
+  setMeta('property', 'og:image', ogImage);
+  setMeta('property', 'og:image:alt', ogImage ? fullTitle : '');
+  setMeta('name', 'twitter:card', ogImage ? 'summary_large_image' : 'summary');
+  setMeta('name', 'twitter:title', fullTitle);
+  setMeta('name', 'twitter:description', desc);
+  setMeta('name', 'twitter:image', ogImage);
   applyLinks();
 }
 

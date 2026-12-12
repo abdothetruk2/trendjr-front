@@ -5,6 +5,9 @@ import {
   Store, SlidersHorizontal, Languages,
 } from "lucide-react";
 import TextsEditor from "../../src/components/admin/TextsEditor";
+import { HERO_TEXT_KEYS } from "../../src/components/HeroBanner";
+import { useAiStatus } from "../../src/components/admin/TranslationEditor";
+import i18n from "../../src/i18n/index";
 import { ColorField, RangeField, Segmented, SettingsGroup } from "../../src/components/admin/SettingsForm";
 import { EDITABLE_SECTIONS, FORM, SCHEMA } from "../../src/settings/schema";
 import api, { getErrorMessage } from "../../src/services/api";
@@ -34,7 +37,7 @@ const DEVICES = [
 ];
 const PAGES = ["/", "/shop", "/offers", "/cart", "/about", "/faq", "/contact", "/login", "/register"];
 const PRESETS = [
-  { name: "trend gr", primary: "#4e0d6c", secondary: "#111a2e", accent: "#8ac926", background: "#f6f7fb" },
+  { name: "trend-gr", primary: "#4e0d6c", secondary: "#111a2e", accent: "#8ac926", background: "#f6f7fb" },
   { name: "Ocean", primary: "#0e6ba8", secondary: "#0a2540", accent: "#22d3ee", background: "#f3f8fc" },
   { name: "Forest", primary: "#1f7a4d", secondary: "#12261b", accent: "#f4b400", background: "#f4f8f5" },
   { name: "Sunset", primary: "#e4572e", secondary: "#2b1d16", accent: "#ffc145", background: "#fff8f3" },
@@ -156,7 +159,7 @@ export default function AdminAppearancePage() {
           <div role="tabpanel" className="space-y-4">
             {tab === "theme" && <ThemeEditor value={draft.theme} onChange={(patch) => update("theme", patch)} />}
             {tab === "branding" && <BrandingEditor value={draft.branding} onChange={(patch) => update("branding", patch)} />}
-            {tab === "banner" && <BannerEditor value={draft.banner} onChange={(patch) => update("banner", patch)} />}
+            {tab === "banner" && <BannerEditor value={draft.banner} onChange={(patch) => update("banner", patch)} textsValue={draft.texts} onTextsChange={(patch) => update("texts", patch)} />}
             {tab === "customCode" && <CodeEditor value={draft.customCode} onChange={(patch) => update("customCode", patch)} />}
             {tab === "texts" && <TextsEditor value={draft.texts} onChange={(patch) => update("texts", patch)} lang={lang} onLangChange={setLang} />}
             {(() => {
@@ -354,7 +357,7 @@ function BrandingEditor({ value, onChange }) {
         <RangeField label={t("appearance.logoHeight")} value={value.logoHeight} min={20} max={120} unit="px" onChange={(logoHeight) => onChange({ logoHeight })} />
         <Toggle checked={value.showName} onChange={(showName) => onChange({ showName })} label={t("appearance.showName")} description={t("appearance.showNameText")} />
         <Field label={t("appearance.siteName")} hint={t("appearance.siteNameHint")}>
-          <input value={value.siteName} maxLength={60} onChange={(e) => onChange({ siteName: e.target.value })} className="input" placeholder="trend gr" />
+          <input value={value.siteName} maxLength={60} onChange={(e) => onChange({ siteName: e.target.value })} className="input" placeholder="trend-gr" />
         </Field>
       </Panel>
       <Panel title={t("appearance.favicon")} description={t("appearance.faviconText")} bodyClassName="p-5">
@@ -364,12 +367,16 @@ function BrandingEditor({ value, onChange }) {
   );
 }
 
-const emptySlide = () => ({ image: "", mobileImage: "", title: {}, subtitle: {}, buttonText: {}, buttonLink: "/shop", align: "start", textColor: "light", overlay: 35 });
+const emptySlide = () => ({ image: "", mobileImage: "", alt: {}, title: {}, subtitle: {}, buttonText: {}, buttonLink: "/shop", align: "start", textColor: "light", overlay: 35 });
 
-function BannerEditor({ value, onChange }) {
+function BannerEditor({ value, onChange, textsValue, onTextsChange }) {
   const { t } = useLanguage("admin");
+  const toast = useToast();
+  const ai = useAiStatus();
+  const { settings: siteSettings } = useSiteSettings();
   const [lang, setLang] = useState("en");
   const [open, setOpen] = useState(0);
+  const [bulkRunning, setBulkRunning] = useState(false);
   const slides = value.slides || [];
   const setSlides = (next) => onChange({ slides: next });
   const updateSlide = (i, patch) => setSlides(slides.map((s, j) => (j === i ? { ...s, ...patch } : s)));
@@ -380,6 +387,69 @@ function BannerEditor({ value, onChange }) {
     setSlides(next);
     setOpen(i + step);
   };
+
+  // Fill empty languages of every slide text (alt, title, subtitle, button) and of the
+  // built-in banner texts (hero.*) from English, through the store's translate service
+  // (Admin > Sign-in & services). Existing translations are never overwritten, like the
+  // product form's auto-translate. The API takes at most 10 fields per call, so jobs are
+  // grouped by English text and sent in chunks.
+  async function bulkTranslate() {
+    const codes = LANGUAGES.map((l) => l.code);
+    const targets = (siteSettings.localization?.languages || codes).filter((l) => l !== "en" && codes.includes(l));
+    const jobs = [];
+    for (const [i, slide] of slides.entries()) {
+      for (const field of ["alt", "title", "subtitle", "buttonText"]) {
+        const source = (slide[field]?.en || "").trim();
+        if (!source) continue;
+        for (const lang of targets) if (!(slide[field]?.[lang] || "").trim()) jobs.push({ kind: "slide", index: i, field, lang, text: source });
+      }
+    }
+    for (const key of HERO_TEXT_KEYS) {
+      const builtIn = i18n.t(key, { ns: "common", lng: "en" });
+      const source = (textsValue?.en?.[key] || "").trim() || (typeof builtIn === "string" ? builtIn.trim() : "");
+      if (!source) continue;
+      for (const lang of targets) if (!(textsValue?.[lang]?.[key] || "").trim()) jobs.push({ kind: "hero", key, lang, text: source });
+    }
+    if (!jobs.length) { toast.info(t("appearance.bulkNothing")); return; }
+    setBulkRunning(true);
+    try {
+      const byText = new Map();
+      for (const job of jobs) {
+        if (!byText.has(job.text)) byText.set(job.text, new Set());
+        byText.get(job.text).add(job.lang);
+      }
+      const texts = [...byText.keys()];
+      const done = new Map(); // English text -> { lang: translation }
+      for (let at = 0; at < texts.length; at += 10) {
+        const chunk = texts.slice(at, at + 10);
+        const to = [...new Set(chunk.flatMap((text) => [...byText.get(text)]))];
+        const res = await api.post("/api/admin/translate", { from: "en", to, fields: Object.fromEntries(chunk.map((text, i) => [`f${i}`, text])) });
+        chunk.forEach((text, i) => {
+          const per = {};
+          for (const lang of to) { const v = res.data.translations?.[lang]?.[`f${i}`]; if (v) per[lang] = v; }
+          done.set(text, per);
+        });
+      }
+      const nextSlides = slides.map((s) => ({ ...s, alt: { ...s.alt }, title: { ...s.title }, subtitle: { ...s.subtitle }, buttonText: { ...s.buttonText } }));
+      const nextTexts = Object.fromEntries(Object.entries(textsValue || {}).map(([l, entries]) => [l, { ...entries }]));
+      let count = 0;
+      for (const job of jobs) {
+        const v = done.get(job.text)?.[job.lang];
+        if (!v) continue;
+        if (job.kind === "slide") nextSlides[job.index][job.field][job.lang] = v;
+        else { if (!nextTexts[job.lang]) nextTexts[job.lang] = {}; nextTexts[job.lang][job.key] = v; }
+        count += 1;
+      }
+      if (!count) { toast.info(t("appearance.bulkNothing")); return; }
+      setSlides(nextSlides);
+      if (jobs.some((j) => j.kind === "hero")) onTextsChange(nextTexts);
+      toast.success(t("appearance.bulkDone", { count }));
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setBulkRunning(false);
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -392,8 +462,24 @@ function BannerEditor({ value, onChange }) {
         />
         {value.mode !== "hidden" && (
           <>
-            <RangeField label={t("appearance.heightDesktop")} value={value.heightDesktop} min={160} max={900} step={10} unit="px" onChange={(heightDesktop) => onChange({ heightDesktop })} />
-            <RangeField label={t("appearance.heightMobile")} value={value.heightMobile} min={120} max={900} step={10} unit="px" onChange={(heightMobile) => onChange({ heightMobile })} />
+            {/* Size per device: phone, tablet, laptop, computer (heights px, widths %) */}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <RangeField label={t("appearance.heightMobile")} hint={t("appearance.heightMobileHint")} value={value.heightMobile ?? 260} min={120} max={900} step={10} unit="px" onChange={(heightMobile) => onChange({ heightMobile })} />
+              <RangeField label={t("appearance.widthMobile")} value={value.widthMobile ?? 100} min={50} max={100} unit="%" onChange={(widthMobile) => onChange({ widthMobile })} />
+              <RangeField label={t("appearance.heightTablet")} value={value.heightTablet ?? 215} min={160} max={900} step={10} unit="px" onChange={(heightTablet) => onChange({ heightTablet })} />
+              <RangeField label={t("appearance.widthTablet")} value={value.widthTablet ?? 100} min={50} max={100} unit="%" onChange={(widthTablet) => onChange({ widthTablet })} />
+              <RangeField label={t("appearance.heightLaptop")} value={value.heightLaptop ?? 275} min={160} max={900} step={10} unit="px" onChange={(heightLaptop) => onChange({ heightLaptop })} />
+              <RangeField label={t("appearance.widthLaptop")} value={value.widthLaptop ?? 100} min={50} max={100} unit="%" onChange={(widthLaptop) => onChange({ widthLaptop })} />
+              <RangeField label={t("appearance.heightDesktop")} value={value.heightDesktop ?? 300} min={160} max={900} step={10} unit="px" onChange={(heightDesktop) => onChange({ heightDesktop })} />
+              <RangeField label={t("appearance.widthDesktop")} value={value.widthDesktop ?? 100} min={50} max={100} unit="%" onChange={(widthDesktop) => onChange({ widthDesktop })} />
+            </div>
+            <div>
+              <button type="button" onClick={bulkTranslate} disabled={bulkRunning || Boolean(ai && !ai.enabled)} className="btn-outline btn-sm w-full">
+                {bulkRunning ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Languages className="h-4 w-4" aria-hidden="true" />}
+                {bulkRunning ? t("appearance.bulkTranslating") : t("appearance.bulkTranslate")}
+              </button>
+              <p className="mt-1.5 text-[11px] leading-snug text-slate-400">{ai && !ai.enabled ? t("appearance.bulkNoService") : t("appearance.bulkTranslateText")}</p>
+            </div>
           </>
         )}
         {value.mode === "custom" && (
@@ -435,6 +521,9 @@ function BannerEditor({ value, onChange }) {
                 <div className="mt-4 space-y-4">
                   <ImageField label={t("appearance.slideImage")} value={slide.image} onChange={(image) => updateSlide(i, { image })} />
                   <ImageField label={t("appearance.slideMobileImage")} value={slide.mobileImage} onChange={(mobileImage) => updateSlide(i, { mobileImage })} />
+                  <Field label={`${t("appearance.slideAlt")} (${lang.toUpperCase()})`} hint={t("appearance.slideAltHint")}>
+                    <input value={slide.alt?.[lang] || ""} maxLength={150} dir={lang === "ar" ? "rtl" : "ltr"} onChange={(e) => updateSlide(i, { alt: { ...slide.alt, [lang]: e.target.value } })} className="input" placeholder={slide.title?.[lang] || slide.title?.en || ""} />
+                  </Field>
                   <Field label={`${t("appearance.slideTitle")} (${lang.toUpperCase()})`}>
                     <input value={slide.title?.[lang] || ""} maxLength={120} dir={lang === "ar" ? "rtl" : "ltr"} onChange={(e) => updateSlide(i, { title: { ...slide.title, [lang]: e.target.value } })} className="input" />
                   </Field>

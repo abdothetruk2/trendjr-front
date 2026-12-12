@@ -5,7 +5,7 @@
   "openMenu": "Admin-Menü öffnen",
   "closeMenu": "Admin-Menü schließen",
   "viewStore": "Shop ansehen",
-  "tabTitle": "{{section}} · trend gr Admin",
+  "tabTitle": "{{section}} · trend-gr Admin",
   "sections": {
    "overview": "Übersicht",
    "catalog": "Katalog",
@@ -133,6 +133,17 @@
   "urlHint": "Bei AliExpress oder Alibaba: Rechtsklick auf ein Foto und „Bildadresse kopieren“ (das Foto wird in voller Größe geholt). Verwende nur Fotos, die du nutzen darfst."
  },
  "fromPage": {
+  "shopifyAdv": {
+   "title": "Shopify erweitert (API-Key für diesen Import)",
+   "store": "Shop-Domain (.myshopify.com)",
+   "key": "Admin-API-Zugriffstoken",
+   "hint": "Nur für diesen Import, wird nicht gespeichert. Mit Token wird das Produkt über die Admin-API des Shops gelesen (REST, dann GraphQL); ohne Token wird das öffentliche Produkt-JSON des Shops verwendet. Einen Token dauerhaft in Admin > Anmeldung & Dienste > Shopify speichern."
+  },
+  "via": {
+   "shopify-api": "Aus dem Shop mit Ihrem Shopify-API-Token gelesen.",
+   "shopify-json": "Aus den öffentlichen Produktdaten des Shops gelesen (Shopify).",
+   "shopify-page": "Aus den Produktdaten in der Seite gelesen (Shopify)."
+  },
   "google": {
    "title": "Kein Link? Finde das Produkt bei Google",
    "placeholder": "Produktname, Marke oder Modell",
@@ -149,7 +160,7 @@
   "subtitle": "Füge den Link eines Produkts aus einem anderen Shop oder von AliExpress ein oder finde es bei Google",
   "intro": "Der Shop liest Name, Beschreibung, Preis, Marke, Artikelnummer und Fotos der Seite, und du wählst aus, was du übernimmst. Bewertungen und Rezensionen werden nie kopiert.",
   "urlLabel": "Link zur Produktseite",
-  "hint": "Funktioniert mit den meisten Shops, die Produktdaten veröffentlichen, und mit AliExpress (Name und Fotos).",
+  "hint": "Funktioniert mit den meisten Shops, Shopify, AliExpress, Alibaba und Facebook- oder Instagram-Beiträgen. Shops, die das Lesen blockieren: stattdessen den Seitencode einfügen.",
   "read": "Seite lesen",
   "reading": "Wird gelesen…",
   "badUrl": "Gib eine Webadresse ein, die mit http:// oder https:// beginnt",
@@ -241,6 +252,13 @@
    "libretranslate": "LibreTranslate (kostenlos)"
   }
  },
+ "translateAll": {
+  "button": "In alle Sprachen übersetzen",
+  "hint": "Nimmt den Text auf {{language}} und ersetzt die Texte der anderen Sprachen. Prüfen, dann speichern.",
+  "empty": "Zuerst den Text auf {{language}} schreiben, dann in die anderen Sprachen übersetzen.",
+  "done_one": "In 1 Sprache übersetzt. Prüfen, dann speichern.",
+  "done_other": "In {{count}} Sprachen übersetzt. Prüfen, dann speichern."
+ },
  "productForm": {
   "errors": {
    "name": "Gib den Produktnamen (Englisch) ein.",
@@ -316,7 +334,9 @@
   "noCategory": "Keine Kategorie",
   "images": "Bilder",
   "mainImage": "Hauptbild",
-  "dangerText": "Löschen entfernt das Produkt endgültig. Ausblenden ist meist die bessere Wahl."
+  "dangerText": "Löschen entfernt das Produkt endgültig. Ausblenden ist meist die bessere Wahl.",
+  "bogo": "1+1 gratis",
+  "bogoText": "Zeigt es in der 1+1-Reihe der Startseite mit einem 1+1-Abzeichen. Die Kasse rechnet das Angebot noch nicht ab."
  },
  "categories": {
   "hidden": "Kategorie im Shop ausgeblendet",
@@ -496,10 +516,6 @@
   "customerNote": "Anmerkung des Kunden",
   "cancelledAt": "Storniert {{date}}",
   "customerCurrency": "Kunde zahlte in {{code}}",
-  "gift": {
-   "contains": "Enthält Geschenke",
-   "banner": "Die als Geschenk markierten Artikel sind unten hervorgehoben."
-  },
   "withdrawal": {
    "badge": "Widerruf",
    "title": "Widerruf eingegangen am {{date}}",
@@ -522,6 +538,11 @@
    "amount": "Betrag",
    "paidAt": "Bezahlt am",
    "refundHint": "Erstattungen erfolgen im Dashboard des Anbieters; die Bestellung wird danach automatisch als erstattet angezeigt."
+  },
+  "freeGift": {
+   "badge": "Geschenk",
+   "title": "Gratis-Geschenk beilegen",
+   "text": "Diese Bestellung erreicht {{amount}}: Bitte ein Geschenk ins Paket legen."
   }
  },
  "customers": {
@@ -756,7 +777,7 @@
   "showName": "Shopnamen neben dem Logo zeigen",
   "showNameText": "Ausschalten, wenn der Name schon im Logo steht.",
   "siteName": "Shopname",
-  "siteNameHint": "Leer = „TrendJr“",
+  "siteNameHint": "Leer = „trend-gr“",
   "favicon": "Symbol im Browser-Tab",
   "faviconText": "Das kleine Symbol im Browser-Tab. Am besten ein quadratisches PNG (mind. 64 × 64).",
   "faviconImage": "Symbolbild",
@@ -769,6 +790,21 @@
   },
   "heightDesktop": "Höhe auf Computern",
   "heightMobile": "Höhe auf Handys",
+  "heightTablet": "Höhe auf Tablets",
+  "heightLaptop": "Höhe auf Laptops",
+  "widthMobile": "Breite auf Handys",
+  "widthTablet": "Breite auf Tablets",
+  "widthLaptop": "Breite auf Laptops",
+  "widthDesktop": "Breite auf Computern",
+  "heightMobileHint": "Standard-Banner: Gesamthöhe auf Handys inklusive Textblock über dem Bild.",
+  "bulkTranslate": "Fehlende Texte übersetzen",
+  "bulkTranslating": "Übersetzen…",
+  "bulkTranslateText": "Füllt leere Sprachen der Slide-Texte und Standard-Banner-Texte aus dem Englischen. Vorhandene Übersetzungen bleiben.",
+  "bulkDone": "{{count}} Übersetzungen aus dem Englischen gefüllt. Bitte prüfen, dann speichern.",
+  "bulkNothing": "Nichts zu übersetzen: Die Banner-Texte haben bereits alle Sprachen (oder keinen englischen Text).",
+  "bulkNoService": "Kein Übersetzungsdienst verfügbar. In Admin > Anmeldung & Dienste hinterlegen.",
+  "slideAlt": "Bild-Alttext (SEO)",
+  "slideAltHint": "Beschreibt das Bild für Suchmaschinen und Screenreader. Leer = Slide-Titel.",
   "autoplay": "Slides automatisch wechseln",
   "autoplayText": "Pausiert, solange jemand auf das Banner zeigt.",
   "interval": "Sekunden pro Slide",
@@ -1155,11 +1191,15 @@
     "categories": "Kategorieleiste",
     "banner": "Banner",
     "flashDeals": "Blitzangebote",
-    "products": "Produktliste",
-    "trust": "Vertrauenssymbole"
+    "products": "Neueste Produkte",
+    "trust": "Vertrauensleiste",
+    "bestSellers": "Bestseller",
+    "newArrivals": "Neu eingetroffen",
+    "promoGift": "Geschenk-Banner",
+    "bogo": "1+1 gratis",
+    "teaser": "Teaser „Bald neu“"
    },
-   "productsEyebrow": "Kleiner Titel der Produktliste",
-   "productsTitle": "Titel der Produktliste"
+   "productsTitle": "Titel „Neueste Produkte“"
   },
   "product": {
    "perPage": "Produkte pro Seite",
@@ -1297,7 +1337,11 @@
   "apply": "Anwenden",
   "clear": "Auswahl aufheben",
   "done": "Geänderte Produkte: {{count}}",
+  "localizeDone_one": "{{fields}} Text auf {{products}} Produkt gefüllt",
+  "localizeDone_other": "{{fields}} Texte auf {{products}} Produkten gefüllt",
   "actions": {
+   "translateMissing": "Fehlende Texte übersetzen",
+   "seoFill": "Fehlende SEO-Titel & Beschreibungen füllen",
    "activate": "Im Shop zeigen",
    "deactivate": "Im Shop ausblenden",
    "feature": "Als empfohlen markieren",
@@ -1311,9 +1355,15 @@
    "priceChange": "Preis ändern um %…",
    "saleStart": "Rabattaktion starten: % Rabatt…",
    "saleEnd": "Rabattaktion beenden (Normalpreis)",
-   "delete": "Löschen"
+   "delete": "Löschen",
+   "bogoOn": "Zum 1+1-Angebot hinzufügen",
+   "bogoOff": "Aus dem 1+1-Angebot entfernen"
   },
   "confirm": {
+   "translateMissing_one": "{{count}} Produkt: Leere Namen, Beschreibungen und SEO-Texte werden aus dem Englischen übersetzt. Vorhandene Texte bleiben. Höchstens 500 Produkte pro Lauf.",
+   "translateMissing_other": "{{count}} Produkte: Leere Namen, Beschreibungen und SEO-Texte werden aus dem Englischen übersetzt. Vorhandene Texte bleiben. Höchstens 500 Produkte pro Lauf.",
+   "seoFill_one": "{{count}} Produkt: Fehlende SEO-Titel und Beschreibungen werden aus den Produktdaten geschrieben (und bei Bedarf übersetzt). Vorhandene SEO-Texte bleiben. Höchstens 500 Produkte pro Lauf.",
+   "seoFill_other": "{{count}} Produkte: Fehlende SEO-Titel und Beschreibungen werden aus den Produktdaten geschrieben (und bei Bedarf übersetzt). Vorhandene SEO-Texte bleiben. Höchstens 500 Produkte pro Lauf.",
    "delete": "Produkte werden endgültig gelöscht: {{count}}. Bestellungen behalten ihre eigene Kopie.",
    "priceChange": "Preise ändern sich um {{value}} % (Produkte: {{count}}).",
    "saleStart": "{{value}} % Rabatt für {{count}} Produkte; der Normalpreis bleibt als Vergleichspreis.",
@@ -1343,6 +1393,21 @@
   "more": "Mehr anzeigen (noch {{count}})"
  },
  "integrations": {
+  "shopify": {
+   "title": "Shopify (Produktimport)",
+   "text": "Liest ein Shopify-Produkt exakt für das Produktformular: mit Ihrem Admin-API-Token, wenn einer gespeichert ist, sonst aus dem öffentlichen Produkt-JSON des Shops. Andere Shops, AliExpress, Alibaba, Facebook und Instagram werden aus der Seite gelesen.",
+   "store": "Shop-Domain",
+   "storeHint": "Die .myshopify.com-Adresse des Shops (eine eigene Domain geht auch).",
+   "key": "Admin-API-Zugriffstoken",
+   "test": "Testen",
+   "works": "Verbunden mit {{name}} ({{currency}}).",
+   "saveToUse": "Speichern, um diesen Token für Produktimporte zu verwenden.",
+   "where": "Wird im Produktformular unter „Von einer Produktseite füllen“ verwendet, wenn der Link ein Shopify-Produkt ist.",
+   "step1": "In Shopify: Einstellungen > Apps und Vertriebskanäle > Apps entwickeln, eine App mit dem Scope read_products erstellen und ihren Admin-API-Token einmal anzeigen.",
+   "step2": "Shop-Domain und Token (shpat_…) hier einfügen, Testen drücken, dann Speichern.",
+   "step3": "Kein Token? Shopify-Produktlinks funktionieren weiterhin über das öffentliche Produkt-JSON des Shops.",
+   "why": "Der Token bleibt auf diesem Server und wird nur an Ihren Shopify-Shop gesendet. Er kann Produkte lesen, aber nichts ändern."
+  },
   "googleSearch": {
    "title": "Google-Suche für Produkte",
    "text": "Produktfotos und Produktseiten anhand des Produktnamens bei Google finden, direkt im Produktformular.",
@@ -1360,6 +1425,22 @@
    "step3": "Hier einfügen, Dienst wählen, testen und speichern.",
    "step4": "Jede neue Suche verbraucht eine Suche deines Tarifs. Dieselbe Suche innerhalb von 30 Minuten ist kostenlos.",
    "why": "Warum ein Suchdienst? Googles eigene Such-API nimmt seit Januar 2026 keine neuen Kunden mehr an und wird am 1. Januar 2027 eingestellt. Deshalb liefert ein Dienst die Google-Ergebnisse."
+  },
+  "apify": {
+   "title": "Apify",
+   "text": "Ihr Apify-Konto führt fertige Scraper für Seiten aus, die der Server des Shops nicht selbst lesen kann, z. B. Facebook-Beiträge von Lieferanten.",
+   "key": "API-Token",
+   "fromEnv": "Ein Token vom Server (.env APIFY_TOKEN) wird genutzt. Hier einen eingeben, um ihn zu ersetzen.",
+   "test": "Testen",
+   "works": "Verbunden mit dem Apify-Konto {{name}} (Tarif: {{plan}}).",
+   "usage": "Diesen Monat verbraucht: {{used}} von {{included}}.",
+   "usageOnly": "Diesen Monat verbraucht: {{used}}.",
+   "saveToUse": "Speichern, um diesen Token zu nutzen.",
+   "where": "Noch nutzt keine Shop-Funktion ihn: Funktionen, die Seiten lesen, die der Shop nicht selbst öffnen kann (z. B. Facebook-Beiträge von Lieferanten), werden ihn nutzen. Der Test kostet kein Apify-Guthaben.",
+   "step1": "Bei Apify anmelden oder ein kostenloses Konto erstellen:",
+   "step2": "Settings > API & Integrations öffnen und den persönlichen API-Token (apify_api_…) kopieren:",
+   "step3": "Hier einfügen, „Testen“ drücken, dann speichern.",
+   "why": "Der Token bleibt auf diesem Server und wird nur an Apify gesendet. Wer ihn hat, kann Ihr Apify-Guthaben ausgeben: selbst hier einfügen, nie in einen Chat oder eine E-Mail."
   },
   "intro": "Google- und Facebook-Anmeldung für Kunden, Bestell-E-Mails, DeepL zum Übersetzen von Produkten, Google-Suche für Produktfotos und Google AdSense. Änderungen gelten sofort nach dem Speichern.",
   "loading": "Wird geladen",

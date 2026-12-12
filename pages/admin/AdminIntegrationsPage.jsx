@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { AlertTriangle, CheckCircle2, ExternalLink, Eye, FileText, FlaskConical, Languages, Loader2, Megaphone, Save, Undo2, UserPlus, XCircle } from "lucide-react";
+import { AlertTriangle, Bot, CheckCircle2, ExternalLink, Eye, FileText, FlaskConical, Languages, Loader2, Megaphone, Save, ShoppingBag, Undo2, UserPlus, XCircle } from "lucide-react";
 import api, { API_URL, getErrorMessage } from "../../src/services/api";
 import { PageHeader, Panel, Toggle, Field, ErrorState } from "../../src/components/admin/AdminUI";
 import { useToast } from "../../src/context/ToastContext";
@@ -15,11 +15,11 @@ import { SITE } from "../../src/config/site";
 import MailPanel from "../../src/components/admin/MailPanel";
 
 // Admin > Sign-in & services: Google and Facebook sign-in, new accounts, order emails, DeepL
-// translation, Google search for product photos and pages (Serper.dev or SerpApi), Google
-// AdSense, and the addresses Google, Meta and AdSense ask for.
+// translation, Google search for product photos and pages (Serper.dev or SerpApi), the Apify
+// token, Shopify, Google AdSense, and the addresses Google, Meta and AdSense ask for.
 // Saved in settings.auth, settings.integrations and settings.mail (PUT /api/admin/settings).
-// Secrets (the Facebook App Secret, the email password or API key, the DeepL and search keys) come back
-// as "••••••"; sending that back keeps them.
+// Secrets (the Facebook App Secret, the email password or API key, the DeepL, search and Apify
+// keys) come back as "••••••"; sending that back keeps them.
 
 const pick = (s) => ({ auth: s.auth, integrations: s.integrations, mail: s.mail });
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -50,7 +50,7 @@ function SignInPreview({ google, facebook, shape }) {
 }
 
 export default function AdminIntegrationsPage() {
-  const { t } = useLanguage("admin");
+  const { t, locale } = useLanguage("admin");
   const toast = useToast();
   const site = useSiteSettings();
   const [saved, setSaved] = useState(null);
@@ -62,16 +62,20 @@ export default function AdminIntegrationsPage() {
   const [test, setTest] = useState({ busy: false, result: null, error: "" });
   const [searchStatus, setSearchStatus] = useState(null); // GET /api/admin/google-search/status
   const [searchTest, setSearchTest] = useState({ busy: false, result: null, error: "" });
+  const [shopTest, setShopTest] = useState({ busy: false, result: null, error: "" });
+  const [apifyStatus, setApifyStatus] = useState(null); // GET /api/admin/apify/status
+  const [apifyTest, setApifyTest] = useState({ busy: false, result: null, error: "" });
   const [adsTxt, setAdsTxt] = useState({ busy: false, found: null }); // found: true | false | null (not checked)
 
   const load = useCallback(async () => {
     setError("");
     try {
-      const [settings, status, mail, search] = await Promise.all([
+      const [settings, status, mail, search, apify] = await Promise.all([
         api.get("/api/admin/settings"),
         api.get("/api/admin/translate/status").catch(() => ({ data: null })),
         api.get("/api/admin/mail").catch(() => ({ data: null })),
         api.get("/api/admin/google-search/status").catch(() => ({ data: null })),
+        api.get("/api/admin/apify/status").catch(() => ({ data: null })),
       ]);
       const value = pick(mergeSettings(settings.data));
       setSaved(value);
@@ -79,6 +83,7 @@ export default function AdminIntegrationsPage() {
       setTranslation(status.data);
       setMailStatus(mail.data);
       setSearchStatus(search.data);
+      setApifyStatus(apify.data);
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -100,6 +105,7 @@ export default function AdminIntegrationsPage() {
       resetGoogleSearchStatus();
       api.get("/api/admin/translate/status").then((r) => setTranslation(r.data)).catch(() => {});
       api.get("/api/admin/google-search/status").then((r) => setSearchStatus(r.data)).catch(() => {});
+      api.get("/api/admin/apify/status").then((r) => setApifyStatus(r.data)).catch(() => {});
       api.get("/api/admin/mail").then((r) => setMailStatus(r.data)).catch(() => {});
       await site.refresh(); // the sign-in buttons follow at once
       toast.success(t("integrations.saved"));
@@ -137,6 +143,31 @@ export default function AdminIntegrationsPage() {
     }
   }
 
+  // Which Apify account the typed (or saved) token belongs to, and this month's usage (no credit used)
+  async function runApifyTest() {
+    setApifyTest({ busy: true, result: null, error: "" });
+    try {
+      const res = await api.post("/api/admin/apify/test", { token: draft.integrations.apifyToken || "" }, { timeout: 45000 });
+      setApifyTest({ busy: false, result: res.data, error: "" });
+    } catch (err) {
+      setApifyTest({ busy: false, result: null, error: getErrorMessage(err) });
+    }
+  }
+
+  // Ask the shop who it is with the typed (or saved) Admin API token
+  async function runShopTest() {
+    setShopTest({ busy: true, result: null, error: "" });
+    try {
+      const res = await api.post("/api/admin/shopify/test", {
+        store: draft.integrations.shopifyStore || "",
+        key: draft.integrations.shopifyApiKey || "",
+      }, { timeout: 30000 });
+      setShopTest({ busy: false, result: res.data, error: "" });
+    } catch (err) {
+      setShopTest({ busy: false, result: null, error: getErrorMessage(err) });
+    }
+  }
+
   async function runTest() {
     setTest({ busy: true, result: null, error: "" });
     try {
@@ -170,6 +201,15 @@ export default function AdminIntegrationsPage() {
   const searchFromEnv = !searchSaved && searchStatus?.from === "env";
   const searchState = searchSaved || searchFromEnv ? "on" : "off";
   const setSearch = (patch) => { setIntegrations(patch); setSearchTest({ busy: false, result: null, error: "" }); };
+  const shopSaved = Boolean(saved.integrations.shopifyApiKey);
+  const shopState = shopSaved ? "on" : integrations.shopifyStore ? "setup" : "off";
+  const setShop = (patch) => { setIntegrations(patch); setShopTest({ busy: false, result: null, error: "" }); };
+  const apifySaved = Boolean(saved.integrations.apifyToken);
+  const apifyFromEnv = !apifySaved && apifyStatus?.from === "env";
+  const apifyState = apifySaved || apifyFromEnv ? "on" : "off";
+  const setApify = (apifyToken) => { setIntegrations({ apifyToken }); setApifyTest({ busy: false, result: null, error: "" }); };
+  const apifyUsage = apifyTest.result?.usage;
+  const usd = (n) => new Intl.NumberFormat(locale, { style: "currency", currency: "USD" }).format(n);
 
   return (
     <div className="max-w-4xl">
@@ -369,6 +409,96 @@ export default function AdminIntegrationsPage() {
               t("integrations.googleSearch.step4"),
             ]} />
             <p className="mt-3 text-[11px] leading-4 text-slate-500">{t("integrations.googleSearch.why")}</p>
+          </div>
+        </Panel>
+
+        {/* Apify: the owner's Apify account, for pages the store's server can't read itself */}
+        <Panel
+          title={<span className="flex items-center gap-2.5"><Bot className="h-6 w-6 text-primary-600" aria-hidden="true" /> {t("integrations.apify.title")}</span>}
+          description={t("integrations.apify.text")}
+          actions={<StatusBadge state={apifyState} />}
+          bodyClassName="grid gap-5 p-5 md:grid-cols-2"
+        >
+          <div className="space-y-4">
+            <Field label={t("integrations.apify.key")} hint={apifyFromEnv ? t("integrations.apify.fromEnv") : t("integrations.secretHint")}>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <div className="flex-1"><SecretInput value={integrations.apifyToken} onChange={setApify} placeholder="apify_api_…" /></div>
+                <button type="button" onClick={runApifyTest} disabled={apifyTest.busy || (!integrations.apifyToken && !apifyFromEnv)} className="btn-outline shrink-0">
+                  {apifyTest.busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <FlaskConical className="h-4 w-4" aria-hidden="true" />} {t("integrations.apify.test")}
+                </button>
+              </div>
+            </Field>
+            {apifyTest.error && (
+              <p className="flex items-start gap-2 rounded-xl bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700" role="alert"><XCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {apifyTest.error}</p>
+            )}
+            {apifyTest.result && (
+              <div className="space-y-1.5 rounded-xl bg-emerald-50 p-3 text-sm" role="status">
+                <p className="flex items-center gap-2 font-bold text-emerald-800">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {t("integrations.apify.works", { name: apifyTest.result.username || "?", plan: apifyTest.result.plan || "?" })}
+                </p>
+                {apifyUsage && (
+                  <p className="text-xs text-slate-600">
+                    {(apifyUsage.includedUsd ?? apifyUsage.limitUsd) != null
+                      ? t("integrations.apify.usage", { used: usd(apifyUsage.usedUsd), included: usd(apifyUsage.includedUsd ?? apifyUsage.limitUsd) })
+                      : t("integrations.apify.usageOnly", { used: usd(apifyUsage.usedUsd) })}
+                  </p>
+                )}
+                {integrations.apifyToken && !isMask(integrations.apifyToken) && <p className="text-xs font-semibold text-amber-800">{t("integrations.apify.saveToUse")}</p>}
+              </div>
+            )}
+            <p className="text-xs text-slate-500">{t("integrations.apify.where")}</p>
+          </div>
+          <div className="rounded-xl bg-slate-50 p-4">
+            <p className="mb-2 text-xs font-extrabold text-secondary">{t("integrations.howTo")}</p>
+            <Steps items={[
+              <>{t("integrations.apify.step1")} <ExternalLinkText href="https://console.apify.com/">console.apify.com</ExternalLinkText></>,
+              <>{t("integrations.apify.step2")} <ExternalLinkText href="https://console.apify.com/settings/integrations">console.apify.com/settings/integrations</ExternalLinkText></>,
+              t("integrations.apify.step3"),
+            ]} />
+            <p className="mt-3 text-[11px] leading-4 text-slate-500">{t("integrations.apify.why")}</p>
+          </div>
+        </Panel>
+
+        {/* Shopify (product import) */}
+        <Panel
+          title={<span className="flex items-center gap-2.5"><ShoppingBag className="h-6 w-6 text-[#96bf48]" aria-hidden="true" /> {t("integrations.shopify.title")}</span>}
+          description={t("integrations.shopify.text")}
+          actions={<StatusBadge state={shopState} />}
+          bodyClassName="grid gap-5 p-5 md:grid-cols-2"
+        >
+          <div className="space-y-4">
+            <Field label={t("integrations.shopify.store")} hint={t("integrations.shopify.storeHint")}>
+              <input value={integrations.shopifyStore || ""} onChange={(e) => setShop({ shopifyStore: e.target.value.trim() })} dir="ltr" maxLength={100} placeholder="your-shop.myshopify.com" className="input font-mono text-xs" />
+            </Field>
+            <Field label={t("integrations.shopify.key")} hint={t("integrations.secretHint")}>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <div className="flex-1"><SecretInput value={integrations.shopifyApiKey} onChange={(shopifyApiKey) => setShop({ shopifyApiKey })} placeholder="shpat_…" /></div>
+                <button type="button" onClick={runShopTest} disabled={shopTest.busy} className="btn-outline shrink-0">
+                  {shopTest.busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <FlaskConical className="h-4 w-4" aria-hidden="true" />}
+                  {t("integrations.shopify.test")}
+                </button>
+              </div>
+            </Field>
+            {shopTest.error && (
+              <p className="flex items-start gap-2 rounded-xl bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700" role="alert"><XCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> {shopTest.error}</p>
+            )}
+            {shopTest.result && (
+              <div className="space-y-2 rounded-xl bg-emerald-50 p-3 text-sm" role="status">
+                <p className="flex items-center gap-2 font-bold text-emerald-800"><CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" /> {t("integrations.shopify.works", { name: shopTest.result.name, currency: shopTest.result.currency })}</p>
+                {integrations.shopifyApiKey && !isMask(integrations.shopifyApiKey) && <p className="text-xs font-semibold text-amber-800">{t("integrations.shopify.saveToUse")}</p>}
+              </div>
+            )}
+            <p className="text-xs text-slate-500">{t("integrations.shopify.where")}</p>
+          </div>
+          <div className="rounded-xl bg-slate-50 p-4">
+            <p className="mb-2 text-xs font-extrabold text-secondary">{t("integrations.howTo")}</p>
+            <Steps items={[
+              t("integrations.shopify.step1"),
+              t("integrations.shopify.step2"),
+              t("integrations.shopify.step3"),
+            ]} />
+            <p className="mt-3 text-[11px] leading-4 text-slate-500">{t("integrations.shopify.why")}</p>
           </div>
         </Panel>
 

@@ -4,20 +4,17 @@ import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 import api from '../services/api';
 import { useTranslation } from 'react-i18next';
 import { getProductView } from '../utils/product';
-import { isGiftLine, lineKey } from '../utils/gift';
 
 const CartContext = createContext(null);
 const KEY = 'trendjr_cart';
 const MAX_QTY = 10; // per line, when the product's stock isn't tracked
 
-// A line's gift flag and its `key`: the product id, plus "|gift" when it is a gift (the
-// same product as a gift and not as a gift is two lines). Lines saved before the flag
-// existed are plain lines; wrapping and message saved by an older version are dropped.
+// A line's `key` is its product id. Gift fields saved by an older version (the removed
+// "This is a gift" switch) are dropped, so a former gift line merges into the plain line.
 function withKey(item) {
     // eslint-disable-next-line no-unused-vars
-    const { giftWrap, giftMessage, ...line } = item;
-    const isGift = isGiftLine(item);
-    return { ...line, isGift, key: lineKey(item.id, { isGift }) };
+    const { giftWrap, giftMessage, isGift, ...line } = item;
+    return { ...line, key: String(item.id) };
 }
 
 function readCart() {
@@ -37,12 +34,10 @@ function readCart() {
     }
 }
 
-// Most a customer can put in one line. A tracked product's stock is shared by all of its
-// lines (the same product as a gift and not as a gift).
-function lineMax(item, list) {
+// Most a customer can put in one line (one line per product)
+function lineMax(item) {
     if (!item.tracked) return MAX_QTY;
-    const others = list.reduce((sum, other) => (String(other.id) === String(item.id) && other.key !== item.key ? sum + other.quantity : sum), 0);
-    return Math.max(0, (Number(item.stock) || 0) - others);
+    return Math.max(0, Number(item.stock) || 0);
 }
 
 // What the cart keeps about a product (a display snapshot; the server re-prices
@@ -92,23 +87,21 @@ export function CartProvider({ children }) {
         toastTimer.current = setTimeout(() => setToast(null), 2800);
     }, []);
 
-    // isGift: the "This is a gift" switch (optional; without it a plain line).
     // Returns false (and says why) when the product can't be added.
-    const addItem = useCallback((product, quantity = 1, isGift = false) => {
+    const addItem = useCallback((product, quantity = 1) => {
         const view = getProductView(product);
         if (!view.inStock) {
             showToast({ type: 'error', title: ['product.outOfStock'], text: view.title });
             return false;
         }
-        const gift = isGift === true;
-        const line = { ...snapshot(product), isGift: gift, key: lineKey(view.id, { isGift: gift }) };
+        const line = { ...snapshot(product), key: String(view.id) };
         const existing = itemsRef.current.find((item) => item.key === line.key);
-        if (lineMax(line, itemsRef.current) - (existing?.quantity || 0) <= 0) {
+        if (lineMax(line) - (existing?.quantity || 0) <= 0) {
             showToast({ type: 'error', title: ['cart.maxReached', { count: line.tracked ? Math.max(0, Number(line.stock) || 0) : MAX_QTY }], text: view.title });
             return false;
         }
         setItems((list) => {
-            const max = lineMax(line, list);
+            const max = lineMax(line);
             const current = list.find((item) => item.key === line.key);
             if (current) {
                 return list.map((item) => (item === current
@@ -117,33 +110,15 @@ export function CartProvider({ children }) {
             }
             return [...list, { ...line, quantity: Math.max(1, Math.min(max, quantity)) }];
         });
-        showToast({ type: 'added', title: [gift ? 'gift.addedToCart' : 'cart.added'], text: view.title });
+        showToast({ type: 'added', title: ['cart.added'], text: view.title });
         return true;
     }, [showToast]);
 
-    // key: the line's `key` (for a plain line that is the product id)
+    // key: the line's `key` (the product id)
     const setQuantity = useCallback((key, quantity) => {
         setItems((list) => list.map((item) => (item.key === String(key)
-            ? { ...item, quantity: Math.max(1, Math.min(Math.max(1, lineMax(item, list)), quantity)) }
+            ? { ...item, quantity: Math.max(1, Math.min(Math.max(1, lineMax(item)), quantity)) }
             : item)));
-    }, []);
-
-    // Turns a line's gift flag on or off. A line that then matches the other line of the
-    // same product (the same flag) is merged into it.
-    const updateGift = useCallback((key, isGift) => {
-        const gift = isGift === true;
-        setItems((list) => {
-            const line = list.find((item) => item.key === String(key));
-            if (!line) return list;
-            const next = { ...line, isGift: gift, key: lineKey(line.id, { isGift: gift }) };
-            if (next.key === line.key) return list;
-            const target = list.find((item) => item.key === next.key);
-            if (!target) return list.map((item) => (item === line ? next : item));
-            const rest = list.filter((item) => item !== line);
-            const merged = { ...target, quantity: target.quantity + line.quantity };
-            merged.quantity = Math.max(1, Math.min(Math.max(1, lineMax(merged, rest)), merged.quantity));
-            return rest.map((item) => (item === target ? merged : item));
-        });
     }, []);
 
     const removeItem = useCallback((key) => setItems((list) => list.filter((item) => item.key !== String(key))), []);
@@ -183,10 +158,10 @@ export function CartProvider({ children }) {
     const buyable = items.filter((item) => !item.unavailable && !item.soldOut);
     const count = items.reduce((sum, item) => sum + item.quantity, 0);
     const subtotal = buyable.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const maxFor = useCallback((item) => lineMax(item, items), [items]);
+    const maxFor = useCallback((item) => lineMax(item), []);
 
     return (
-        <CartContext.Provider value={{ items, buyable, count, subtotal, addItem, setQuantity, updateGift, removeItem, clearCart, refresh, maxFor }}>
+        <CartContext.Provider value={{ items, buyable, count, subtotal, addItem, setQuantity, removeItem, clearCart, refresh, maxFor }}>
             {children}
             {toast && (
                 <div className="fixed bottom-20 sm:bottom-6 end-4 start-4 sm:start-auto z-80 flex items-center gap-3 rounded-2xl bg-secondary px-4 py-3 text-sm text-white shadow-2xl sm:max-w-sm" role="status">

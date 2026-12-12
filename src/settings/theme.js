@@ -127,6 +127,12 @@ export function applyTheme(theme) {
 
   ensureFont(t.font);
   if (t.headingFont) ensureFont(t.headingFont);
+  // Browser chrome color follows the brand color (static #4e0d6c in index.html until this runs)
+  if (hexToRgb(t.primary)) {
+    let el = document.querySelector('meta[name="theme-color"]');
+    if (!el) { el = document.createElement('meta'); el.setAttribute('name', 'theme-color'); document.head.appendChild(el); }
+    el.setAttribute('content', t.primary);
+  }
   const scale = Math.min(130, Math.max(80, Number(t.fontScale) || 100));
 
   styleTag('trendjr-theme').textContent = [

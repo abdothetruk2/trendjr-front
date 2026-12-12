@@ -1,15 +1,13 @@
-import React, { lazy, Suspense, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Flame, Star, ShoppingCart, Heart, ChevronRight, RotateCw, Eye, BadgePercent } from 'lucide-react';
+import { Flame, Star, Heart, ChevronRight, RotateCw, BadgePercent } from 'lucide-react';
 import ProductImage from './ProductImage';
 import useApi from '../hooks/useApi';
-import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { formatPrice, getProductView, toNumber } from '../utils/product';
 import useLanguage from '../i18n/useLanguage';
 import { formatNumber } from '../utils/format';
 
-const QuickView = lazy(() => import('./QuickView'));
 const MAX_DEALS = 12;
 const TOP_DEALS_PATH = `/api/products?discounted=true&sort=discount&page=1&limit=6`;
 
@@ -21,11 +19,16 @@ export default function FlashDeals({ products = [], loading = false, error = '',
   const useFallback = !loading && !error && flash.length === 0;
   const top = useApi(useFallback ? TOP_DEALS_PATH : null, { live: true });
 
-  const deals = useFallback ? (Array.isArray(top.data) ? top.data : []) : flash;
+  const found = useFallback ? (Array.isArray(top.data) ? top.data : []) : flash;
+  // Two cards per row: an even number, so no row ends with an empty column
+  const deals = found.slice(0, found.length - (found.length % 2));
   const busy = loading || (useFallback && top.loading);
   const failed = error || (useFallback ? top.error : '');
   const hasDeals = !busy && !failed && deals.length > 0;
   const isFlash = !useFallback;
+
+  // Fewer than two deals: no section (one card would leave half the row empty)
+  if (!busy && !failed && deals.length === 0) return null;
 
   return (
     <section id="flash-deals" className="container-page py-5 scroll-mt-24" aria-labelledby="deals-title">
@@ -64,7 +67,7 @@ export default function FlashDeals({ products = [], loading = false, error = '',
 
         {/* Cards */}
         {busy ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5" aria-hidden="true">
+          <div className="grid grid-cols-2 gap-3.5" aria-hidden="true">
             {Array.from({ length: 6 }, (_, i) => <DealSkeleton key={i} />)}
           </div>
         ) : failed ? (
@@ -77,7 +80,7 @@ export default function FlashDeals({ products = [], loading = false, error = '',
         ) : deals.length === 0 ? (
           <p className="text-sm text-slate-500">{t('deals.empty')}</p>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+          <div className="grid grid-cols-2 gap-3.5">
             {deals.map((item) => (
               <DealCard key={item.id ?? item._id} product={item} />
             ))}
@@ -90,9 +93,7 @@ export default function FlashDeals({ products = [], loading = false, error = '',
 
 function DealCard({ product }) {
   const { t } = useLanguage();
-  const { addItem } = useCart();
   const wishlist = useWishlist();
-  const [quickView, setQuickView] = useState(false);
   const view = getProductView(product);
   const { id, title, image, imageFallback, price, oldPrice, discount, rating, sold, url } = view;
   const claimed = Math.min(100, toNumber(product.claimedPercent));
@@ -102,7 +103,7 @@ function DealCard({ product }) {
     <article className="group relative rounded-2xl border border-slate-100 hover:border-primary-200 hover:shadow-md bg-white overflow-hidden flex flex-col transition-all">
       <div className="relative">
         <Link to={url} tabIndex={-1} aria-hidden="true">
-          <ProductImage src={image} fallbackSrc={imageFallback} alt={title} sizes="(min-width: 1536px) 230px, (min-width: 1024px) 16vw, (min-width: 640px) 30vw, calc(50vw - 46px)" className="aspect-square" imgClassName={`transition-transform duration-500 group-hover:scale-105 ${view.inStock ? '' : 'opacity-60'}`} />
+          <ProductImage src={image} fallbackSrc={imageFallback} alt={title} fit="cover" sizes="(min-width: 1536px) 700px, (min-width: 640px) 50vw, calc(50vw - 46px)" className="aspect-square" imgClassName={`transition-transform duration-500 group-hover:scale-105 ${view.inStock ? '' : 'opacity-60'}`} />
         </Link>
         {discount > 0 && view.inStock && (
           <span className="absolute top-2 start-2 inline-flex items-center rounded-full bg-sale px-2 py-0.5 text-[11px] font-extrabold text-white shadow-sm">
@@ -112,7 +113,7 @@ function DealCard({ product }) {
         {!view.inStock && (
           <span className="absolute top-2 start-2 rounded-full bg-secondary/90 px-2 py-0.5 text-[11px] font-extrabold text-white">{t('product.soldOut')}</span>
         )}
-        <div className="absolute top-2 end-2 flex flex-col gap-1.5">
+        <div className="absolute top-2 end-2 z-10 flex flex-col gap-1.5">
           <button
             type="button"
             onClick={() => wishlist.toggle(product)}
@@ -122,21 +123,13 @@ function DealCard({ product }) {
           >
             <Heart className={`w-3.5 h-3.5 ${saved ? 'fill-rose-500 text-rose-500' : 'text-slate-600'}`} aria-hidden="true" />
           </button>
-          <button
-            type="button"
-            onClick={() => setQuickView(true)}
-            aria-label={t('product.quickViewNamed', { name: title })}
-            className="grid w-8 h-8 place-items-center rounded-full bg-white/90 text-slate-600 shadow-sm ring-1 ring-slate-200/70 transition hover:bg-white hover:text-primary-600 active:scale-90 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100"
-          >
-            <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
         </div>
       </div>
 
       <div className="p-3 flex-1 flex flex-col justify-between">
         <div>
           <h3 className="text-start text-xs font-semibold text-slate-800 leading-snug">
-            <Link to={url} className="line-clamp-2 min-h-[2rem] hover:text-primary-600"><bdi>{title}</bdi></Link>
+            <Link to={url} className="line-clamp-2 min-h-[2rem] after:absolute after:inset-0 after:content-[''] hover:text-primary-600"><bdi>{title}</bdi></Link>
           </h3>
 
           <div className="mt-2 flex items-baseline gap-1.5 flex-wrap">
@@ -170,25 +163,9 @@ function DealCard({ product }) {
               </div>
             </>
           )}
-
-          <button
-            type="button"
-            onClick={() => addItem(product)}
-            disabled={!view.inStock}
-            aria-label={view.inStock ? t('product.addToCartNamed', { name: title }) : t('product.soldOutNamed', { name: title })}
-            className="btn-light btn-sm mt-2.5 w-full py-1.5 rounded-lg hover:bg-secondary hover:text-white disabled:hover:bg-slate-100"
-          >
-            <ShoppingCart className="w-3.5 h-3.5" aria-hidden="true" />
-            {view.inStock ? t('deals.add') : t('product.soldOut')}
-          </button>
         </div>
       </div>
 
-      {quickView && (
-        <Suspense fallback={null}>
-          <QuickView product={product} open={quickView} onClose={() => setQuickView(false)} />
-        </Suspense>
-      )}
     </article>
   );
 }
@@ -202,7 +179,6 @@ function DealSkeleton() {
         <div className="h-3 w-11/12 rounded bg-slate-200" />
         <div className="h-3 w-2/3 rounded bg-slate-200" />
         <div className="h-4 w-1/2 rounded bg-slate-200" />
-        <div className="h-7 w-full rounded-lg bg-slate-200" />
       </div>
     </div>
   );

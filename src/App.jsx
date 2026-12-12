@@ -115,8 +115,8 @@ function PageLoading() {
       <span className="sr-only">{t('app.loadingPage')}</span>
       <div className="h-7 w-56 max-w-full animate-pulse rounded-lg bg-slate-200" aria-hidden="true" />
       <div className="mt-3 h-4 w-80 max-w-full animate-pulse rounded bg-slate-100" aria-hidden="true" />
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4" aria-hidden="true">
-        {Array.from({ length: 8 }, (_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-slate-100" />)}
+      <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4" aria-hidden="true">
+        {Array.from({ length: 8 }, (_, i) => <div key={i} className="aspect-square animate-pulse rounded-2xl bg-slate-100" />)}
       </div>
     </div>
   );

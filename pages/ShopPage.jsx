@@ -38,8 +38,7 @@ export default function ShopPage() {
       </div>
       <div className="container-page pt-6 sm:pt-8">
         <div className="mb-3 rounded-3xl bg-secondary px-6 py-8 text-white sm:px-10 sm:py-9">
-          <p className="eyebrow text-primary-200!">{t("shop.eyebrow")}</p>
-          <h1 className="mt-2 text-3xl font-black sm:text-4xl">
+          <h1 className="text-3xl font-black sm:text-4xl">
             {title}
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-7 text-slate-300">
@@ -49,7 +48,7 @@ export default function ShopPage() {
         <PluginSlot name="shop.top" category={category} />
         <div className="mt-4 grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
           <CategorySidebar active={category} hrefFor={shopHref} />
-          <ProductGrid id="shop-products" category={category} embedded />
+          <ProductGrid id="shop-products" category={category} embedded controls={false} />
         </div>
       </div>
     </main>

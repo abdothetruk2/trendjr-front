@@ -5,7 +5,7 @@
   "openMenu": "Open admin menu",
   "closeMenu": "Close admin menu",
   "viewStore": "View store",
-  "tabTitle": "{{section}} · trend gr Admin",
+  "tabTitle": "{{section}} · trend-gr Admin",
   "sections": {
    "overview": "Overview",
    "catalog": "Catalog",
@@ -133,6 +133,17 @@
   "urlHint": "On AliExpress or Alibaba: right-click a photo and choose “Copy image address” (the full-size photo is fetched). Only use photos you are allowed to use."
  },
  "fromPage": {
+  "shopifyAdv": {
+   "title": "Shopify advanced (API key for this import)",
+   "store": "Shop domain (.myshopify.com)",
+   "key": "Admin API access token",
+   "hint": "Only for this import, never saved. With a token the product is read through the shop's Admin API (REST, then GraphQL); without one, the shop's public product JSON is used. Save a token permanently in Admin > Sign-in & services > Shopify."
+  },
+  "via": {
+   "shopify-api": "Read from the shop with your Shopify API token.",
+   "shopify-json": "Read from the shop's public product data (Shopify).",
+   "shopify-page": "Read from the product data in the page (Shopify)."
+  },
   "google": {
    "title": "No link? Find the product on Google",
    "placeholder": "Product name, brand or model",
@@ -149,7 +160,7 @@
   "subtitle": "Paste a product's link from another shop or AliExpress, or find it on Google",
   "intro": "The store reads the name, description, price, brand, SKU and photos the page shows, and you choose what to use. Ratings and reviews are never copied.",
   "urlLabel": "Product page link",
-  "hint": "Works with most shops that publish product data, and with AliExpress (name and photos).",
+  "hint": "Works with most shops, Shopify, AliExpress, Alibaba, and Facebook or Instagram posts. Shops that block reading: paste the page code instead.",
   "read": "Read page",
   "reading": "Reading…",
   "badUrl": "Enter a web address that starts with http:// or https://",
@@ -241,6 +252,13 @@
    "libretranslate": "LibreTranslate (free)"
   }
  },
+ "translateAll": {
+  "button": "Translate into all languages",
+  "hint": "Uses the {{language}} text and replaces the other languages' texts. Check them, then save.",
+  "empty": "Write the {{language}} text first, then translate it into the other languages.",
+  "done_one": "Translated into 1 language. Check it, then save.",
+  "done_other": "Translated into {{count}} languages. Check them, then save."
+ },
  "productForm": {
   "errors": {
    "name": "Enter the product name (English).",
@@ -316,7 +334,9 @@
   "noCategory": "No category",
   "images": "Images",
   "mainImage": "Main image",
-  "dangerText": "Deleting removes the product for good. Hiding it is usually the better choice."
+  "dangerText": "Deleting removes the product for good. Hiding it is usually the better choice.",
+  "bogo": "1+1 free offer",
+  "bogoText": "Shows it in the home page’s 1+1 row with a 1+1 badge. The checkout does not apply the offer yet."
  },
  "categories": {
   "hidden": "Category hidden from the store",
@@ -496,10 +516,6 @@
   "customerNote": "Customer note",
   "cancelledAt": "Cancelled {{date}}",
   "customerCurrency": "Customer paid in {{code}}",
-  "gift": {
-   "contains": "Contains gifts",
-   "banner": "The items marked as a gift are highlighted below."
-  },
   "withdrawal": {
    "badge": "Withdrawal",
    "title": "Withdrawal received on {{date}}",
@@ -522,6 +538,11 @@
    "amount": "Amount",
    "paidAt": "Paid on",
    "refundHint": "Refunds are made in the provider's dashboard; the order then shows as refunded by itself."
+  },
+  "freeGift": {
+   "badge": "Gift",
+   "title": "Add a free gift",
+   "text": "This order reached {{amount}}: put a gift in the parcel."
   }
  },
  "customers": {
@@ -751,12 +772,12 @@
   },
   "logo": "Logo",
   "logoText": "Shown in the store header, the menu and the dashboard. PNG or SVG with a transparent background looks best.",
-  "logoImage": "Logo image (empty = the trend gr bag icon)",
+  "logoImage": "Logo image (empty = the trend-gr bag icon)",
   "logoHeight": "Logo height",
   "showName": "Show the store name next to the logo",
   "showNameText": "Turn off when the logo already contains the name.",
   "siteName": "Store name",
-  "siteNameHint": "Empty = “TrendJr”",
+  "siteNameHint": "Empty = “trend-gr”",
   "favicon": "Browser tab icon",
   "faviconText": "The small icon in the browser tab. A square PNG (at least 64 × 64) works best.",
   "faviconImage": "Icon image",
@@ -769,6 +790,21 @@
   },
   "heightDesktop": "Height on computers",
   "heightMobile": "Height on phones",
+  "heightTablet": "Height on tablets",
+  "heightLaptop": "Height on laptops",
+  "widthMobile": "Width on phones",
+  "widthTablet": "Width on tablets",
+  "widthLaptop": "Width on laptops",
+  "widthDesktop": "Width on computers",
+  "heightMobileHint": "Built-in banner: total height on phones, including the text block above the picture.",
+  "bulkTranslate": "Translate missing texts",
+  "bulkTranslating": "Translating…",
+  "bulkTranslateText": "Fills empty languages of the slide texts and built-in banner texts from English. Existing translations stay as they are.",
+  "bulkDone": "Filled {{count}} translations from English. Check them, then save.",
+  "bulkNothing": "Nothing to translate: the banner texts already have all languages (or have no English text).",
+  "bulkNoService": "No translation service is available. Add one in Admin > Sign-in & services.",
+  "slideAlt": "Image alt text (SEO)",
+  "slideAltHint": "Describes the picture for search engines and screen readers. Empty = the slide title.",
   "autoplay": "Change slides automatically",
   "autoplayText": "Pauses while a visitor points at the banner.",
   "interval": "Seconds per slide",
@@ -1183,11 +1219,15 @@
     "categories": "Category bar",
     "banner": "Banner",
     "flashDeals": "Flash deals",
-    "products": "Product list",
-    "trust": "Trust badges"
+    "products": "Latest products",
+    "trust": "Trust row",
+    "bestSellers": "Best sellers",
+    "newArrivals": "Newly arrived",
+    "promoGift": "Gift banner",
+    "bogo": "1+1 free",
+    "teaser": "Coming-soon teaser"
    },
-   "productsEyebrow": "Product list label",
-   "productsTitle": "Product list title"
+   "productsTitle": "Latest products title"
   },
   "product": {
    "perPage": "Products per page",
@@ -1329,7 +1369,11 @@
   "clear": "Clear selection",
   "done_one": "{{count}} product changed",
   "done_other": "{{count}} products changed",
+  "localizeDone_one": "{{fields}} text filled on {{products}} product",
+  "localizeDone_other": "{{fields}} texts filled on {{products}} products",
   "actions": {
+   "translateMissing": "Translate missing texts",
+   "seoFill": "Fill missing SEO titles & descriptions",
    "activate": "Show in the store",
    "deactivate": "Hide from the store",
    "feature": "Mark as featured",
@@ -1343,9 +1387,15 @@
    "priceChange": "Change price by %…",
    "saleStart": "Start a sale: % off…",
    "saleEnd": "End the sale (restore the regular price)",
-   "delete": "Delete"
+   "delete": "Delete",
+   "bogoOn": "Add to 1+1 offer",
+   "bogoOff": "Remove from 1+1 offer"
   },
   "confirm": {
+   "translateMissing_one": "{{count}} product: empty names, descriptions and SEO texts are translated from English. Existing texts stay. At most 500 products per run.",
+   "translateMissing_other": "{{count}} products: empty names, descriptions and SEO texts are translated from English. Existing texts stay. At most 500 products per run.",
+   "seoFill_one": "{{count}} product: missing SEO titles and descriptions are written from the product data (and translated where needed). Existing SEO texts stay. At most 500 products per run.",
+   "seoFill_other": "{{count}} products: missing SEO titles and descriptions are written from the product data (and translated where needed). Existing SEO texts stay. At most 500 products per run.",
    "delete_one": "{{count}} product will be deleted for good. Orders keep their own copy.",
    "delete_other": "{{count}} products will be deleted for good. Orders keep their own copy.",
    "priceChange_one": "The price of {{count}} product changes by {{value}}%.",
@@ -1381,6 +1431,21 @@
   "more": "Show more ({{count}} left)"
  },
  "integrations": {
+  "shopify": {
+   "title": "Shopify (product import)",
+   "text": "Read a Shopify product exactly for the product form: with your Admin API token when one is saved, otherwise from the shop's public product JSON. Other shops, AliExpress, Alibaba, Facebook and Instagram are read from the page.",
+   "store": "Shop domain",
+   "storeHint": "The .myshopify.com address of the shop (a custom domain works too).",
+   "key": "Admin API access token",
+   "test": "Test",
+   "works": "Connected to {{name}} ({{currency}}).",
+   "saveToUse": "Save to use this token for product imports.",
+   "where": "Used in the product form under “Fill from a product page” when the link is a Shopify product.",
+   "step1": "In Shopify, open Settings > Apps and sales channels > Develop apps, create an app with the read_products scope, and reveal its Admin API token once.",
+   "step2": "Paste the shop domain and the token (shpat_…) here, press Test, then Save.",
+   "step3": "No token? Shopify product links still work through the shop's public product JSON.",
+   "why": "The token stays on this server and is sent only to your Shopify shop. It can read products; it cannot change anything."
+  },
   "googleSearch": {
    "title": "Google search for products",
    "text": "Find product photos and product pages on Google by a product's name, right in the product form.",
@@ -1398,6 +1463,22 @@
    "step3": "Paste it here, choose the service, test it and save.",
    "step4": "Each new search uses one search of your plan. The same search again within 30 minutes is free.",
    "why": "Why a search service? Google's own search API takes no new customers since January 2026 and stops on 1 January 2027, so a service delivers Google's results."
+  },
+  "apify": {
+   "title": "Apify",
+   "text": "Your Apify account runs ready-made scrapers for pages the store's server can't read itself, such as supplier Facebook posts.",
+   "key": "API token",
+   "fromEnv": "A token from the server (.env APIFY_TOKEN) is in use. Type one here to replace it.",
+   "test": "Test",
+   "works": "Connected to the Apify account {{name}} (plan: {{plan}}).",
+   "usage": "Used this month: {{used}} of {{included}}.",
+   "usageOnly": "Used this month: {{used}}.",
+   "saveToUse": "Save to start using this token.",
+   "where": "No store feature uses it yet: features that read pages the store can't open itself (such as supplier Facebook posts) will. Testing costs no Apify credit.",
+   "step1": "Sign in to Apify or create a free account:",
+   "step2": "Open Settings > API & Integrations and copy your personal API token (apify_api_…):",
+   "step3": "Paste it here, press Test, then Save.",
+   "why": "The token stays on this server and is sent only to Apify. Whoever has it can spend your Apify credit: paste it here yourself, never in a chat or an email."
   },
   "intro": "Google and Facebook sign-in for customers, order emails, DeepL for translating products, Google search for product photos and Google AdSense. Changes apply as soon as you save.",
   "loading": "Loading",

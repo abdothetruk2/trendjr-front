@@ -13,7 +13,7 @@ import { useSyncExternalStore } from 'react';
 import { preloadSettings, storeLocalization } from '../settings/cache';
 // Same backend address as services/api.js (not imported from there, to keep the
 // api -> messages -> prices -> currency imports free of cycles)
-const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '');
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '').replace(/\/api$/, '');
 
 export const BASE_CURRENCY = 'EUR';
 // The main currency until the store's own choice is known (prices are still stored in BASE_CURRENCY)
