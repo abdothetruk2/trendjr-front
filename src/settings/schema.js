@@ -83,7 +83,7 @@ export const SCHEMA = {
     showTagline: f.bool(true),
   },
   home: {
-    sections: f.sections(['categories', 'banner', 'bestSellers', 'newArrivals', 'products', 'bogo', 'flashDeals', 'promoGift', 'trust', 'teaser']),
+    sections: f.sections(['categories', 'banner', 'bestSellers', 'newArrivals', 'products', 'trust', 'bogo', 'flashDeals', 'promoGift', 'teaser']),
     productsTitle: f.loc(80),
   },
   product: {
@@ -105,8 +105,8 @@ export const SCHEMA = {
     pageShowStock: f.bool(true),
     pageShowRewards: f.bool(true),
     pageShowDelivery: f.bool(true),
-    deliveryMin: f.int(0, 90, 7, 'd'),
-    deliveryMax: f.int(0, 120, 21, 'd'),
+    deliveryMin: f.int(0, 90, 2, 'd'),
+    deliveryMax: f.int(0, 120, 4, 'd'),
     pageShowShare: f.bool(true),
     pageShowTrust: f.bool(true),
     pageShowRelated: f.bool(true),
@@ -129,7 +129,7 @@ export const SCHEMA = {
   },
   seo: {
     title: f.loc(70),
-    description: f.loc(170, true),
+    description: f.loc(300, true),
     ogImage: f.image(),
     noindex: f.bool(false),
   },

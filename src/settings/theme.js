@@ -166,20 +166,36 @@ export function applyCustomCode(code, { allowScripts = true } = {}) {
 
   document.querySelectorAll('[data-trendgr-custom]').forEach((node) => node.remove());
   if (!on || !allowScripts) return;
-  const insert = (html, parent, where) => {
-    if (!html || !html.trim()) return;
-    // createContextualFragment (unlike innerHTML) runs <script> tags
-    const fragment = document.createRange().createContextualFragment(html);
-    for (const node of [...fragment.childNodes]) {
-      if (node.nodeType !== Node.ELEMENT_NODE) continue; // loose text between tags is dropped
-      node.setAttribute('data-trendgr-custom', where);
-      parent.appendChild(node);
+  const hasHtml = Boolean((c.head && c.head.trim()) || (c.body && c.body.trim()));
+  if (!hasHtml) return;
+
+  const run = () => {
+    const insert = (html, parent, where) => {
+      if (!html || !html.trim()) return;
+      // createContextualFragment (unlike innerHTML) runs <script> tags
+      const fragment = document.createRange().createContextualFragment(html);
+      for (const node of [...fragment.childNodes]) {
+        if (node.nodeType !== Node.ELEMENT_NODE) continue; // loose text between tags is dropped
+        node.setAttribute('data-trendgr-custom', where);
+        parent.appendChild(node);
+      }
+    };
+    try {
+      insert(c.head, document.head, 'head');
+      insert(c.body, document.body, 'body');
+    } catch (err) {
+      console.error('Custom code could not be added:', err);
     }
   };
-  try {
-    insert(c.head, document.head, 'head');
-    insert(c.body, document.body, 'body');
-  } catch (err) {
-    console.error('Custom code could not be added:', err);
+
+  // Lazy-load jQuery only when custom HTML/scripts are configured and may call $()
+  const needsJquery = !window.jQuery && /\$|jQuery/.test(`${c.head || ''}${c.body || ''}`);
+  if (needsJquery) {
+    import('jquery').then((mod) => {
+      window.$ = window.jQuery = mod.default;
+      run();
+    }).catch(() => run());
+  } else {
+    run();
   }
 }

@@ -4,6 +4,15 @@ import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 import api from '../services/api';
 import { useTranslation } from 'react-i18next';
 import { getProductView } from '../utils/product';
+import {
+    isFreeShipping,
+    shippingFeeFor,
+    shippingMissingFor,
+    giftFrom,
+    isGiftEligible,
+    giftMissingFor,
+} from '../config/offers';
+import { useSiteSettings } from '../settings/SiteSettingsContext';
 
 const CartContext = createContext(null);
 const KEY = 'trendgr_cart';
@@ -63,6 +72,7 @@ function snapshot(product) {
 export function CartProvider({ children }) {
     const [items, setItems] = useState(readCart);
     const { t } = useTranslation();
+    const { settings } = useSiteSettings();
     const [toast, setToast] = useState(null); // { type: 'added' | 'error', title, text }
     const toastTimer = useRef(null);
     const itemsRef = useRef(items);
@@ -157,11 +167,36 @@ export function CartProvider({ children }) {
 
     const buyable = items.filter((item) => !item.unavailable && !item.soldOut);
     const count = items.reduce((sum, item) => sum + item.quantity, 0);
-    const subtotal = buyable.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const subtotal = Math.round(buyable.reduce((sum, item) => sum + item.price * item.quantity, 0) * 100) / 100;
+    const freeShipping = isFreeShipping(subtotal);
+    const shippingFee = shippingFeeFor(subtotal);
+    const freeShippingMissing = shippingMissingFor(subtotal);
+    const giftThreshold = giftFrom(settings);
+    const giftEligible = isGiftEligible(subtotal, settings);
+    const giftMissing = giftMissingFor(subtotal, settings);
     const maxFor = useCallback((item) => lineMax(item), []);
 
     return (
-        <CartContext.Provider value={{ items, buyable, count, subtotal, addItem, setQuantity, removeItem, clearCart, refresh, maxFor }}>
+        <CartContext.Provider
+            value={{
+                items,
+                buyable,
+                count,
+                subtotal,
+                shippingFee,
+                freeShipping,
+                freeShippingMissing,
+                giftThreshold,
+                giftEligible,
+                giftMissing,
+                addItem,
+                setQuantity,
+                removeItem,
+                clearCart,
+                refresh,
+                maxFor,
+            }}
+        >
             {children}
             {toast && (
                 <div className="fixed bottom-20 sm:bottom-6 end-4 start-4 sm:start-auto z-80 flex items-center gap-3 rounded-2xl bg-secondary px-4 py-3 text-sm text-white shadow-2xl sm:max-w-sm" role="status">

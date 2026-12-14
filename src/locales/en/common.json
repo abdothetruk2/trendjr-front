@@ -47,7 +47,7 @@
   "copied": "Copied!",
   "coupon": "Coupon",
   "code": "Code: {{code}}",
-  "freeShipping": "Free shipping on orders over 49 € ",
+  "freeShipping": "Free shipping",
   "onAllOrders": "on orders over {{amount}} ›",
   "buyerProtected": "Buyer Protected",
   "cashOnDelivery": "cash on delivery",
@@ -72,14 +72,14 @@
   "aboutUs": "About trend-gr",
   "contactUs": "Contact Us",
   "createAccount": "Create Account",
-  "about": "trend-gr brings you trending gadgets, beauty tools, jewelry, accessories and home essentials at clear prices, with Free shipping on orders over 49 € and cash on delivery.",
+  "about": "trend-gr brings you trending gadgets, beauty tools, jewelry, accessories and home essentials at clear prices, with free shipping on orders over €49 and cash on delivery.",
   "shop": "Shop",
   "customerCare": "Customer Care",
   "companyAccount": "Company & Account",
   "copyright": "© {{year}} trend-gr Commerce. All rights reserved.",
   "paymentDelivery": "Payment and delivery",
   "cod": "Cash on delivery",
-  "freeShipping": "Free shipping on orders over 49 €",
+  "freeShipping": "Free shipping over €49",
   "followUs": "Follow us",
   "links": "Links",
   "withdraw": "Withdraw from contract",
@@ -89,7 +89,9 @@
   "withdrawalPolicy": "Withdrawal policy",
   "cookieSettings": "Cookie settings",
   "legal": "Legal",
-  "whatsapp": "Chat on WhatsApp"
+  "whatsapp": "Chat on WhatsApp",
+  "shippingPayment": "Shipping & payment",
+  "acceptedPayments": "Accepted payment methods"
  },
  "menu": {
   "shopAll": "Shop all products",
@@ -172,11 +174,16 @@
   "decrease": "Decrease quantity",
   "increase": "Increase quantity",
   "addToCartPrice": "Add to cart · {{price}}",
-  "viewDetails": "View full details"
+  "viewDetails": "View full details",
+  "vatIncl": "incl. VAT",
+  "deliveryDays": "Delivery: {{min}}–{{max}} business days",
+  "deliveryShort": "{{min}}–{{max}} business days",
+  "freeShippingOver": "free shipping over {{amount}}",
+  "vatSmall": "Final price (§ 19 UStG)"
  },
  "seo": {
   "defaultTitle": "trend-gr | Direct Online Shopping for Tech, Fashion & Home",
-  "defaultDescription": "Shop trending gadgets, beauty tools, jewelry, accessories and home essentials at trend-gr. Clear prices, Free shipping on orders over 49 € and cash on delivery."
+  "defaultDescription": "Shop trending gadgets, beauty tools, jewelry, accessories and home essentials at trend-gr. Clear final prices, free shipping over €49 and cash on delivery."
  },
  "hero": {
   "srTitle": "trend-gr: the latest trending products, all in one place",
@@ -202,12 +209,37 @@
     "title": "Products inspected in China before shipping",
     "subtitle": ""
    }
+  },
+  "default": {
+   "headline": "China's Latest Viral Trends, Direct to Your Door",
+   "subline": "Smart gadgets, car gear, kitchen tools, pet essentials, and skincare at clear direct-from-factory prices.",
+   "cta": "Explore Weekly Drops",
+   "imageAlt": "Trendgr multi-category showcase featuring smart gadgets, pet gear, car accessories, kitchen tools, and skincare",
+   "trustLabel": "Store guarantees",
+   "trust": {
+    "shipping": {
+     "title": "Free shipping on orders over {{amount}}",
+     "subtitle": "Worldwide tracked delivery"
+    },
+    "returns": {
+     "title": "14-day statutory right of withdrawal",
+     "subtitle": "Easy return by post"
+    },
+    "payment": {
+     "title": "Secure Payment",
+     "subtitle": "Cash on delivery & PayPal"
+    },
+    "support": {
+     "title": "24/7 Support",
+     "subtitle": "Fast customer care"
+    }
+   }
   }
  },
  "trust": {
   "title": "Why choose trend-gr?",
   "label": "Why shop with us",
-  "shipping": "Free shipping on orders over 49 € over {{amount}}",
+  "shipping": "Free shipping over {{amount}}",
   "returns": "14-day right of withdrawal",
   "payment": "Secure payment",
   "support": "Customer support"
@@ -407,7 +439,7 @@
  "shop": {
   "title": "Shop all products",
   "text": "Browse our collection of everyday essentials, trending finds, and products worth keeping.",
-  "metaDescription": "Browse every trend-gr product: gadgets, beauty tools, jewelry, accessories and home essentials with Free shipping on orders over 49 € and cash on delivery."
+  "metaDescription": "Browse every trend-gr product: gadgets, beauty tools, jewelry, accessories and home essentials with free shipping over €49 and cash on delivery."
  },
  "categoryPage": {
   "notFound": "Category not found",
@@ -415,7 +447,7 @@
   "notFoundText": "It may have been removed or the link is wrong.",
   "browseAll": "Browse all products",
   "eyebrow": "Explore collection",
-  "metaDescription": "Shop {{name}} at trend-gr: clear prices, Free shipping on orders over 49 € and cash on delivery."
+  "metaDescription": "Shop {{name}} at trend-gr: clear final prices, free shipping over €49 and cash on delivery."
  },
  "search": {
   "metaTitle": "Search: {{q}}",
@@ -584,7 +616,7 @@
   "overview": "Overview",
   "seeDetails": "See full details",
   "delivery": "Delivery",
-  "freeDelivery": "Free delivery",
+  "freeDelivery": "Free shipping over {{amount}}",
   "estimatedArrival": "Estimated arrival",
   "trackingLine": "Order tracking from dispatch to your door",
   "qualityLine": "Quality-checked before it ships",
@@ -607,7 +639,7 @@
    "shipping": "Shipping & returns"
   },
   "information": "Product information",
-  "shippingText": "Every order ships free, with no minimum basket. Delivery usually takes {{from}}–{{to}} days depending on your location.",
+  "shippingText": "Orders over {{amount}} ship free. Delivery usually takes {{from}}–{{to}} business days depending on your location.",
   "tracking": "Order tracking",
   "trackingText": "Follow your parcel from dispatch to delivery on the My Orders page once tracking is available.",
   "qualityCheck": "Quality check",
@@ -650,7 +682,7 @@
   "couponHint": "Coupons can be added at checkout.",
   "proceed": "Proceed to checkout",
   "protection": "Buyer protection on eligible orders",
-  "freeShipping": "Free shipping on orders over 49 € on orders over €49"
+  "freeShipping": "Free shipping on orders over €49"
  },
  "checkout": {
   "title": "Checkout",
@@ -705,7 +737,7 @@
   "noMethods": "No payment method is available right now. Please try again later or contact us.",
   "vatIncluded": "incl. VAT",
   "vatSmallBusiness": "No VAT is charged (small business, § 19 UStG).",
-  "deliveryTime": "Delivery time: {{min}}–{{max}} days",
+  "deliveryTime": "Delivery time: {{min}}–{{max}} business days",
   "legalNotice": "By placing your order you accept our <terms>terms and conditions</terms>. Please note our <privacy>privacy policy</privacy> and <withdrawal>withdrawal policy</withdrawal>.",
   "placeOrder": "Buy now",
   "toPayment": "Opening the payment page…",
@@ -719,7 +751,8 @@
    "paypal": "Next you pay on PayPal's secure page.",
    "mollie": "Next you pay on Mollie's secure payment page.",
    "other": ""
-  }
+  },
+  "securePayment": "Secure payment with"
  },
  "login": {
   "metaTitle": "Sign in",

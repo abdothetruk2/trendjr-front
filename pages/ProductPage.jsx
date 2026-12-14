@@ -48,6 +48,10 @@ import { usePageMeta, toMetaDescription } from "../src/i18n/seo";
 import { currentLocale } from "../src/i18n";
 import { formatNumber } from "../src/utils/format";
 import { WhatsAppIcon, FacebookIcon } from "../src/components/BrandIcons";
+import { OFFERS } from "../src/config/offers";
+
+// "49 €" in the visitor's currency: orders over it ship free
+const freeShippingAmount = () => formatPrice(OFFERS.freeShippingFrom, { whole: true });
 
 const STORE_NAME = "trend-gr";
 const LOW_STOCK = 5;
@@ -58,9 +62,15 @@ function useDeliveryDays() {
 }
 
 const formatDay = (date) => new Intl.DateTimeFormat(currentLocale(), { weekday: "short", month: "short", day: "numeric" }).format(date);
+// Today + n business days (Monday to Friday): the delivery promise is in Werktage
 const addDays = (days) => {
   const date = new Date();
-  date.setDate(date.getDate() + days);
+  let left = Math.max(0, Number(days) || 0);
+  while (left > 0) {
+    date.setDate(date.getDate() + 1);
+    const day = date.getDay();
+    if (day !== 0 && day !== 6) left -= 1;
+  }
   return date;
 };
 
@@ -289,7 +299,10 @@ function StockStatus({ view }) {
 function ProductHeadline({ product, view, rewardPoints, quantity, setQuantity }) {
   const { title, price, oldPrice, discount, rating, reviews, sold, brand, inStock } = view;
   const { t } = useLanguage();
-  const opts = useSiteSettings().settings.product;
+  const { settings } = useSiteSettings();
+  const opts = settings.product;
+  const smallBusiness = Boolean(settings.legal?.smallBusiness);
+  const deliveryDays = useDeliveryDays();
   const { addItem } = useCart();
   const maxQuantity = Math.max(1, view.maxQuantity);
 
@@ -349,6 +362,19 @@ function ProductHeadline({ product, view, rewardPoints, quantity, setQuantity })
         {oldPrice > 0 && (
           <p className="mt-1.5 text-sm font-semibold text-emerald-700">{t("product.youSave", { amount: formatPrice(oldPrice - price) })}</p>
         )}
+        {/* Price information required in Germany (PAngV): VAT, shipping costs and delivery time */}
+        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+          <span>{smallBusiness ? t("product.vatSmall") : t("product.vatIncl")}</span>
+          <span aria-hidden="true" className="text-slate-300">·</span>
+          <Link to="/shipping" className="underline decoration-slate-300 underline-offset-2 hover:text-primary-600">
+            {t("product.freeShippingOver", { amount: freeShippingAmount() })}
+          </Link>
+          <span aria-hidden="true" className="text-slate-300">·</span>
+          <span className="inline-flex items-center gap-1">
+            <Truck size={13} className="shrink-0 text-slate-400" aria-hidden="true" />
+            {t("product.deliveryDays", { min: deliveryDays[0], max: deliveryDays[1] })}
+          </span>
+        </p>
         {opts.pageShowStock && (
           <div className="mt-3 empty:hidden">
             <StockStatus view={view} />
@@ -441,7 +467,7 @@ function ProductMore({ category, summary, highlights }) {
           <li className="flex gap-3">
             <Truck size={18} className="mt-0.5 shrink-0 text-primary-500" aria-hidden="true" />
             <span>
-              <strong className="text-secondary">{t("productPage.freeDelivery")}</strong>
+              <strong className="text-secondary">{t("productPage.freeDelivery", { amount: freeShippingAmount() })}</strong>
               <span className="block text-slate-500">
                 {t("productPage.estimatedArrival")} <strong className="font-semibold text-slate-700">{from} – {to}</strong>
               </span>
@@ -478,7 +504,10 @@ function ProductMore({ category, summary, highlights }) {
 
 function BuyBox({ product, view, quantity, saved, onToggleSaved }) {
   const { inStock, title } = view;
-  const opts = useSiteSettings().settings.product;
+  const { settings } = useSiteSettings();
+  const opts = settings.product;
+  const smallBusiness = Boolean(settings.legal?.smallBusiness);
+  const deliveryDays = useDeliveryDays();
   const { addItem } = useCart();
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -697,7 +726,7 @@ function ShippingInfo() {
   const { t } = useLanguage();
   const DELIVERY_DAYS = useDeliveryDays();
   const items = [
-    { icon: Truck, title: t("productPage.freeDelivery"), text: t("productPage.shippingText", { from: DELIVERY_DAYS[0], to: DELIVERY_DAYS[1] }) },
+    { icon: Truck, title: t("productPage.freeDelivery", { amount: freeShippingAmount() }), text: t("productPage.shippingText", { amount: freeShippingAmount(), from: DELIVERY_DAYS[0], to: DELIVERY_DAYS[1] }) },
     { icon: MapPin, title: t("productPage.tracking"), text: t("productPage.trackingText") },
     { icon: PackageCheck, title: t("productPage.qualityCheck"), text: t("productPage.qualityText") },
     { icon: RotateCcw, title: t("productPage.refunds"), text: t("productPage.refundsText") },

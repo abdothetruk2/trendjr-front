@@ -1,6 +1,7 @@
 import { startTransition, useCallback, useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../services/api';
 import { onCatalogChange } from '../utils/catalogSync';
+import { normalizeCategories } from '../utils/categories';
 
 // The store's categories (with product counts), loaded once and shared by every
 // component that needs them (home, shop, category and product pages, menus) instead
@@ -16,7 +17,7 @@ function load() {
     const asked = version;
     const promise = api.get('/api/categories?counts=true')
       .then((res) => {
-        const data = Array.isArray(res.data) ? res.data : [];
+        const data = normalizeCategories(Array.isArray(res.data) ? res.data : []);
         if (asked === version) cache = { data, at: Date.now() };
         return data;
       })

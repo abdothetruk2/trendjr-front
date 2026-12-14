@@ -11,7 +11,7 @@ import ProductFromUrl from "../../src/components/admin/ProductFromUrl";
 import GooglePhotoSearch from "../../src/components/admin/GooglePhotoSearch";
 import { Field, Panel, Toggle, ErrorState } from "../../src/components/admin/AdminUI";
 import { categoryOptions } from "../../src/utils/categories";
-import { enhanceSeo, missingSeoDescriptionLangs, missingSeoLangs } from "../../src/utils/seo";
+import { enhanceSeo, missingSeoDescriptionLangs, missingSeoLangs, clip, SEO_TITLE_LIMIT, SEO_DESCRIPTION_LIMIT } from "../../src/utils/seo";
 import { formatPrice, isStockTracked, productPath, toNumber } from "../../src/utils/product";
 import { CURRENCY_SYMBOL } from "../../src/config/site";
 import TranslationEditor, { LANGS, toLocalized, emptyLocalized, missingTranslations } from "../../src/components/admin/TranslationEditor";
@@ -224,7 +224,8 @@ export default function AdminProductFormPage() {
     for (const [lang, texts] of Object.entries(translations)) {
       for (const [key, text] of Object.entries(texts)) {
         if (formRef.current[key]?.[lang]?.trim()) continue;
-        changeText(key, lang, text);
+        const limit = key === "seoTitle" ? SEO_TITLE_LIMIT : key === "seoDescription" ? SEO_DESCRIPTION_LIMIT : 0;
+        changeText(key, lang, limit ? clip(String(text ?? "").trim(), limit) : text);
         filled.push(`${key}.${lang}`);
       }
     }
@@ -276,7 +277,12 @@ export default function AdminProductFormPage() {
     const payload = {
       name: clean("name"),
       description: clean("description"),
-      seo: { title: clean("seoTitle"), description: clean("seoDescription") },
+      // AI drafts and imported texts can be longer than the fields allow: cut them at a word
+      // instead of refusing the whole save ("seo.description too long")
+      seo: {
+        title: Object.fromEntries(Object.entries(clean("seoTitle")).map(([l, v]) => [l, clip(v, SEO_TITLE_LIMIT)])),
+        description: Object.fromEntries(Object.entries(clean("seoDescription")).map(([l, v]) => [l, clip(v, SEO_DESCRIPTION_LIMIT)])),
+      },
       brand: form.brand.trim(),
       sku: form.sku.trim(),
       price: Number(form.price),

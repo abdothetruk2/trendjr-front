@@ -74,14 +74,14 @@
   "aboutUs": "Sobre trend-gr",
   "contactUs": "Contáctanos",
   "createAccount": "Crear cuenta",
-  "about": "trend-gr te trae gadgets de moda, herramientas de belleza, joyas, accesorios y artículos esenciales para el hogar a precios claros, con envío gratis y pago contra reembolso.",
+  "about": "trend-gr te trae gadgets de moda, herramientas de belleza, joyas, accesorios y artículos esenciales para el hogar a precios claros, con envío gratis en pedidos de más de 49 € y pago contra reembolso.",
   "shop": "Tienda",
   "customerCare": "Atención al cliente",
   "companyAccount": "Empresa y cuenta",
   "copyright": "© {{year}} trend-gr Commerce. Todos los derechos reservados.",
   "paymentDelivery": "Pago y entrega",
   "cod": "Pago contra reembolso",
-  "freeShipping": "Envío gratis",
+  "freeShipping": "Envío gratis en pedidos de más de 49 €",
   "followUs": "Síguenos",
   "links": "Enlaces",
   "withdraw": "Desistir del contrato",
@@ -91,7 +91,9 @@
   "withdrawalPolicy": "Política de desistimiento",
   "cookieSettings": "Configuración de cookies",
   "legal": "Legal",
-  "whatsapp": "Escríbenos por WhatsApp"
+  "whatsapp": "Escríbenos por WhatsApp",
+  "shippingPayment": "Envío y pago",
+  "acceptedPayments": "Métodos de pago aceptados"
  },
  "menu": {
   "shopAll": "Todos los productos",
@@ -178,11 +180,16 @@
   "reviewsCount_many": "{{formatted}} reseñas",
   "soldCount_many": "{{formatted}} vendidos",
   "onlyLeft_many": "Solo quedan {{count}}",
-  "onlyLeftInStock_many": "Solo quedan {{count}} en stock"
+  "onlyLeftInStock_many": "Solo quedan {{count}} en stock",
+  "vatIncl": "IVA incluido",
+  "deliveryDays": "Entrega: {{min}}–{{max}} días hábiles",
+  "deliveryShort": "{{min}}–{{max}} días hábiles",
+  "freeShippingOver": "envío gratis a partir de {{amount}}",
+  "vatSmall": "Precio final (§ 19 UStG)"
  },
  "seo": {
   "defaultTitle": "trend-gr | Compras online directas de tecnología, moda y hogar",
-  "defaultDescription": "Gadgets de moda, herramientas de belleza, joyas, accesorios y artículos esenciales para el hogar en trend-gr. Precios claros, envío gratis y pago contra reembolso."
+  "defaultDescription": "Gadgets de moda, belleza, joyas, accesorios y hogar en trend-gr. Precios claros, envío gratis en pedidos de más de 49 € y pago contra reembolso."
  },
  "hero": {
   "srTitle": "trend-gr: las últimas tendencias, todas en un solo lugar",
@@ -207,6 +214,31 @@
    "inspected": {
     "title": "Productos revisados en China antes del envío",
     "subtitle": ""
+   }
+  },
+  "default": {
+   "headline": "Las últimas tendencias virales de China, directo a tu puerta",
+   "subline": "Gadgets inteligentes, accesorios para el coche, utensilios de cocina, artículos para mascotas y cuidado de la piel a precios claros, directo de fábrica.",
+   "cta": "Descubrir las novedades de la semana",
+   "imageAlt": "Surtido de trend-gr con gadgets inteligentes, artículos para mascotas, accesorios para el coche, utensilios de cocina y cuidado de la piel",
+   "trustLabel": "Nuestras garantías",
+   "trust": {
+    "shipping": {
+     "title": "Envío gratis en pedidos de más de {{amount}}",
+     "subtitle": "Envío con seguimiento"
+    },
+    "returns": {
+     "title": "Derecho legal de desistimiento de 14 días",
+     "subtitle": "Devolución fácil por correo"
+    },
+    "payment": {
+     "title": "Pago seguro",
+     "subtitle": "Pago contra reembolso y PayPal"
+    },
+    "support": {
+     "title": "Soporte 24/7",
+     "subtitle": "Atención al cliente rápida"
+    }
    }
   }
  },
@@ -414,7 +446,7 @@
  "shop": {
   "title": "Todos los productos",
   "text": "Explora nuestra colección de básicos del día a día, hallazgos de moda y productos que merecen la pena.",
-  "metaDescription": "Todos los productos de trend-gr: gadgets, herramientas de belleza, joyas, accesorios y artículos para el hogar con envío gratis y pago contra reembolso."
+  "metaDescription": "Todos los productos de trend-gr: gadgets, belleza, joyas, accesorios y hogar, envío gratis en pedidos de más de 49 € y pago contra reembolso."
  },
  "categoryPage": {
   "notFound": "Categoría no encontrada",
@@ -422,7 +454,7 @@
   "notFoundText": "Puede que se haya eliminado o que el enlace sea incorrecto.",
   "browseAll": "Ver todos los productos",
   "eyebrow": "Explora la colección",
-  "metaDescription": "Compra {{name}} en trend-gr: precios claros, envío gratis y pago contra reembolso."
+  "metaDescription": "Compra {{name}} en trend-gr: precios claros, envío gratis en pedidos de más de 49 € y pago contra reembolso."
  },
  "search": {
   "metaTitle": "Búsqueda: {{q}}",
@@ -591,7 +623,7 @@
   "overview": "Resumen",
   "seeDetails": "Ver todos los detalles",
   "delivery": "Entrega",
-  "freeDelivery": "Envío gratis",
+  "freeDelivery": "Envío gratis a partir de {{amount}}",
   "estimatedArrival": "Llegada estimada",
   "trackingLine": "Seguimiento del pedido desde el envío hasta tu puerta",
   "qualityLine": "Revisado antes del envío",
@@ -614,7 +646,7 @@
    "shipping": "Envío y devoluciones"
   },
   "information": "Información del producto",
-  "shippingText": "Todos los pedidos se envían gratis, sin pedido mínimo. La entrega suele tardar entre {{from}} y {{to}} días según tu ubicación.",
+  "shippingText": "Los pedidos de más de {{amount}} se envían gratis. La entrega suele tardar entre {{from}} y {{to}} días hábiles según tu ubicación.",
   "tracking": "Seguimiento del pedido",
   "trackingText": "Sigue tu paquete desde el envío hasta la entrega en la página Mis pedidos cuando el seguimiento esté disponible.",
   "qualityCheck": "Control de calidad",
@@ -718,7 +750,7 @@
   "noMethods": "No hay ningún método de pago disponible en este momento. Inténtalo más tarde o contáctanos.",
   "vatIncluded": "IVA incluido",
   "vatSmallBusiness": "Sin IVA (pequeña empresa, § 19 UStG).",
-  "deliveryTime": "Plazo de entrega: {{min}}–{{max}} días",
+  "deliveryTime": "Plazo de entrega: {{min}}–{{max}} días hábiles",
   "legalNotice": "Al realizar tu pedido aceptas nuestras <terms>condiciones generales</terms>. Consulta nuestra <privacy>política de privacidad</privacy> y nuestra <withdrawal>política de desistimiento</withdrawal>.",
   "placeOrder": "Pedido con obligación de pago",
   "toPayment": "Abriendo la página de pago…",
@@ -732,7 +764,8 @@
    "paypal": "Después pagas en la página segura de PayPal.",
    "mollie": "Después pagas en la página de pago segura de Mollie.",
    "other": ""
-  }
+  },
+  "securePayment": "Pago seguro con"
  },
  "login": {
   "metaTitle": "Iniciar sesión",

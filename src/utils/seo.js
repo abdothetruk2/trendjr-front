@@ -4,13 +4,17 @@
 // short descriptions (155), brand named once, never overwrites the admin's own text.
 
 export const SEO_TITLE_MAX = 60;
-export const SEO_DESCRIPTION_MAX = 155;
+export const SEO_DESCRIPTION_MAX = 220; // ideal 155–250 chars, strictly <= 300
 
 const oneLine = (value) => String(value ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const has = (value) => typeof value === "string" && value.trim() !== "";
 
+// The longest SEO texts the API stores (backend productController: seo.title 120, seo.description 300)
+export const SEO_TITLE_LIMIT = 120;
+export const SEO_DESCRIPTION_LIMIT = 300;
+
 // Cut at a word boundary, without a trailing separator
-function clip(text, max) {
+export function clip(text, max) {
   const s = String(text || "");
   if (s.length <= max) return s;
   const cut = s.slice(0, max);

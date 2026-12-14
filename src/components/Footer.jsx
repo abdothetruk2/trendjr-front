@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Loader2, CheckCircle2, Banknote, Truck, Facebook, Instagram, Youtube, Linkedin, Twitter, Send, Music2, Pin, Ghost, Phone, MapPin, Landmark, CreditCard, Wallet, FileX2 } from 'lucide-react';
+import { Mail, Loader2, CheckCircle2, Banknote, Truck, Facebook, Instagram, Youtube, Linkedin, Twitter, Send, Music2, Pin, Ghost, Phone, MapPin, Landmark, FileX2 } from 'lucide-react';
 import bagLogo from '../data/trend_gr_bag_icon.svg';
 import { useAuth } from '../context/AuthContext';
 import api, { getErrorMessage, getServerMessage } from '../services/api';
@@ -11,6 +11,7 @@ import { PluginSlot } from '../plugins';
 import { WhatsAppIcon, whatsappLink } from './BrandIcons';
 import { logoWidthFor } from './BrandLogo';
 import { usePaymentOptions, methodKey } from '../utils/payments';
+import PaymentBadges, { paymentBrands } from './PaymentBadges';
 import { adsenseClientOf, openCookieSettings } from '../utils/adsense';
 
 // Social profiles (Admin > Appearance > Footer)
@@ -43,7 +44,8 @@ const CARE_LINKS = [
 ];
 
 // Payment methods the checkout offers (Admin > Payments)
-const PAYMENT_ICONS = { cash: Banknote, bank_transfer: Landmark, stripe: CreditCard, paypal: Wallet, mollie: CreditCard };
+// Methods without a brand mark (PaymentBadges shows PayPal, cards, wallets and Klarna)
+const PAYMENT_ICONS = { cash: Banknote, bank_transfer: Landmark };
 
 // Required on every page in Germany: imprint, privacy, terms, withdrawal policy, and the
 // withdrawal function ("Withdraw from contract", § 356a BGB), which must stand out
@@ -52,6 +54,7 @@ const LEGAL_LINKS = [
   { to: '/privacy', label: 'footer.privacy' },
   { to: '/terms', label: 'footer.terms' },
   { to: '/withdrawal', label: 'footer.withdrawalPolicy' },
+  { to: '/shipping', label: 'footer.shippingPayment' },
 ];
 
 // Footer newsletter sign-up (POST /api/newsletter)
@@ -209,9 +212,11 @@ export default function Footer() {
         <div className="container-page py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
           <div>{text(f.copyright) ? text(f.copyright).replace('{{year}}', new Date().getFullYear()) : t('footer.copyright', { year: new Date().getFullYear() })}</div>
           <PluginSlot name="footer.bottom" />
-          {f.showPayments && <ul className="flex flex-wrap items-center justify-center gap-2" aria-label={t('footer.paymentDelivery')}>
-            {methods.map(({ id }) => {
-              const Icon = PAYMENT_ICONS[id] || CreditCard;
+          {f.showPayments && <div className="flex flex-wrap items-center justify-center gap-2">
+          <PaymentBadges brands={paymentBrands(methods)} label={t('footer.acceptedPayments')} />
+          <ul className="flex flex-wrap items-center justify-center gap-2" aria-label={t('footer.paymentDelivery')}>
+            {methods.filter(({ id }) => PAYMENT_ICONS[id]).map(({ id }) => {
+              const Icon = PAYMENT_ICONS[id];
               return (
                 <li key={id} className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/10 text-slate-200 font-semibold">
                   <Icon className="w-3.5 h-3.5" aria-hidden="true" /> {t(`payment.short.${methodKey(id)}`)}
@@ -221,7 +226,8 @@ export default function Footer() {
             <li className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/10 text-slate-200 font-semibold">
               <Truck className="w-3.5 h-3.5" aria-hidden="true" /> {t('footer.freeShipping')}
             </li>
-          </ul>}
+          </ul>
+          </div>}
         </div>
       </div>
     </footer>

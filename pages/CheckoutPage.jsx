@@ -19,6 +19,7 @@ import i18n from "../src/i18n";
 import { PluginSlot } from "../src/plugins";
 import GiftCodeChips from "../src/plugins/welcome-gift/GiftCodeChips";
 import { useSiteSettings } from "../src/settings/SiteSettingsContext";
+import PaymentBadges, { paymentBrands } from "../src/components/PaymentBadges";
 import { usePaymentOptions, isOnlineMethod, takesCurrency, methodKey, startOnlinePayment, startPayPalCheckout } from "../src/utils/payments";
 import PayPalButton from "../src/components/PayPalButton";
 import GiftPicker from "../src/components/GiftPicker";
@@ -682,6 +683,14 @@ export default function CheckoutPage() {
             <p className="mt-3 flex items-center gap-2 text-xs text-slate-500">
               <ShieldCheck size={15} className="text-primary-500" aria-hidden="true" /> {t("checkout.protection")}
             </p>
+            {paymentBrands(payments?.methods).length > 0 && (
+              <div className="mt-4 border-t border-slate-100 pt-4">
+                <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <LockKeyhole size={12} aria-hidden="true" /> {t("checkout.securePayment")}
+                </p>
+                <PaymentBadges brands={paymentBrands(payments?.methods)} label={t("footer.acceptedPayments")} />
+              </div>
+            )}
           </aside>
         </form>
       </div>

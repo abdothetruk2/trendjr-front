@@ -525,5 +525,84 @@
         ]
       }
     ]
+  },
+  "shipping": {
+    "title": "Versand & Zahlung",
+    "intro": "Lieferzeiten, Versandkosten und Zahlungsarten auf einen Blick.",
+    "sections": [
+      {
+        "id": "costs",
+        "title": "Versandkosten",
+        "blocks": [
+          "Bestellungen mit einem Warenwert über {{freeShippingFrom}} versenden wir **kostenlos**.",
+          "Etwaige Versandkosten für Bestellungen darunter werden Ihnen im Warenkorb und an der Kasse vor Abgabe Ihrer Bestellung angezeigt.",
+          {
+            "when": "!smallBusiness",
+            "text": "Alle Preise sind Endpreise inklusive der gesetzlichen Mehrwertsteuer (inkl. MwSt.)."
+          },
+          {
+            "when": "smallBusiness",
+            "text": "Alle Preise sind Endpreise. Als Kleinunternehmer im Sinne von § 19 UStG weisen wir keine Umsatzsteuer aus."
+          }
+        ]
+      },
+      {
+        "id": "delivery",
+        "title": "Lieferzeit",
+        "blocks": [
+          "Die Lieferzeit beträgt in der Regel {{deliveryMin}}–{{deliveryMax}} Werktage (Montag bis Freitag, ohne gesetzliche Feiertage). Die voraussichtliche Lieferzeit sehen Sie auch auf jeder Produktseite und an der Kasse.",
+          "Bei Zahlung per Überweisung (Vorkasse) beginnt die Lieferfrist am Tag nach Erteilung des Zahlungsauftrags an Ihre Bank, bei den übrigen Zahlungsarten am Tag nach Vertragsschluss.",
+          "Den Stand Ihrer Bestellung sehen Sie jederzeit unter [Meine Bestellungen](/orders)."
+        ]
+      },
+      {
+        "id": "area",
+        "title": "Liefergebiet",
+        "blocks": [
+          "Wir liefern an die Lieferadresse, die Sie an der Kasse angeben. Die verfügbaren Lieferländer werden Ihnen an der Kasse angezeigt.",
+          "Bei Lieferungen in Länder außerhalb der Europäischen Union können Zölle, Steuern und Gebühren anfallen, die Sie zu tragen haben."
+        ]
+      },
+      {
+        "id": "payment",
+        "title": "Zahlungsarten",
+        "blocks": [
+          "Folgende Zahlungsarten stehen Ihnen an der Kasse zur Verfügung:",
+          {
+            "list": [
+              {
+                "when": "paypal",
+                "text": "**PayPal:** Sie bezahlen sicher über Ihr PayPal-Konto. Der Betrag wird mit Abschluss der Zahlung belastet."
+              },
+              {
+                "when": "stripe",
+                "text": "**Kredit- und Debitkarte (Visa, Mastercard), Apple Pay, Google Pay und Klarna** über den Zahlungsdienstleister Stripe."
+              },
+              {
+                "when": "mollie",
+                "text": "**Kredit- und Debitkarte (Visa, Mastercard), Apple Pay, Klarna und weitere Zahlungsarten** über den Zahlungsdienstleister Mollie."
+              },
+              {
+                "when": "cod",
+                "text": "**Zahlung bei Lieferung:** Sie zahlen den Betrag bei der Zustellung."
+              },
+              {
+                "when": "bank",
+                "text": "**Überweisung (Vorkasse):** Sie überweisen den Betrag innerhalb von {{bankDays}} Tagen nach der Bestellung; die Bankverbindung sehen Sie nach der Bestellung und in der Bestellbestätigung. Wir versenden nach Zahlungseingang."
+              }
+            ]
+          },
+          "Ihre Daten werden verschlüsselt (TLS) übertragen. Kartendaten verarbeitet ausschließlich der jeweilige Zahlungsdienstleister – sie werden nicht bei uns gespeichert."
+        ]
+      },
+      {
+        "id": "returns",
+        "title": "Widerruf und Rücksendung",
+        "blocks": [
+          "Als Verbraucher haben Sie ein vierzehntägiges Widerrufsrecht. Alle Einzelheiten finden Sie in unserer [Widerrufsbelehrung](/withdrawal); den Vertrag widerrufen können Sie direkt [hier](/withdrawal#withdraw).",
+          "Weitere Bedingungen finden Sie in unseren [AGB](/terms)."
+        ]
+      }
+    ]
   }
 }

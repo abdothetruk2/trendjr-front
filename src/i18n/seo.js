@@ -37,7 +37,8 @@ let lastPage = {};
 // The address shown and the store's languages (set by useAlternateLinks)
 let place = null;
 const pick = (value) => (value && typeof value === 'object' ? value[currentLanguage()] || value.en || '' : '');
-const siteName = () => defaults.siteName?.trim() || SITE.name;
+const normalizeBrand = (name) => (!name || /^\s*t?rend\s?-?gr\s*$/i.test(name) ? SITE.name : name.trim());
+const siteName = () => normalizeBrand(defaults.siteName);
 
 const defaultTitle = () => pick(defaults.title) || i18n.t('seo.defaultTitle', { ns: 'common' });
 const defaultDescription = () => pick(defaults.description) || i18n.t('seo.defaultDescription', { ns: 'common' });
@@ -47,12 +48,34 @@ export function setSeoDefaults(next) {
   apply(lastPage);
 }
 
+function applyJsonLd(graph, disabled) {
+  const existing = document.getElementById('seo-jsonld');
+  if (disabled || !graph) {
+    if (disabled || (place && entryPath !== null && place.pathname !== entryPath)) {
+      existing?.remove();
+    }
+    return;
+  }
+  const list = Array.isArray(graph) ? graph.filter(Boolean) : [graph];
+  if (!list.length) return;
+  let el = existing;
+  if (!el) {
+    el = document.createElement('script');
+    el.type = 'application/ld+json';
+    el.id = 'seo-jsonld';
+    document.head.appendChild(el);
+  }
+  el.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': list });
+}
+
 function apply(page) {
   lastPage = page;
-  const { title, description, image, type } = page;
+  const { title, description, image, type, jsonLd } = page;
   const fullTitle = title ? `${title} | ${siteName()}` : defaultTitle();
-  const desc = description || defaultDescription();
-  setMeta('name', 'robots', defaults.noindex || page.noindex ? 'noindex, nofollow' : '');
+  const rawDesc = description || defaultDescription();
+  const desc = toMetaDescription(rawDesc, 300);
+  const noindex = Boolean(defaults.noindex || page.noindex);
+  setMeta('name', 'robots', noindex ? 'noindex, nofollow' : '');
   document.title = fullTitle;
   setMeta('name', 'description', desc);
   setMeta('property', 'og:type', type || 'website');
@@ -78,27 +101,26 @@ function apply(page) {
   setMeta('name', 'twitter:title', fullTitle);
   setMeta('name', 'twitter:description', desc);
   setMeta('name', 'twitter:image', ogImage);
+  applyJsonLd(jsonLd, noindex);
   applyLinks();
 }
 
-// Plain-text summary for meta descriptions
-export const toMetaDescription = (text, max = 160) => {
+// Plain-text summary for meta descriptions (ideal 155–250 chars, strictly <= 300 chars)
+export const toMetaDescription = (text, max = 250) => {
+  const limit = Math.min(300, Math.max(50, Number(max) || 250));
   const clean = String(text || '').replace(/\s+/g, ' ').trim();
-  return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean;
+  return clean.length > limit ? `${clean.slice(0, limit - 1).trimEnd()}…` : clean;
 };
 
-// usePageMeta({ title, description, image, path, type, noindex }) - leaves the defaults back
+// usePageMeta({ title, description, image, path, type, noindex, jsonLd }) - leaves the defaults back
 // when the page closes.
-//   path     the page's own address when another one shows it (a product's with its slug,
-//            a category's with its slug): the canonical link points there
-//   type     og:type ("product" on product pages; "website" otherwise)
-//   noindex  a page that does not exist ("not found"): search engines leave it out
-export function usePageMeta({ title = '', description = '', image = '', path = '', type = '', noindex = false } = {}) {
+export function usePageMeta({ title = '', description = '', image = '', path = '', type = '', noindex = false, jsonLd = null } = {}) {
   const lang = currentLanguage();
+  const jsonLdKey = jsonLd ? JSON.stringify(jsonLd) : '';
   useEffect(() => {
-    apply({ title, description, image, path, type, noindex });
+    apply({ title, description, image, path, type, noindex, jsonLd });
     return () => apply({});
-  }, [title, description, image, path, type, noindex, lang]);
+  }, [title, description, image, path, type, noindex, jsonLdKey, lang]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 // The ?lang= the page was opened with (read before main.jsx takes it out of the address bar)
@@ -155,7 +177,7 @@ export function useAlternateLinks(localization) {
   const offered = languages.join(',');
   useEffect(() => {
     if (entryPath === null) entryPath = pathname;
-    else if (pathname !== entryPath) document.getElementById('seo-jsonld')?.remove();
+    else if (pathname !== entryPath && !lastPage.jsonLd) document.getElementById('seo-jsonld')?.remove();
     place = { pathname, search, languages: offered.split(',') };
     applyLinks();
   }, [pathname, search, lang, offered]);

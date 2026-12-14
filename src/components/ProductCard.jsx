@@ -1,7 +1,7 @@
 import { useSiteSettings } from '../settings/SiteSettingsContext';
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, PackageX, Star, TrendingUp, Zap } from 'lucide-react';
+import { Heart, PackageX, Star, TrendingUp, Truck, Zap } from 'lucide-react';
 import ProductImage from './ProductImage';
 import { useWishlist } from '../context/WishlistContext';
 import { formatPrice, getProductImages, getProductView, webpCopies } from '../utils/product';
@@ -23,6 +23,24 @@ export function PriceTag({ value, className = '' }) {
       <span aria-hidden="true">
         {dot === -1 ? text : text.slice(0, dot)}
         {dot !== -1 && <span className="text-[0.62em] font-bold">{text.slice(dot)}</span>}
+      </span>
+    </span>
+  );
+}
+
+// Five stars filled to the rating (e.g. 4.3 = four full stars and a third of the fifth)
+export function CardStars({ rating }) {
+  const pct = Math.max(0, Math.min(100, (rating / 5) * 100));
+  const row = (cls) => (
+    <span className="flex gap-px">
+      {[0, 1, 2, 3, 4].map((i) => <Star key={i} className={`h-3 w-3 shrink-0 ${cls}`} aria-hidden="true" />)}
+    </span>
+  );
+  return (
+    <span className="relative inline-flex" aria-hidden="true">
+      {row('fill-slate-200 text-slate-200')}
+      <span className="absolute inset-y-0 start-0 overflow-hidden" style={{ width: `${pct}%` }}>
+        {row('fill-amber-400 text-amber-400')}
       </span>
     </span>
   );
@@ -74,6 +92,9 @@ export default function ProductCard({
   const wishlist = useWishlist();
   const { settings } = useSiteSettings();
   const o = settings.product; // card options from Admin > Appearance > Products
+  const smallBusiness = Boolean(settings.legal?.smallBusiness);
+  const deliveryMin = o?.deliveryMin ?? 7;
+  const deliveryMax = o?.deliveryMax ?? 21;
   const [pop, setPop] = useState(false);
   const [hovered, setHovered] = useState(false); // load the 2nd photo only once someone hovers
   const popTimer = useRef(null);
@@ -237,8 +258,8 @@ export default function ProductCard({
           <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-slate-500">
 
             {rating > 0 && (
-              <span className="inline-flex items-center gap-0.5 font-bold text-slate-700">
-                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1 font-bold text-slate-700">
+                <CardStars rating={rating} />
                 <span className="sr-only">{t('product.rated')}</span>
                 {rating.toFixed(1)}
               </span>
@@ -267,6 +288,21 @@ export default function ProductCard({
           <div className="mt-0.5 flex min-h-4 flex-wrap items-center gap-x-2 text-[11px] font-bold">
             {oldPrice > 0 && <span className="text-emerald-700">{t('product.save', { amount: formatPrice(oldPrice - price) })}</span>}
             {view.lowStock && <span className="text-amber-700">{t('product.onlyLeft', { count: view.stock })}</span>}
+          </div>
+
+          {/* Price information required in Germany (PAngV): VAT note and delivery time */}
+          {/* Two short lines so narrow cards never break mid-phrase; the full wording
+              ("Lieferzeit: …") is read out and shown on hover, and on the product page. */}
+          <div className="mt-1 space-y-0.5 text-[11px] leading-4 text-slate-500">
+            <p className="truncate">{smallBusiness ? t('product.vatSmall') : t('product.vatIncl')}</p>
+            <p
+              className="flex items-center gap-1 whitespace-nowrap"
+              title={t('product.deliveryDays', { min: deliveryMin, max: deliveryMax })}
+            >
+              <Truck className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
+              <span className="sr-only">{t('product.deliveryDays', { min: deliveryMin, max: deliveryMax })}</span>
+              <span aria-hidden="true" className="truncate">{t('product.deliveryShort', { min: deliveryMin, max: deliveryMax })}</span>
+            </p>
           </div>
 
         </div>

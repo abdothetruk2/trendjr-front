@@ -6,14 +6,14 @@ const clean = (value) => (typeof value === 'string' ? value.trim() : '');
 
 export const SITE = {
   name: 'trend-gr',
-  tagline: 'Direct online shopping for tech, beauty, fashion & home',
+  tagline: 'Direct online shopping for electronics, skincare, toys & home',
   description:
-    'Shop trending gadgets, beauty tools, jewelry, accessories and home essentials at trend-gr. Clear prices, Free shipping on orders over 49 € and cash on delivery.',
+    'Shop trending electronics, skincare, kids toys, AI watches and home essentials at trend-gr. Clear prices incl. VAT, 2–4 business days delivery, and free shipping over 49 €.',
   // Public address of the storefront, used for canonical links, sharing and the sitemap
   url: (clean(env.VITE_SITE_URL) || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/+$/, ''),
   currency: clean(env.VITE_CURRENCY) || 'EUR',
   locale: 'en-US',
-  supportEmail: clean(env.VITE_SUPPORT_EMAIL) || 'support@trendgr.shop',
+  supportEmail: clean(env.VITE_SUPPORT_EMAIL) || 'support@trend-gr.de',
   supportPhone: clean(env.VITE_SUPPORT_PHONE),
   // Digits only with country code, e.g. 4915123456789 (empty = no WhatsApp link)
   whatsapp: clean(env.VITE_WHATSAPP_NUMBER).replace(/[^\d]/g, ''),

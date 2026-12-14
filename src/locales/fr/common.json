@@ -74,14 +74,14 @@
   "aboutUs": "À propos de trend-gr",
   "contactUs": "Nous contacter",
   "createAccount": "Créer un compte",
-  "about": "trend-gr vous propose gadgets tendance, accessoires beauté, bijoux, accessoires et essentiels de la maison à des prix clairs, avec livraison gratuite et paiement à la livraison.",
+  "about": "trend-gr vous propose gadgets tendance, accessoires beauté, bijoux, accessoires et essentiels de la maison à des prix clairs, avec livraison gratuite au-delà de 49 € et paiement à la livraison.",
   "shop": "Boutique",
   "customerCare": "Service client",
   "companyAccount": "Entreprise et compte",
   "copyright": "© {{year}} trend-gr Commerce. Tous droits réservés.",
   "paymentDelivery": "Paiement et livraison",
   "cod": "Paiement à la livraison",
-  "freeShipping": "Livraison gratuite",
+  "freeShipping": "Livraison gratuite dès 49 € d’achat",
   "followUs": "Suivez-nous",
   "links": "Liens",
   "withdraw": "Se rétracter du contrat",
@@ -91,7 +91,9 @@
   "withdrawalPolicy": "Droit de rétractation",
   "cookieSettings": "Paramètres des cookies",
   "legal": "Informations légales",
-  "whatsapp": "Écrire sur WhatsApp"
+  "whatsapp": "Écrire sur WhatsApp",
+  "shippingPayment": "Livraison et paiement",
+  "acceptedPayments": "Moyens de paiement acceptés"
  },
  "menu": {
   "shopAll": "Tous les produits",
@@ -178,11 +180,16 @@
   "reviewsCount_many": "{{formatted}} avis",
   "soldCount_many": "{{formatted}} vendus",
   "onlyLeft_many": "Plus que {{count}} en stock",
-  "onlyLeftInStock_many": "Plus que {{count}} en stock"
+  "onlyLeftInStock_many": "Plus que {{count}} en stock",
+  "vatIncl": "TVA incluse",
+  "deliveryDays": "Livraison : {{min}}–{{max}} jours ouvrés",
+  "deliveryShort": "{{min}}–{{max}} jours ouvrés",
+  "freeShippingOver": "livraison gratuite au-delà de {{amount}}",
+  "vatSmall": "Prix final (§ 19 UStG)"
  },
  "seo": {
   "defaultTitle": "trend-gr | Achat en ligne direct : high-tech, mode et maison",
-  "defaultDescription": "Gadgets tendance, accessoires beauté, bijoux, accessoires et essentiels de la maison chez trend-gr. Prix clairs, livraison gratuite et paiement à la livraison."
+  "defaultDescription": "Gadgets tendance, beauté, bijoux, accessoires et maison chez trend-gr. Prix clairs, livraison gratuite au-delà de 49 € et paiement à la livraison."
  },
  "hero": {
   "srTitle": "trend-gr : les dernières tendances, toutes au même endroit",
@@ -207,6 +214,31 @@
    "inspected": {
     "title": "Produits contrôlés en Chine avant l'expédition",
     "subtitle": ""
+   }
+  },
+  "default": {
+   "headline": "Les dernières tendances virales de Chine, livrées chez vous",
+   "subline": "Gadgets intelligents, accessoires auto, ustensiles de cuisine, articles pour animaux et soins de la peau à des prix clairs, directement d’usine.",
+   "cta": "Découvrir les nouveautés de la semaine",
+   "imageAlt": "Sélection trend-gr : gadgets intelligents, articles pour animaux, accessoires auto, ustensiles de cuisine et soins de la peau",
+   "trustLabel": "Nos garanties",
+   "trust": {
+    "shipping": {
+     "title": "Livraison gratuite au-delà de {{amount}}",
+     "subtitle": "Livraison avec suivi"
+    },
+    "returns": {
+     "title": "Droit légal de rétractation de 14 jours",
+     "subtitle": "Retour facile par la poste"
+    },
+    "payment": {
+     "title": "Paiement sécurisé",
+     "subtitle": "Paiement à la livraison et PayPal"
+    },
+    "support": {
+     "title": "Support 24h/24, 7j/7",
+     "subtitle": "Service client rapide"
+    }
    }
   }
  },
@@ -414,7 +446,7 @@
  "shop": {
   "title": "Tous les produits",
   "text": "Parcourez notre sélection d'essentiels du quotidien, de trouvailles tendance et de produits qui valent le coup.",
-  "metaDescription": "Tous les produits trend-gr : gadgets, accessoires beauté, bijoux, accessoires et essentiels de la maison, avec livraison gratuite et paiement à la livraison."
+  "metaDescription": "Tous les produits trend-gr : gadgets, beauté, bijoux, accessoires et maison, livraison gratuite au-delà de 49 € et paiement à la livraison."
  },
  "categoryPage": {
   "notFound": "Catégorie introuvable",
@@ -422,7 +454,7 @@
   "notFoundText": "Elle a peut-être été supprimée ou le lien est incorrect.",
   "browseAll": "Voir tous les produits",
   "eyebrow": "Explorer la collection",
-  "metaDescription": "Achetez {{name}} chez trend-gr : prix clairs, livraison gratuite et paiement à la livraison."
+  "metaDescription": "Achetez {{name}} chez trend-gr : prix clairs, livraison gratuite au-delà de 49 € et paiement à la livraison."
  },
  "search": {
   "metaTitle": "Recherche : {{q}}",
@@ -591,7 +623,7 @@
   "overview": "Aperçu",
   "seeDetails": "Voir tous les détails",
   "delivery": "Livraison",
-  "freeDelivery": "Livraison gratuite",
+  "freeDelivery": "Livraison gratuite au-delà de {{amount}}",
   "estimatedArrival": "Arrivée estimée",
   "trackingLine": "Suivi de commande de l'expédition jusqu'à votre porte",
   "qualityLine": "Contrôlé avant l'expédition",
@@ -614,7 +646,7 @@
    "shipping": "Livraison et retours"
   },
   "information": "Informations produit",
-  "shippingText": "Chaque commande est livrée gratuitement, sans minimum d'achat. La livraison prend généralement {{from}} à {{to}} jours selon votre lieu de résidence.",
+  "shippingText": "Les commandes de plus de {{amount}} sont livrées gratuitement. La livraison prend généralement {{from}} à {{to}} jours ouvrés selon votre lieu de résidence.",
   "tracking": "Suivi de commande",
   "trackingText": "Suivez votre colis de l'expédition à la livraison sur la page Mes commandes dès que le suivi est disponible.",
   "qualityCheck": "Contrôle qualité",
@@ -718,7 +750,7 @@
   "noMethods": "Aucun moyen de paiement n'est disponible pour le moment. Veuillez réessayer plus tard ou nous contacter.",
   "vatIncluded": "TVA incluse",
   "vatSmallBusiness": "TVA non applicable (petite entreprise, § 19 UStG).",
-  "deliveryTime": "Délai de livraison : {{min}} à {{max}} jours",
+  "deliveryTime": "Délai de livraison : {{min}} à {{max}} jours ouvrés",
   "legalNotice": "En passant commande, vous acceptez nos <terms>conditions générales de vente</terms>. Veuillez consulter notre <privacy>politique de confidentialité</privacy> et notre <withdrawal>politique de rétractation</withdrawal>.",
   "placeOrder": "Commander avec obligation de paiement",
   "toPayment": "Ouverture de la page de paiement…",
@@ -732,7 +764,8 @@
    "paypal": "Vous payez ensuite sur la page sécurisée de PayPal.",
    "mollie": "Vous payez ensuite sur la page de paiement sécurisée de Mollie.",
    "other": ""
-  }
+  },
+  "securePayment": "Paiement sécurisé avec"
  },
  "login": {
   "metaTitle": "Connexion",

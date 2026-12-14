@@ -163,6 +163,8 @@ const LEGAL_ALIASES = [
   ['/impressum', '/imprint'], ['/legal-notice', '/imprint'],
   ['/widerruf', '/withdrawal'], ['/widerrufsbelehrung', '/withdrawal'], ['/vertrag-widerrufen', '/withdrawal', '#withdraw'],
   ['/data-deletion', '/privacy', '#data-deletion'],
+  ['/versand', '/shipping'], ['/versand-und-zahlung', '/shipping'], ['/zahlung', '/shipping'], ['/zahlungsarten', '/shipping'],
+  ['/shipping-payment', '/shipping'], ['/payment', '/shipping'],
 ];
 
 // Header, footer and phone navigation around every store page
@@ -292,6 +294,7 @@ export default function App() {
           <Route path="/terms" element={<LegalPage doc="terms" />} />
           <Route path="/imprint" element={<LegalPage doc="imprint" />} />
           <Route path="/withdrawal" element={<LegalPage doc="withdrawal" />} />
+          <Route path="/shipping" element={<LegalPage doc="shipping" />} />
           {LEGAL_ALIASES.map(([from, to, hash]) => <Route key={from} path={from} element={<Alias to={to} hash={hash} />} />)}
 
           {/* Pages added by plugins (src/plugins/<name>, "routes") */}

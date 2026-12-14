@@ -72,24 +72,26 @@
   "aboutUs": "Über trend-gr",
   "contactUs": "Kontakt",
   "createAccount": "Konto erstellen",
-  "about": "trend-gr bietet dir angesagte Gadgets, Beauty-Tools, Schmuck, Accessoires und Wohn-Essentials zu klaren Preisen – mit kostenlosem Versand und Zahlung bei Lieferung.",
+  "about": "trend-gr bietet dir angesagte Gadgets, Beauty-Tools, Schmuck, Accessoires und Wohn-Essentials zu klaren Preisen – mit kostenlosem Versand über 49 € und Zahlung bei Lieferung.",
   "shop": "Shop",
   "customerCare": "Kundenservice",
   "companyAccount": "Unternehmen & Konto",
   "copyright": "© {{year}} trend-gr Commerce. Alle Rechte vorbehalten.",
   "paymentDelivery": "Zahlung und Lieferung",
   "cod": "Zahlung bei Lieferung",
-  "freeShipping": "Kostenloser Versand",
+  "freeShipping": "Kostenloser Versand über 49 €",
   "followUs": "Folge uns",
   "links": "Links",
   "withdraw": "Vertrag widerrufen",
   "imprint": "Impressum",
-  "privacy": "Datenschutzerklärung",
+  "privacy": "Datenschutz",
   "terms": "AGB",
-  "withdrawalPolicy": "Widerrufsbelehrung",
+  "withdrawalPolicy": "Widerrufsrecht",
   "cookieSettings": "Cookie-Einstellungen",
   "legal": "Rechtliches",
-  "whatsapp": "Per WhatsApp schreiben"
+  "whatsapp": "Per WhatsApp schreiben",
+  "shippingPayment": "Versand & Zahlung",
+  "acceptedPayments": "Akzeptierte Zahlungsarten"
  },
  "menu": {
   "shopAll": "Alle Produkte",
@@ -172,11 +174,16 @@
   "decrease": "Menge verringern",
   "increase": "Menge erhöhen",
   "addToCartPrice": "In den Warenkorb · {{price}}",
-  "viewDetails": "Alle Details ansehen"
+  "viewDetails": "Alle Details ansehen",
+  "vatIncl": "inkl. MwSt.",
+  "deliveryDays": "Lieferzeit: {{min}}–{{max}} Werktage",
+  "deliveryShort": "{{min}}–{{max}} Werktage",
+  "freeShippingOver": "kostenloser Versand über {{amount}}",
+  "vatSmall": "Endpreis (§ 19 UStG)"
  },
  "seo": {
   "defaultTitle": "trend-gr | Online direkt einkaufen: Technik, Mode & Wohnen",
-  "defaultDescription": "Angesagte Gadgets, Beauty-Tools, Schmuck, Accessoires und Wohn-Essentials bei trend-gr. Klare Preise, kostenloser Versand und Zahlung bei Lieferung."
+  "defaultDescription": "Gadgets, Beauty-Tools, Schmuck, Accessoires und Wohn-Essentials bei trend-gr. Klare Endpreise, kostenloser Versand über 49 € und Zahlung bei Lieferung."
  },
  "hero": {
   "srTitle": "trend-gr: die neuesten Trendprodukte an einem Ort",
@@ -201,6 +208,31 @@
    "inspected": {
     "title": "Produkte vor dem Versand in China geprüft",
     "subtitle": ""
+   }
+  },
+  "default": {
+   "headline": "Die neuesten Viral-Trends aus China – direkt zu dir nach Hause",
+   "subline": "Smarte Gadgets, Autozubehör, Küchenhelfer, Haustierbedarf und Hautpflege zu klaren Preisen direkt ab Fabrik.",
+   "cta": "Neuheiten der Woche entdecken",
+   "imageAlt": "trend-gr Sortiment mit smarten Gadgets, Haustierbedarf, Autozubehör, Küchenhelfern und Hautpflege",
+   "trustLabel": "Unsere Leistungen",
+   "trust": {
+    "shipping": {
+     "title": "Kostenloser Versand über {{amount}}",
+     "subtitle": "Versand mit Sendungsverfolgung"
+    },
+    "returns": {
+     "title": "14 Tage gesetzliches Widerrufsrecht",
+     "subtitle": "Einfache Rücksendung per Post"
+    },
+    "payment": {
+     "title": "Sichere Zahlung",
+     "subtitle": "Zahlung bei Lieferung & PayPal"
+    },
+    "support": {
+     "title": "24/7 Support",
+     "subtitle": "Schneller Kundenservice"
+    }
    }
   }
  },
@@ -407,7 +439,7 @@
  "shop": {
   "title": "Alle Produkte",
   "text": "Stöbere in unserer Auswahl an Alltagshelfern, Trendfunden und Produkten, die bleiben.",
-  "metaDescription": "Alle Produkte von trend-gr: Gadgets, Beauty-Tools, Schmuck, Accessoires und Wohn-Essentials mit kostenlosem Versand und Zahlung bei Lieferung."
+  "metaDescription": "Alle Produkte von trend-gr: Gadgets, Beauty-Tools, Schmuck, Accessoires und Wohn-Essentials mit kostenlosem Versand über 49 € und Zahlung bei Lieferung."
  },
  "categoryPage": {
   "notFound": "Kategorie nicht gefunden",
@@ -415,7 +447,7 @@
   "notFoundText": "Sie wurde vielleicht entfernt oder der Link ist falsch.",
   "browseAll": "Alle Produkte ansehen",
   "eyebrow": "Kollektion entdecken",
-  "metaDescription": "{{name}} bei trend-gr kaufen: klare Preise, kostenloser Versand und Zahlung bei Lieferung."
+  "metaDescription": "{{name}} bei trend-gr kaufen: klare Endpreise, kostenloser Versand über 49 € und Zahlung bei Lieferung."
  },
  "search": {
   "metaTitle": "Suche: {{q}}",
@@ -584,7 +616,7 @@
   "overview": "Überblick",
   "seeDetails": "Alle Details ansehen",
   "delivery": "Lieferung",
-  "freeDelivery": "Kostenlose Lieferung",
+  "freeDelivery": "Kostenloser Versand über {{amount}}",
   "estimatedArrival": "Voraussichtliche Ankunft",
   "trackingLine": "Sendungsverfolgung vom Versand bis zu deiner Tür",
   "qualityLine": "Vor dem Versand qualitätsgeprüft",
@@ -607,7 +639,7 @@
    "shipping": "Versand & Rückgabe"
   },
   "information": "Produktinformationen",
-  "shippingText": "Jede Bestellung wird kostenlos versendet, ohne Mindestbestellwert. Die Lieferung dauert je nach Standort meist {{from}}–{{to}} Tage.",
+  "shippingText": "Bestellungen über {{amount}} versenden wir kostenlos. Die Lieferung dauert je nach Standort meist {{from}}–{{to}} Werktage.",
   "tracking": "Sendungsverfolgung",
   "trackingText": "Verfolge dein Paket vom Versand bis zur Zustellung unter „Meine Bestellungen“, sobald die Sendungsverfolgung verfügbar ist.",
   "qualityCheck": "Qualitätskontrolle",
@@ -705,7 +737,7 @@
   "noMethods": "Zurzeit ist keine Zahlungsart verfügbar. Bitte versuche es später erneut oder kontaktiere uns.",
   "vatIncluded": "inkl. MwSt.",
   "vatSmallBusiness": "Kein Ausweis der Umsatzsteuer (Kleinunternehmer, § 19 UStG).",
-  "deliveryTime": "Lieferzeit: {{min}}–{{max}} Tage",
+  "deliveryTime": "Lieferzeit: {{min}}–{{max}} Werktage",
   "legalNotice": "Mit deiner Bestellung akzeptierst du unsere <terms>AGB</terms>. Bitte beachte unsere <privacy>Datenschutzerklärung</privacy> und <withdrawal>Widerrufsbelehrung</withdrawal>.",
   "placeOrder": "Zahlungspflichtig bestellen",
   "toPayment": "Zahlungsseite wird geöffnet …",
@@ -719,7 +751,8 @@
    "paypal": "Danach bezahlst du auf der sicheren Seite von PayPal.",
    "mollie": "Danach bezahlst du auf der sicheren Zahlungsseite von Mollie.",
    "other": ""
-  }
+  },
+  "securePayment": "Sicher bezahlen mit"
  },
  "login": {
   "metaTitle": "Anmelden",

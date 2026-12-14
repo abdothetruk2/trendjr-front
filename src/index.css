@@ -92,16 +92,15 @@
 @layer components {
 
   .container-page {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 2xl:max-w-[90rem];
+    @apply max-w-[96rem] mx-auto px-2.5 sm:px-4 lg:px-6;
   }
 
-  /* A long section further down the page: the browser lays it out and paints it only when
-     it comes near the screen, not with the first page (once shown, it keeps its real size).
-     Its contents are clipped to it, and position: fixed inside it would follow it: dialogs
-     and drawers are rendered in <body> (createPortal). */
+  /* A section further down the page. It used content-visibility: auto (painted only near the
+     screen, a 900 px placeholder until then), but full-page screenshots and fast scrolling then
+     showed large empty areas and an empty footer, and the page height jumped while scrolling.
+     The homepage is small enough to paint at once; the images below the fold stay lazy-loaded. */
   .render-later {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 900px;
+    contain: layout style;
   }
 
   .card {

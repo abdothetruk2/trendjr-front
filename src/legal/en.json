@@ -525,5 +525,84 @@
         ]
       }
     ]
+  },
+  "shipping": {
+    "title": "Shipping & payment",
+    "intro": "Delivery times, shipping costs and payment methods at a glance.",
+    "sections": [
+      {
+        "id": "costs",
+        "title": "Shipping costs",
+        "blocks": [
+          "Orders with a value over {{freeShippingFrom}} ship **free of charge**.",
+          "Any shipping costs for smaller orders are shown in the cart and at checkout before you place your order.",
+          {
+            "when": "!smallBusiness",
+            "text": "All prices are final prices including statutory VAT."
+          },
+          {
+            "when": "smallBusiness",
+            "text": "All prices are final prices. As a small business under § 19 UStG we do not charge VAT."
+          }
+        ]
+      },
+      {
+        "id": "delivery",
+        "title": "Delivery time",
+        "blocks": [
+          "Delivery usually takes {{deliveryMin}}–{{deliveryMax}} business days (Monday to Friday, excluding public holidays). The estimated delivery time is also shown on every product page and at checkout.",
+          "When paying by bank transfer (prepayment), the delivery period starts the day after you instruct your bank; for all other payment methods, the day after the contract is concluded.",
+          "You can follow your order at any time under [My orders](/orders)."
+        ]
+      },
+      {
+        "id": "area",
+        "title": "Delivery area",
+        "blocks": [
+          "We deliver to the address you enter at checkout. The countries we deliver to are shown at checkout.",
+          "For deliveries outside the European Union, customs duties, taxes and fees may apply, which are borne by you."
+        ]
+      },
+      {
+        "id": "payment",
+        "title": "Payment methods",
+        "blocks": [
+          "The following payment methods are available at checkout:",
+          {
+            "list": [
+              {
+                "when": "paypal",
+                "text": "**PayPal:** pay securely with your PayPal account. Your account is charged when the payment is completed."
+              },
+              {
+                "when": "stripe",
+                "text": "**Credit and debit card (Visa, Mastercard), Apple Pay, Google Pay and Klarna** via the payment provider Stripe."
+              },
+              {
+                "when": "mollie",
+                "text": "**Credit and debit card (Visa, Mastercard), Apple Pay, Klarna and more** via the payment provider Mollie."
+              },
+              {
+                "when": "cod",
+                "text": "**Cash on delivery:** you pay the amount when the parcel is delivered."
+              },
+              {
+                "when": "bank",
+                "text": "**Bank transfer (prepayment):** transfer the amount within {{bankDays}} days of ordering; the bank details are shown after the order and in the order confirmation. We ship once the payment has arrived."
+              }
+            ]
+          },
+          "Your data is transmitted encrypted (TLS). Card details are processed only by the payment provider and are never stored by us."
+        ]
+      },
+      {
+        "id": "returns",
+        "title": "Withdrawal and returns",
+        "blocks": [
+          "As a consumer you have a 14-day right of withdrawal. All details are in our [withdrawal policy](/withdrawal); you can withdraw from the contract directly [here](/withdrawal#withdraw).",
+          "Further conditions are set out in our [terms and conditions](/terms)."
+        ]
+      }
+    ]
   }
 }

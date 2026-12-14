@@ -1,54 +1,49 @@
 <!doctype html>
 <html lang="en">
   <head>
-   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KZBV4R36"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
-
-   
-   <script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '1508688624513323');
-fbq('track', 'PageView');
-</script>
-
-<!-- End Meta Pixel Code -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
 
     <meta charset="UTF-8" />
     <meta name="facebook-domain-verification" content="so8xrausso2wmffjzbzt27jaqzkdil" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#4e0d6c" />
-    <meta name="description" content="Shop trending gadgets, beauty tools, jewelry, accessories and home essentials at trend-gr. Clear prices, Free shipping on orders over 49 € and cash on delivery." />
-    <!-- Meta Pixel. fbq() works at once (calls wait in its queue, PageView included); Meta's
-         own script (~190 KB) loads at the visitor's first scroll, tap, click or key press (the
-         same events as the popups in src/utils/welcomeCoupon.js; not mousemove, which Chrome
-         also fires by itself), so it never competes with the page's first paint. -->
-    <script>  
+    <meta name="description" content="Shop trending electronics, skincare, toys, AI watches &amp; home essentials at trend-gr. Transparent prices incl. VAT, 2–4 business days delivery, and free shipping on orders over 49 EUR." />
+    <link rel="canonical" href="https://trend-gr.de/" />
+    <meta property="og:site_name" content="trend-gr" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="trend-gr | Direct Online Shopping for Electronics, Skincare &amp; Home" />
+    <meta property="og:description" content="Shop trending electronics, skincare, toys, AI watches &amp; home essentials at trend-gr. Transparent prices incl. VAT, 2–4 business days delivery, and free shipping on orders over 49 EUR." />
+    <meta property="og:url" content="https://trend-gr.de/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Google Tag Manager & Meta Pixel: dataLayer/fbq queue calls at once; external scripts load
+         on first interaction (or idle fallback for GTM) so they never compete with LCP/FCP. -->
+    <script>
       !function(f,b,e,v,n){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
       n.callMethod.apply(n,arguments):n.queue.push(arguments)};
       if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];
       var events=['scroll','wheel','pointerdown','touchstart','keydown'];
-      var load=function(){
+      var loadThirdParty=function(){
         if(n.requested)return;n.requested=!0;
-        for(var i=0;i<events.length;i++)f.removeEventListener(events[i],load,true);
+        for(var i=0;i<events.length;i++)f.removeEventListener(events[i],loadThirdParty,true);
         var t=b.createElement(e);t.async=!0;t.src=v;b.head.appendChild(t);
+        if(!b.getElementById('gtm-js')){
+          f.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
+          var g=b.createElement(e);g.id='gtm-js';g.async=!0;
+          g.src='https://www.googletagmanager.com/gtm.js?id=GTM-KZBV4R36';
+          b.head.appendChild(g);
+        }
       };
-      for(var i=0;i<events.length;i++)f.addEventListener(events[i],load,{capture:true,passive:true});
+      for(var i=0;i<events.length;i++)f.addEventListener(events[i],loadThirdParty,{capture:true,passive:true});
+      setTimeout(function(){if('requestIdleCallback'in f)f.requestIdleCallback(loadThirdParty,{timeout:2000});else loadThirdParty();},4000);
       }(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '1508688624513323');
       fbq('init', '1689694882688414');
       fbq('track', 'PageView');
     </script>
-    <!-- End Meta Pixel Code -->
    <script>
       // Runs before the first paint:
       //  - the visitor's language and text direction (same rules as detectLanguage() in
@@ -104,6 +99,7 @@ fbq('track', 'PageView');
         d.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
 
         if (window.fetch) {
+          if (API_URL && API_URL.indexOf(location.origin) !== 0) add({ rel: 'preconnect', href: API_URL, crossorigin: '' });
           if (!store) window.__trendgrSettings = fetch(API_URL + '/api/settings').catch(function () { return null; });
           if (!read('trendgr_rates')) window.__trendgrRates = fetch(API_URL + '/api/currency').catch(function () { return null; });
         }
@@ -132,9 +128,9 @@ fbq('track', 'PageView');
           // the message in the visitor's language (as getText() picks it); the default texts are
           // the plugin's own (src/plugins/announcement-bar): keep both in step
           var barValue = barConfig.text !== undefined ? barConfig.text : {
-            en: 'Free shipping on orders over 49 € on orders over 49\u00a0\u20ac',
+            en: 'Free shipping on orders over 49\u00a0\u20ac',
             de: 'Kostenloser Versand f\u00fcr Bestellungen \u00fcber 49\u00a0\u20ac',
-            ar: '\u0627\u0644\u0634\u062d\u0646 \u0645\u062c\u0627\u0646\u064a \u0644\u0644\u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0623\u0639\u0644\u0649 \u0645\u0646 49 \u064a\u0648\u0631\u0648',
+            ar: '\u0644\u0644\u0637\u0644\u0628\u0627\u062a \u0623\u0639\u0644\u0649 \u0645\u0646 49 \u064a\u0648\u0631\u0648 \u0627\u0644\u0634\u062d\u0646 \u0645\u062c\u0627\u0646\u0627\u064b',
             fr: 'Livraison gratuite pour les commandes de plus de 49\u00a0\u20ac',
             es: 'Env\u00edo gratis en pedidos de m\u00e1s de 49\u00a0\u20ac'
           };
@@ -154,13 +150,13 @@ fbq('track', 'PageView');
             // stylesheet has loaded (scripts in <body> wait for it). Same pictures
             // as there and in src/components/HeroBanner.jsx (mobile photo on phones, else wide).
             add({
-              rel: 'preload', as: 'image', type: 'image/jpeg', fetchpriority: 'high', media: '(max-width: 639px)',
-              imagesrcset: '/hero-mobile.jpeg',
+              rel: 'preload', as: 'image', type: 'image/webp', fetchpriority: 'high', media: '(max-width: 639px)',
+              imagesrcset: '/hero-mobile.webp',
               imagesizes: 'calc(100vw - 32px)'
             });
             add({
-              rel: 'preload', as: 'image', type: 'image/jpeg', fetchpriority: 'high', media: '(min-width: 640px)',
-              imagesrcset: '/hero-wide.jpg',
+              rel: 'preload', as: 'image', type: 'image/webp', fetchpriority: 'high', media: '(min-width: 640px)',
+              imagesrcset: '/hero-wide.webp',
               imagesizes: '(min-width: 1536px) 1392px, (min-width: 1280px) 1232px, calc(100vw - 48px)'
             });
             // Banner sizes (Admin > Appearance > Banner) with the same clamps and
@@ -191,8 +187,9 @@ fbq('track', 'PageView');
         }
       })();
     </script>
-    <link rel="icon" type="image/png" href="/src/data/trendgr.png" />
-    <title>trend-gr | Direct Online Shopping for Tech, Fashion & Home</title>
+    <link rel="icon" type="image/png" href="/trendgr.png" />
+    <link rel="apple-touch-icon" href="/trendgr.png" />
+    <title>trend-gr | Direct Online Shopping for Electronics, Skincare &amp; Home</title>
     <!-- Web fonts from Bunny Fonts (EU, no logging) instead of Google Fonts; never render-blocking -->
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin />
     <link
@@ -243,8 +240,10 @@ fbq('track', 'PageView');
             <div data-shell="banner" class="mx-auto w-[var(--hero-w-m,100%)] overflow-hidden rounded-2xl bg-white shadow-[0_24px_48px_-24px_rgb(78_13_108/0.4),0_8px_20px_-12px_rgb(17_26_46/0.18)] ring-1 ring-purple-900/10 sm:rounded-3xl sm:w-[var(--hero-w-t,100%)] lg:w-[var(--hero-w-l,100%)] xl:w-[var(--hero-w-d,100%)]">
               <div class="relative h-[var(--hero-h-m,300px)] w-full overflow-hidden bg-[#2c0540] sm:h-[var(--hero-h-t,280px)] lg:h-[var(--hero-h-l,340px)] xl:h-[var(--hero-h-d,420px)]">
                 <picture class="block h-full w-full">
-                  <source media="(max-width: 639px)" srcset="/hero-mobile.jpeg" width="1600" height="1200" />
-                  <img src="/hero-wide.jpg" width="3200" height="1200" alt="" fetchpriority="high" class="block h-full w-full object-contain" />
+                  <source media="(max-width: 639px)" srcset="/hero-mobile.webp" type="image/webp" width="1600" height="1200" />
+                  <source media="(max-width: 639px)" srcset="/hero-mobile.jpeg" type="image/jpeg" width="1600" height="1200" />
+                  <source media="(min-width: 640px)" srcset="/hero-wide.webp" type="image/webp" width="3200" height="1200" />
+                  <img src="/hero-wide.jpg" width="3200" height="1200" alt="" fetchpriority="high" class="block h-full w-full object-cover" />
                 </picture>
                 <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#2c0540]/85 via-[#4e0d6c]/55 to-transparent sm:bg-gradient-to-r sm:from-[#2c0540]/90 sm:via-[#4e0d6c]/65 sm:to-transparent"></div>
               </div>

@@ -86,7 +86,19 @@ export default defineConfig(({ mode }) => {
     // Source maps for the built files: silences Lighthouse's "missing source map"
     // insight and allows debugging production in DevTools. Note the maps are public
     // (anyone can read the original source); set this to false to stop shipping them.
-    build: { sourcemap: true },
+    build: {
+      sourcemap: true,
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+            'i18n-vendor': ['i18next', 'react-i18next'],
+            'http-vendor': ['axios'],
+            icons: ['lucide-react'],
+          },
+        },
+      },
+    },
 
     publicDir: 'public',
   };

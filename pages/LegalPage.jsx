@@ -12,6 +12,8 @@ import { adsenseClientOf, openCookieSettings } from "../src/utils/adsense";
 import { FRONTEND_PLUGINS, isPluginEnabled } from "../src/plugins";
 import api from "../src/services/api";
 import { SITE } from "../src/config/site";
+import { OFFERS } from "../src/config/offers";
+import { formatPrice } from "../src/utils/product";
 
 // Imprint, privacy policy, terms and withdrawal policy (/imprint, /privacy, /terms,
 // /withdrawal). The texts are in src/legal/<de|en>.json; German is the binding version.
@@ -248,7 +250,10 @@ export default function LegalPage({ doc: docKey }) {
     hostingProvider: legal.hostingProvider?.trim() || "",
     contentResponsible: legal.contentResponsible?.trim() || "",
     supervisoryAuthority: legal.supervisoryAuthority?.trim() || "",
-  }), [store.email, store.address, store.phone, siteUrl, company, words, bankDays, legal.hostingProvider, legal.contentResponsible, legal.supervisoryAuthority]);
+    deliveryMin: String(settings.product?.deliveryMin ?? 7),
+    deliveryMax: String(settings.product?.deliveryMax ?? 21),
+    freeShippingFrom: formatPrice(OFFERS.freeShippingFrom, { whole: true }),
+  }), [settings.product?.deliveryMin, settings.product?.deliveryMax, store.email, store.address, store.phone, siteUrl, company, words, bankDays, legal.hostingProvider, legal.contentResponsible, legal.supervisoryAuthority]);
 
   const components = {
     companyDetails: () => <CompanyDetails info={info} words={words} />,

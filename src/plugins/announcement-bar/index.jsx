@@ -10,7 +10,7 @@ import { isPreviewFrame } from '../../settings/SiteSettingsContext';
 // The message until the admin writes their own, in every language. The homepage outline in
 // index.html has the same texts (it sizes its bar with them): keep both in step.
 const DEFAULT_TEXT = {
-  en: 'Free shipping on orders over 49 € on orders over 49\u00a0€',
+  en: 'Free shipping on orders over 49\u00a0€',
   de: 'Kostenloser Versand für Bestellungen über 49\u00a0€',
   ar: 'الشحن مجاني للطلبات الأعلى من 49 يورو',
   fr: 'Livraison gratuite pour les commandes de plus de 49\u00a0€',
