@@ -10,6 +10,7 @@ import ProductRow from '../src/components/home/ProductRow';
 import PromoGiftBanner from '../src/components/home/PromoGiftBanner';
 import BogoSection from '../src/components/home/BogoSection';
 import TeaserBanner from '../src/components/home/TeaserBanner';
+import { SectionBanners } from '../src/components/home/SectionBanner';
 import { PluginSlot, PluginSection, withPluginSections } from '../src/plugins';
 import { useSiteSettings } from '../src/settings/SiteSettingsContext';
 import useApi from '../src/hooks/useApi';
@@ -34,6 +35,8 @@ export default function Homepage() {
     const { header, home } = settings;
     // Built-in sections + those of plugins (in the order chosen in the dashboard)
     const sections = withPluginSections(home.sections, settings.plugins);
+    // Admin-made promo banners pinned before/after a section (Admin > Appearance > Section banners)
+    const sectionBanners = settings.sectionBanners?.items || [];
     // Categories and flash deals from the API (each requested once)
     const categories = useCategories();
     const flash = useApi('/api/products/flash', { live: true });
@@ -57,23 +60,27 @@ export default function Homepage() {
 
             {/* Sections in the order chosen in Admin > Appearance > Layout */}
             {sections.filter((sec) => sec.enabled && sec.id === 'categories').map(() => (
-                <CategoryStrip
-                    key="categories"
-                    categories={categories.data}
-                    loading={categories.loading}
-                    error={categories.error}
-                    onRetry={categories.retry}
-                    setCat={setCat}
-                    cat={cat}
-                />
+                <React.Fragment key="categories">
+                    <SectionBanners items={sectionBanners} target="categories" position="before" />
+                    <CategoryStrip
+                        categories={categories.data}
+                        loading={categories.loading}
+                        error={categories.error}
+                        onRetry={categories.retry}
+                        setCat={setCat}
+                        cat={cat}
+                    />
+                    <SectionBanners items={sectionBanners} target="categories" position="after" />
+                </React.Fragment>
             ))}
 
             <main className="flex-1">
                 {sections.filter((sec) => sec.enabled && sec.id !== 'categories').map((sec) => {
+                    let node = null;
                     switch (sec.id) {
                         case 'banner':
-                            return (
-                                <React.Fragment key="banner">
+                            node = (
+                                <React.Fragment>
                                     <div className="container-page pt-3 sm:pt-5">
                                         <HeroBanner
                                             onShopNow={scrollToProducts}
@@ -83,58 +90,72 @@ export default function Homepage() {
                                     <PluginSlot name="home.afterHero" />
                                 </React.Fragment>
                             );
+                            break;
                         case 'flashDeals':
-                            return (
+                            node = (
                                 <FlashDeals
-                                    key="flash"
                                     products={flash.data}
                                     loading={flash.loading}
                                     error={flash.error}
                                     onRetry={flash.retry}
                                 />
                             );
+                            break;
                         case 'trust':
-                            return <TrustBar key="trust" />;
+                            node = <TrustBar />;
+                            break;
                         case 'bestSellers':
-                            return (
+                            node = (
                                 <ProductRow
-                                    key="bestSellers"
                                     id="best-sellers"
                                     title={t('home.bestSellers')}
                                     path="/api/products/best-sellers"
                                     viewAllHref="/shop"
                                 />
                             );
+                            break;
                         case 'newArrivals':
-                            return (
+                            node = (
                                 <ProductRow
-                                    key="newArrivals"
                                     id="new-arrivals"
                                     title={t('home.newArrivals')}
                                     path={`/api/products?sort=newest&page=1&limit=${ROW}${inCategory}`}
                                     viewAllHref="/shop"
                                 />
                             );
+                            break;
                         case 'products':
-                            return (
+                            node = (
                                 <ProductRow
-                                    key="products"
                                     id="latest-products"
                                     title={text(home.productsTitle) || t('home.latest')}
                                     path={`/api/products?sort=newest&page=2&limit=${ROW}${inCategory}`}
                                     viewAllHref="/shop"
                                 />
                             );
+                            break;
                         case 'promoGift':
-                            return <PromoGiftBanner key="promoGift" />;
+                            node = <PromoGiftBanner />;
+                            break;
                         case 'bogo':
                             // "1+1 free": the offer banner, then the products marked for it
-                            return <BogoSection key="bogo" />;
+                            node = <BogoSection />;
+                            break;
                         case 'teaser':
-                            return <TeaserBanner key="teaser" />;
+                            node = <TeaserBanner />;
+                            break;
                         default:
-                            return sec.id.startsWith('plugin:') ? <PluginSection key={sec.id} id={sec.id} /> : null;
+                            node = sec.id.startsWith('plugin:') ? <PluginSection id={sec.id} /> : null;
+                            break;
                     }
+                    if (!node) return null;
+                    return (
+                        <React.Fragment key={sec.id}>
+                            <SectionBanners items={sectionBanners} target={sec.id} position="before" />
+                            {node}
+                            <SectionBanners items={sectionBanners} target={sec.id} position="after" />
+                        </React.Fragment>
+                    );
                 })}
                 <PluginSlot name="home.end" />
             </main>

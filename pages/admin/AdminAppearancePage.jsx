@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowDown, ArrowUp, Code2, ExternalLink, Image as ImageIcon, Laptop, Loader2, Monitor, Palette, Plus,
+  ArrowDown, ArrowUp, Code2, ExternalLink, Image as ImageIcon, Laptop, Layers, Loader2, Monitor, Palette, Plus,
   RotateCcw, RotateCw, Save, Smartphone, Tablet, Trash2, Type, Undo2, LayoutTemplate, ShoppingBag, PanelBottom,
   Store, SlidersHorizontal, Languages,
 } from "lucide-react";
@@ -23,7 +23,7 @@ import { PREVIEW_READY, postPreviewSettings, useSiteSettings } from "../../src/s
 
 const SECTIONS = EDITABLE_SECTIONS;
 const ICONS = {
-  theme: Palette, branding: Type, banner: ImageIcon, layout: LayoutTemplate, products: ShoppingBag,
+  theme: Palette, branding: Type, banner: ImageIcon, sectionBanners: Layers, layout: LayoutTemplate, products: ShoppingBag,
   footer: PanelBottom, info: Store, advanced: SlidersHorizontal, customCode: Code2, texts: Languages,
 };
 const TABS = FORM.map((tab) => ({ ...tab, icon: ICONS[tab.key] || Palette }));
@@ -160,6 +160,7 @@ export default function AdminAppearancePage() {
             {tab === "theme" && <ThemeEditor value={draft.theme} onChange={(patch) => update("theme", patch)} />}
             {tab === "branding" && <BrandingEditor value={draft.branding} onChange={(patch) => update("branding", patch)} />}
             {tab === "banner" && <BannerEditor value={draft.banner} onChange={(patch) => update("banner", patch)} textsValue={draft.texts} onTextsChange={(patch) => update("texts", patch)} />}
+            {tab === "sectionBanners" && <SectionBannersEditor value={draft.sectionBanners} onChange={(patch) => update("sectionBanners", patch)} />}
             {tab === "customCode" && <CodeEditor value={draft.customCode} onChange={(patch) => update("customCode", patch)} />}
             {tab === "texts" && <TextsEditor value={draft.texts} onChange={(patch) => update("texts", patch)} lang={lang} onLangChange={setLang} />}
             {(() => {
@@ -562,6 +563,136 @@ function BannerEditor({ value, onChange, textsValue, onTextsChange }) {
           </div>
         </Panel>
       )}
+    </div>
+  );
+}
+
+const SECTION_BANNER_TARGETS = ["categories", "banner", "bestSellers", "newArrivals", "products", "trust", "bogo", "flashDeals", "promoGift", "teaser"];
+
+const emptySectionBanner = () => ({
+  id: `banner-${Math.random().toString(36).slice(2, 7)}`,
+  enabled: true,
+  target: "bestSellers",
+  position: "after",
+  style: "banner",
+  title: {},
+  subtitle: {},
+  image: "",
+  buttonText: {},
+  buttonLink: "/shop",
+  bg: "",
+  textColor: "light",
+});
+
+// Promo banners pinned before/after homepage sections (one tab of Admin > Appearance)
+function SectionBannersEditor({ value, onChange }) {
+  const { t } = useLanguage("admin");
+  const [lang, setLang] = useState("en");
+  const [open, setOpen] = useState(0);
+  const items = value?.items || [];
+  const setItems = (next) => onChange({ items: next });
+  const updateItem = (i, patch) => setItems(items.map((b, j) => (j === i ? { ...b, ...patch } : b)));
+  const move = (i, step) => {
+    const next = [...items];
+    const [item] = next.splice(i, 1);
+    next.splice(i + step, 0, item);
+    setItems(next);
+    setOpen(i + step);
+  };
+  const sectionName = (id) => t(`builder.home.sectionNames.${id}`, { defaultValue: id });
+
+  return (
+    <div className="space-y-4">
+      <Panel
+        title={t("appearance.sectionBannersTitle")}
+        description={t("appearance.sectionBannersText")}
+        actions={(
+          <select value={lang} onChange={(e) => setLang(e.target.value)} className="input h-9 w-auto py-1 text-xs" aria-label={t("appearance.textLanguage")}>
+            {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
+          </select>
+        )}
+        bodyClassName={items.length ? "divide-y divide-slate-100" : "p-5"}
+      >
+        {!items.length && <p className="text-sm text-slate-500">{t("appearance.sectionBannersEmpty")}</p>}
+        {items.map((banner, i) => (
+          <div key={banner.id || i} className="p-4">
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => setOpen(open === i ? -1 : i)} className="flex min-w-0 flex-1 items-center gap-3 text-start" aria-expanded={open === i}>
+                <span className="grid h-10 w-16 shrink-0 place-items-center overflow-hidden rounded-lg bg-slate-100">
+                  {banner.image ? <img src={getImageUrl(banner.image)} alt="" className="h-full w-full object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} /> : <ImageIcon className="h-4 w-4 text-slate-300" aria-hidden="true" />}
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-bold text-slate-800">{banner.title?.[lang] || banner.title?.en || t("appearance.sectionBannerN", { n: i + 1 })}</span>
+                  <span className="text-[11px] font-semibold text-slate-500">
+                    {sectionName(banner.target)} · {t(`appearance.sbPosition.${banner.position || "after"}`)} · {t(`appearance.sbStyle.${banner.style || "banner"}`)}
+                    {banner.enabled === false ? ` · ${t("appearance.sbOff")}` : ""}
+                  </span>
+                </span>
+              </button>
+              <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-30" aria-label={t("appearance.moveUp")}><ArrowUp className="h-4 w-4" aria-hidden="true" /></button>
+              <button type="button" onClick={() => move(i, 1)} disabled={i === items.length - 1} className="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-30" aria-label={t("appearance.moveDown")}><ArrowDown className="h-4 w-4" aria-hidden="true" /></button>
+              <button type="button" onClick={() => setItems(items.filter((_, j) => j !== i))} className="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600" aria-label={t("appearance.removeSlide")}><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
+            </div>
+
+            {open === i && (
+              <div className="mt-4 space-y-4">
+                <Toggle checked={banner.enabled !== false} onChange={(enabled) => updateItem(i, { enabled })} label={t("appearance.sbEnabled")} />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label={t("appearance.sbTarget")}>
+                    <select value={banner.target} onChange={(e) => updateItem(i, { target: e.target.value })} className="input">
+                      {SECTION_BANNER_TARGETS.map((id) => <option key={id} value={id}>{sectionName(id)}</option>)}
+                    </select>
+                  </Field>
+                  <Field label={t("appearance.sbId")} hint={t("appearance.sbIdHint")}>
+                    <input value={banner.id || ""} maxLength={40} dir="ltr" onChange={(e) => updateItem(i, { id: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") })} className="input font-mono text-xs" />
+                  </Field>
+                </div>
+                <Segmented
+                  label={t("appearance.sbPositionLabel")}
+                  value={banner.position || "after"}
+                  onChange={(position) => updateItem(i, { position })}
+                  options={["before", "after"].map((p) => ({ value: p, label: t(`appearance.sbPosition.${p}`) }))}
+                />
+                <Segmented
+                  label={t("appearance.sbStyleLabel")}
+                  value={banner.style || "banner"}
+                  onChange={(style) => updateItem(i, { style })}
+                  options={["banner", "accordion"].map((s) => ({ value: s, label: t(`appearance.sbStyle.${s}`) }))}
+                />
+                <Field label={`${t("appearance.slideTitle")} (${lang.toUpperCase()})`}>
+                  <input value={banner.title?.[lang] || ""} maxLength={120} dir={lang === "ar" ? "rtl" : "ltr"} onChange={(e) => updateItem(i, { title: { ...banner.title, [lang]: e.target.value } })} className="input" />
+                </Field>
+                <Field label={`${t("appearance.slideSubtitle")} (${lang.toUpperCase()})`}>
+                  <textarea value={banner.subtitle?.[lang] || ""} maxLength={300} rows={2} dir={lang === "ar" ? "rtl" : "ltr"} onChange={(e) => updateItem(i, { subtitle: { ...banner.subtitle, [lang]: e.target.value } })} className="input" />
+                </Field>
+                <ImageField label={t("appearance.sbImage")} value={banner.image} onChange={(image) => updateItem(i, { image })} />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label={`${t("appearance.buttonText")} (${lang.toUpperCase()})`}>
+                    <input value={banner.buttonText?.[lang] || ""} maxLength={40} dir={lang === "ar" ? "rtl" : "ltr"} onChange={(e) => updateItem(i, { buttonText: { ...banner.buttonText, [lang]: e.target.value } })} className="input" />
+                  </Field>
+                  <Field label={t("appearance.buttonLink")} hint={t("appearance.buttonLinkHint")}>
+                    <input value={banner.buttonLink} maxLength={500} dir="ltr" onChange={(e) => updateItem(i, { buttonLink: e.target.value })} className="input" placeholder="/shop" />
+                  </Field>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <ColorField label={t("appearance.sbBg")} hint={t("appearance.sbBgHint")} value={banner.bg} onChange={(bg) => updateItem(i, { bg })} optional autoLabel={t("builder.auto")} />
+                  <Segmented
+                    label={t("appearance.textColor")}
+                    value={banner.textColor || "light"}
+                    onChange={(textColor) => updateItem(i, { textColor })}
+                    options={["light", "dark"].map((c) => ({ value: c, label: t(`appearance.textColors.${c}`) }))}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+        <div className="p-4">
+          <button type="button" onClick={() => { setItems([...items, emptySectionBanner()]); setOpen(items.length); }} disabled={items.length >= 20} className="btn-outline btn-sm w-full">
+            <Plus className="h-4 w-4" aria-hidden="true" /> {t("appearance.addSectionBanner")}
+          </button>
+        </div>
+      </Panel>
     </div>
   );
 }

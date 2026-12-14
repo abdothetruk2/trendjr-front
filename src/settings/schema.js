@@ -239,6 +239,9 @@ export const DEFAULT_SETTINGS = {
   // Size per device (Admin > Appearance > Banner): phone <640px, tablet 640-1023,
   // laptop 1024-1279, desktop 1280+. Heights px, widths % of the page content.
   banner: { mode: 'default', heightDesktop: 300, heightLaptop: 275, heightTablet: 215, heightMobile: 260, widthDesktop: 100, widthLaptop: 100, widthTablet: 100, widthMobile: 100, autoplay: true, interval: 6, slides: [] },
+  // Promo banners pinned before/after homepage sections (Admin > Appearance > Section banners):
+  // [{ id, enabled, target, position, style, title, subtitle, image, buttonText, buttonLink, bg, textColor }]
+  sectionBanners: { items: [] },
   customCode: { enabled: true, css: '', head: '', body: '' },
   // { [lang]: { 'about.title': '…' } }: replaces store texts (Admin > Appearance > Texts)
   texts: {},
@@ -253,6 +256,7 @@ export const FORM = [
   ] },
   { key: 'branding', custom: true },
   { key: 'banner', custom: true },
+  { key: 'sectionBanners', custom: true },
   { key: 'layout', groups: [
     { key: 'header', section: 'header', fields: ['sticky', 'showPromoBar', 'showNav', 'navLinks', 'showCategoriesButton', 'showSearch', 'showLanguage', 'showCurrency', 'showAccount', 'showWishlist', 'showCartTotal', 'showTagline'] },
     { key: 'home', section: 'home', fields: ['sections', 'productsTitle'] },
@@ -283,4 +287,4 @@ export const FORM = [
 export const SERVICE_SECTIONS = ['auth', 'integrations', 'localization', 'payments', 'mail', 'gifts'];
 
 // Every section the Appearance page edits and saves
-export const EDITABLE_SECTIONS = [...Object.keys(SCHEMA).filter((s) => !SERVICE_SECTIONS.includes(s)), 'banner', 'customCode', 'texts'];
+export const EDITABLE_SECTIONS = [...Object.keys(SCHEMA).filter((s) => !SERVICE_SECTIONS.includes(s)), 'banner', 'sectionBanners', 'customCode', 'texts'];

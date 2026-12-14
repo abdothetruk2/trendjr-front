@@ -21,6 +21,7 @@ export function mergeSettings(saved) {
     out[section] = { ...structuredClone(defaults), ...(value && typeof value === 'object' && !Array.isArray(value) ? value : {}) };
   }
   out.banner.slides = Array.isArray(saved?.banner?.slides) ? saved.banner.slides : [];
+  out.sectionBanners = { items: Array.isArray(saved?.sectionBanners?.items) ? saved.sectionBanners.items : [] };
   return out;
 }
 
