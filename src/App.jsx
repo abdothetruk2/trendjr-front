@@ -12,6 +12,7 @@ import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { ToastProvider } from './context/ToastContext';
+import { QuickViewProvider } from './context/QuickViewContext';
 import { useTranslation } from 'react-i18next';
 import i18n from './i18n';
 import { detectLanguage } from './i18n/languages';
@@ -22,6 +23,7 @@ import { useAuth } from './context/AuthContext';
 import useLanguage from './i18n/useLanguage';
 import { PluginSlot, PluginPage, PLUGIN_ROUTES } from './plugins';
 import WelcomeCoupon from './components/WelcomeCoupon';
+import VisualEditorRuntime from './components/VisualEditorRuntime';
 import { useAdSense } from './utils/adsense';
 import { afterFirstInteraction } from './utils/welcomeCoupon';
 
@@ -67,6 +69,7 @@ const OrderDetailPage = lazyPage(() => import('../pages/OrderDetailPage'));
 const AboutPage = lazyPage(() => import('../pages/AboutPage'));
 const ContactPage = lazyPage(() => import('../pages/ContactPage'));
 const FAQPage = lazyPage(() => import('../pages/FAQPage'));
+const SitemapPage = lazyPage(() => import('../pages/SitemapPage'));
 const LegalPage = lazyPage(() => import('../pages/LegalPage'));
 const NotFoundPage = lazyPage(() => import('../pages/NotFoundPage'));
 
@@ -83,6 +86,8 @@ const AdminCouponsPage = lazyPage(() => import('../pages/admin/AdminCouponsPage'
 const AdminGiftsPage = lazyPage(() => import('../pages/admin/AdminGiftsPage'));
 const AdminSettingsPage = lazyPage(() => import('../pages/admin/AdminSettingsPage'));
 const AdminAppearancePage = lazyPage(() => import('../pages/admin/AdminAppearancePage'));
+const AdminVisualEditorPage = lazyPage(() => import('../pages/admin/AdminVisualEditorPage'));
+const AdminSitemapPage = lazyPage(() => import('../pages/admin/AdminSitemapPage'));
 const AdminImportPage = lazyPage(() => import('../pages/admin/AdminImportPage'));
 const AdminBulkUrlImportPage = lazyPage(() => import('../pages/admin/AdminBulkUrlImportPage'));
 const AdminMediaPage = lazyPage(() => import('../pages/admin/AdminMediaPage'));
@@ -116,7 +121,7 @@ function PageLoading() {
       <span className="sr-only">{t('app.loadingPage')}</span>
       <div className="h-7 w-56 max-w-full animate-pulse rounded-lg bg-slate-200" aria-hidden="true" />
       <div className="mt-3 h-4 w-80 max-w-full animate-pulse rounded bg-slate-100" aria-hidden="true" />
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4" aria-hidden="true">
+      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4" aria-hidden="true">
         {Array.from({ length: 8 }, (_, i) => <div key={i} className="aspect-square animate-pulse rounded-2xl bg-slate-100" />)}
       </div>
     </div>
@@ -169,6 +174,7 @@ const LEGAL_ALIASES = [
 
 // Header, footer and phone navigation around every store page
 function StoreLayout() {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   const { settings } = useSiteSettings();
   const { user, checking: authLoading } = useAuth();
@@ -184,32 +190,37 @@ function StoreLayout() {
   if (maintenance && !isAdmin && !authLoading && pathname !== '/login') return <MaintenancePage />;
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <QuickViewProvider>
+      <div className="min-h-screen flex flex-col">
+        <a href="#main-content" className="skip-link">
+          {t('a11y.skipToContent', { defaultValue: 'Skip to main content' })}
+        </a>
 
-      {maintenance && isAdmin && <MaintenanceNotice />}
+        {maintenance && isAdmin && <MaintenanceNotice />}
 
-      <PluginSlot name="store.top" />
+        <PluginSlot name="store.top" />
 
-      <Header />
+        <Header />
 
-      <div className="flex-1">
-        <ErrorBoundary resetKey={pathname}>
-          <Suspense fallback={<PageLoading />}>
-            <Outlet />
-          </Suspense>
-        </ErrorBoundary>
+        <div id="main-content" tabIndex={-1} className="flex-1 outline-none">
+          <ErrorBoundary resetKey={pathname}>
+            <Suspense fallback={<PageLoading />}>
+              <Outlet />
+            </Suspense>
+          </ErrorBoundary>
+        </div>
+
+        <PluginSlot name="store.bottom" />
+
+        <Footer />
+
+        <MobileBottomNav />
+
+        <PluginSlot name="store.overlay" />
+        <WelcomeCoupon />
+        <VisualEditorRuntime />
       </div>
-
-      <PluginSlot name="store.bottom" />
-
-      <Footer />
-
-      <MobileBottomNav />
-
-      <PluginSlot name="store.overlay" />
-      <WelcomeCoupon />
-
-    </div>
+    </QuickViewProvider>
   );
 }
 
@@ -288,6 +299,7 @@ export default function App() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/faq" element={<FAQPage />} />
+          <Route path="/sitemap" element={<SitemapPage />} />
 
           {/* Legal (texts: src/legal; details: Admin > Appearance > Store info) */}
           <Route path="/privacy" element={<LegalPage doc="privacy" />} />
@@ -322,6 +334,8 @@ export default function App() {
           <Route path="payments" element={<AdminPaymentsPage />} />
           <Route path="settings" element={<AdminSettingsPage />} />
           <Route path="appearance" element={<AdminAppearancePage />} />
+          <Route path="visual-editor" element={<AdminVisualEditorPage />} />
+          <Route path="sitemap" element={<AdminSitemapPage />} />
           <Route path="import" element={<AdminImportPage />} />
           <Route path="import-urls" element={<AdminBulkUrlImportPage />} />
           <Route path="media" element={<AdminMediaPage />} />

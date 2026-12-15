@@ -99,6 +99,15 @@
 
   .render-later {
     contain: layout style;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 420px;
+  }
+
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[90]
+           focus:rounded-xl focus:bg-secondary focus:px-4 focus:py-2.5 focus:text-sm
+           focus:font-bold focus:text-white focus:shadow-lg focus:outline-2
+           focus:outline-offset-2 focus:outline-primary-400;
   }
 
   .card {
@@ -501,6 +510,13 @@ html[lang="ar"] body {
 html.no-ads ins.adsbygoogle,
 html.no-ads .google-auto-placed {
   display: none !important;
+}
+
+/* Lift floating WhatsApp FAB cleanly above the mobile PDP sticky buy bar */
+@media (max-width: 767px) {
+  html.has-sticky-buy a[href*="wa.me"].fixed {
+    bottom: 8.25rem;
+  }
 }
 
 /* Printing a legal page or a receipt: only the page content */

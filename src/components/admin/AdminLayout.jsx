@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import {
   LayoutDashboard, Package, Boxes, FolderTree, ShoppingCart, Users, TicketPercent, Gift, Settings,
   Menu, Store, LogOut, Loader2, Palette, FileSpreadsheet, Images, Puzzle, KeyRound, Globe2, CreditCard, Link2,
+  Wand2, Map as MapIcon,
 } from 'lucide-react';
 import Drawer from '../Drawer';
 import BrandLogo from '../BrandLogo';
@@ -39,6 +40,8 @@ const SECTIONS = [
     title: 'store',
     items: [
       { to: '/admin/appearance', label: 'appearance', icon: Palette },
+      { to: '/admin/visual-editor', label: 'visualEditor', fallback: 'Visual Editor', icon: Wand2 },
+      { to: '/admin/sitemap', label: 'sitemap', fallback: 'Sitemap & SEO', icon: MapIcon },
       { to: '/admin/localization', label: 'localization', icon: Globe2 },
       { to: '/admin/plugins', label: 'plugins', icon: Puzzle },
       { to: '/admin/integrations', label: 'integrations', icon: KeyRound },
@@ -89,7 +92,7 @@ function NavSections({ onNavigate }) {
         <div key={section.title}>
           <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">{t(`layout.sections.${section.title}`)}</p>
           <ul className="space-y-0.5">
-            {section.items.map(({ to, label, text, icon: Icon, end }) => (
+            {section.items.map(({ to, label, fallback, text, icon: Icon, end }) => (
               <li key={to}>
                 <NavLink
                   to={to}
@@ -102,7 +105,7 @@ function NavSections({ onNavigate }) {
                   }`}
                 >
                   <Icon className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
-                  {text || t(`layout.nav.${label}`)}
+                  {text || t(`layout.nav.${label}`, fallback ? { defaultValue: fallback } : undefined)}
                 </NavLink>
               </li>
             ))}
@@ -160,7 +163,7 @@ export default function AdminLayout() {
   // Browser tab title follows the section
   const current = [...ALL_ITEMS].sort((a, b) => b.to.length - a.to.length)
     .find((item) => location.pathname === item.to || location.pathname.startsWith(`${item.to}/`));
-  const sectionLabel = current ? t(`layout.nav.${current.label}`) : t('layout.admin');
+  const sectionLabel = current ? t(`layout.nav.${current.label}`, current.fallback ? { defaultValue: current.fallback } : undefined) : t('layout.admin');
   useEffect(() => {
     const previous = document.title;
     document.title = t('layout.tabTitle', { section: sectionLabel });

@@ -32,7 +32,7 @@ function setLink(selector, attrs) {
 }
 
 // Store-wide defaults from Admin > Appearance > Store info (set by SiteSettingsProvider)
-let defaults = { title: {}, description: {}, image: '', noindex: false, siteName: '' };
+let defaults = { title: {}, description: {}, image: '', noindex: false, siteName: '', googleSiteVerification: '' };
 let lastPage = {};
 // The address shown and the store's languages (set by useAlternateLinks)
 let place = null;
@@ -40,8 +40,22 @@ const pick = (value) => (value && typeof value === 'object' ? value[currentLangu
 const normalizeBrand = (name) => (!name || /^\s*t?rend\s?-?gr\s*$/i.test(name) ? SITE.name : name.trim());
 const siteName = () => normalizeBrand(defaults.siteName);
 
-const defaultTitle = () => pick(defaults.title) || i18n.t('seo.defaultTitle', { ns: 'common' });
+const DEFAULT_SHARE_IMAGE_PATH = '/assets/aistudio/WhatsApp_Image_2026-12-14_at_8.43.34_PM_4817c900.jpeg';
+const INDEX_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
+const defaultTitle = () => {
+  const custom = pick(defaults.title).trim();
+  const brand = siteName();
+  // Avoid collapsing the homepage <title> to just the bare brand name (e.g. "trend-gr")
+  if (custom && custom.toLowerCase() !== brand.toLowerCase() && custom.length >= 16) return custom;
+  return i18n.t('seo.defaultTitle', { ns: 'common' }) || `${brand} – Electronics, Skincare, Toys & Home Essentials`;
+};
 const defaultDescription = () => pick(defaults.description) || i18n.t('seo.defaultDescription', { ns: 'common' });
+
+function fallbackOgImage() {
+  const base = SITE.url || (typeof window !== 'undefined' ? window.location.origin : '');
+  return base ? `${base.replace(/\/$/, '')}${DEFAULT_SHARE_IMAGE_PATH}` : DEFAULT_SHARE_IMAGE_PATH;
+}
 
 export function setSeoDefaults(next) {
   defaults = { ...defaults, ...next };
@@ -73,9 +87,11 @@ function apply(page) {
   const { title, description, image, type, jsonLd } = page;
   const fullTitle = title ? `${title} | ${siteName()}` : defaultTitle();
   const rawDesc = description || defaultDescription();
-  const desc = toMetaDescription(rawDesc, 300);
+  const desc = toMetaDescription(rawDesc, 158);
   const noindex = Boolean(defaults.noindex || page.noindex);
-  setMeta('name', 'robots', noindex ? 'noindex, nofollow' : '');
+  setMeta('name', 'robots', noindex ? 'noindex, nofollow' : INDEX_ROBOTS);
+  const gsc = typeof defaults.googleSiteVerification === 'string' ? defaults.googleSiteVerification.trim() : '';
+  setMeta('name', 'google-site-verification', /^[A-Za-z0-9_-]{10,120}$/.test(gsc) ? gsc : '');
   document.title = fullTitle;
   setMeta('name', 'description', desc);
   setMeta('property', 'og:type', type || 'website');
@@ -94,7 +110,7 @@ function apply(page) {
       document.head.appendChild(el);
     }
   }
-  const ogImage = image || defaults.image || '';
+  const ogImage = image || defaults.image || fallbackOgImage();
   setMeta('property', 'og:image', ogImage);
   setMeta('property', 'og:image:alt', ogImage ? fullTitle : '');
   setMeta('name', 'twitter:card', ogImage ? 'summary_large_image' : 'summary');
@@ -105,9 +121,9 @@ function apply(page) {
   applyLinks();
 }
 
-// Plain-text summary for meta descriptions (ideal 155–250 chars, strictly <= 300 chars)
-export const toMetaDescription = (text, max = 250) => {
-  const limit = Math.min(300, Math.max(50, Number(max) || 250));
+// Plain-text summary for meta descriptions (Google 120–160 char SERP sweet spot)
+export const toMetaDescription = (text, max = 158) => {
+  const limit = Math.min(300, Math.max(50, Number(max) || 158));
   const clean = String(text || '').replace(/\s+/g, ' ').trim();
   return clean.length > limit ? `${clean.slice(0, limit - 1).trimEnd()}…` : clean;
 };

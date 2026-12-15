@@ -28,7 +28,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
 
 // Another dialog, an open drawer or the cookie consent message
 // (Google's, see utils/adsense.js): wait until it is gone instead of covering it
-const OTHER_LAYERS = '[aria-modal="true"]:not([inert]), .fc-consent-root';
+const OTHER_LAYERS = '[aria-modal="true"]:not([inert]), .fc-consent-root, [data-testid="inview-visual-dock"]';
 function somethingOnTop() {
   if (document.body.style.overflow === 'hidden') return true;
   return [...document.querySelectorAll(OTHER_LAYERS)].some((el) => el.getClientRects().length > 0);

@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Search, ShoppingBag, Heart, User, LayoutGrid, ChevronDown, LogOut, Menu, LayoutDashboard } from 'lucide-react';
+import { ShoppingBag, Heart, User, LayoutGrid, ChevronDown, LogOut, Menu, LayoutDashboard } from 'lucide-react';
 import BrandLogo from "./BrandLogo";
 import SideMenu from './SideMenu';
+import LiveSearch from './LiveSearch';
+import CartDrawer from './CartDrawer';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
@@ -51,27 +53,13 @@ export default function Header() {
   const { count, buyable } = useCart();
   const { count: savedCount } = useWishlist();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
 
-  // Close the side menu whenever the page changes
+  // Close drawers whenever the route changes
   useEffect(() => {
     setMenuOpen(false);
+    setCartOpen(false);
   }, [location.pathname, location.search]);
-
-  // Keep the box in sync with the search page's ?q=
-  const urlQuery = location.pathname === '/search'
-    ? new URLSearchParams(location.search).get('q') || ''
-    : '';
-  const [term, setTerm] = useState(urlQuery);
-
-  useEffect(() => {
-    setTerm(urlQuery);
-  }, [urlQuery]);
-
-  function handleSearch(e) {
-    e.preventDefault();
-    const q = term.trim();
-    if (q) navigate(`/search?q=${encodeURIComponent(q)}`);
-  }
 
   async function handleLogout() {
     await logout();
@@ -116,29 +104,8 @@ export default function Header() {
         </button>
         )}
 
-        {/* Search Bar */}
-        {h.showSearch ? (
-        <div className="relative min-w-0 flex-1 max-w-2xl">
-          <form className="relative flex items-center" role="search" onSubmit={handleSearch}>
-            <Search className="input-icon text-slate-400" aria-hidden="true" />
-            <input
-              type="search"
-              value={term}
-              onChange={(e) => setTerm(e.target.value)}
-              placeholder={t('header.searchPlaceholder')}
-              aria-label={t('header.searchLabel')}
-              enterKeyHint="search"
-              className="input-with-icon pe-20 rounded-full bg-slate-100/85 border border-slate-200/70 py-2 sm:py-2.5 text-xs sm:text-sm focus:bg-white focus:border-primary-400 focus:ring-2 focus:ring-primary-100 [&::-webkit-search-cancel-button]:hidden"
-            />
-            <button
-              type="submit"
-              className="btn-primary btn-sm absolute end-1 px-4 py-1.5 rounded-full text-xs shadow-none"
-            >
-              {t('header.go')}
-            </button>
-          </form>
-        </div>
-        ) : <div className="flex-1" />}
+        {/* Instant Autocomplete Search Bar */}
+        {h.showSearch ? <LiveSearch /> : <div className="flex-1" />}
 
         {/* Right User Actions */}
         <div className="hidden sm:flex items-center gap-2 shrink-0">
@@ -202,21 +169,25 @@ export default function Header() {
           </Link>
           )}
 
-          {/* Cart */}
-          <Link
-            to="/cart"
+          {/* Quick Cart Drawer Trigger */}
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            aria-expanded={cartOpen}
+            aria-controls="quick-cart-drawer"
+            aria-haspopup="dialog"
             className="btn-secondary gap-2.5 rounded-xl ps-3 pe-3.5 py-2 shadow-sm shadow-secondary/15"
             aria-label={count ? t('header.cartCount', { count }) : t('header.cartEmpty')}
           >
             <div className="relative">
-              <ShoppingBag className="w-4.5 h-4.5" />
+              <ShoppingBag className="w-4.5 h-4.5" aria-hidden="true" />
               <span className="count-badge -top-1.5 -end-2 border-2 border-secondary tabular-nums">{count > 99 ? '99+' : count}</span>
             </div>
             <div className={`hidden text-start leading-tight ${h.showCartTotal ? 'lg:block' : ''}`}>
               <div className="text-[10px] font-medium text-slate-300">{t('nav.cart')}</div>
               <div className="text-xs font-bold tabular-nums">{count ? formatMoney(convertLines(buyable), displayCurrency()) : t('header.empty')}</div>
             </div>
-          </Link>
+          </button>
         </div>
       </div>
 
@@ -249,6 +220,7 @@ export default function Header() {
       </div>
 
       <SideMenu open={menuOpen} onClose={() => setMenuOpen(false)} id="site-menu" />
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
     </header>
   );
 }

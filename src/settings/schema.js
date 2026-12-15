@@ -134,6 +134,20 @@ export const SCHEMA = {
     description: f.loc(300, true),
     ogImage: f.image(),
     noindex: f.bool(false),
+    googleSiteVerification: f.text('', 120),
+  },
+  // XML Sitemap & Google Search Console options (Admin > Sitemap & SEO)
+  sitemap: {
+    includeImages: f.bool(true),
+    includeVideos: f.bool(true),
+    includeHreflang: f.bool(true),
+    includeOutOfStock: f.bool(true),
+    includeCategories: f.bool(true),
+    includeStaticPages: f.bool(true),
+    defaultChangefreq: f.oneOf(['always', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'never'], 'daily'),
+    homePriority: f.oneOf(['1.0', '0.9', '0.8', '0.7', '0.5'], '1.0'),
+    categoryPriority: f.oneOf(['1.0', '0.9', '0.8', '0.7', '0.6', '0.5'], '0.8'),
+    productPriority: f.oneOf(['1.0', '0.9', '0.8', '0.7', '0.6', '0.5'], '0.7'),
   },
   // Sign-in options (Login / Register pages)
   auth: {
@@ -245,6 +259,8 @@ export const DEFAULT_SETTINGS = {
   customCode: { enabled: true, css: '', head: '', body: '' },
   // { [lang]: { 'about.title': '…' } }: replaces store texts (Admin > Appearance > Texts)
   texts: {},
+  // Live Visual Editor overrides, custom blocks, and real-time jQuery/React/JS scripts
+  visualEditor: { enabled: true, overrides: {}, blocks: [], scripts: [], customCss: '' },
   plugins: {},
 };
 
@@ -272,7 +288,7 @@ export const FORM = [
   { key: 'info', groups: [
     { key: 'store', section: 'store', fields: ['tagline', 'email', 'phone', 'whatsapp', 'address', 'mapUrl', 'promoCode'] },
     { key: 'legal', section: 'legal', fields: ['companyName', 'representative', 'registerCourt', 'registerNumber', 'vatId', 'smallBusiness', 'contentResponsible', 'hostingProvider', 'supervisoryAuthority', 'updated'] },
-    { key: 'seo', section: 'seo', fields: ['title', 'description', 'ogImage', 'noindex'] },
+    { key: 'seo', section: 'seo', fields: ['title', 'description', 'ogImage', 'googleSiteVerification', 'noindex'] },
   ] },
   { key: 'texts', custom: true },
   { key: 'advanced', groups: [
@@ -282,8 +298,8 @@ export const FORM = [
 ];
 
 // Sections with their own dashboard page (Admin > Sign-in & services, Admin > Currency & language,
-// Admin > Payments, Admin > Free gifts)
-export const SERVICE_SECTIONS = ['auth', 'integrations', 'localization', 'payments', 'mail', 'gifts'];
+// Admin > Payments, Admin > Free gifts, Admin > Sitemap & SEO)
+export const SERVICE_SECTIONS = ['auth', 'integrations', 'localization', 'payments', 'mail', 'gifts', 'sitemap'];
 
 // Every section the Appearance page edits and saves
 export const EDITABLE_SECTIONS = [...Object.keys(SCHEMA).filter((s) => !SERVICE_SECTIONS.includes(s)), 'banner', 'customCode', 'texts'];

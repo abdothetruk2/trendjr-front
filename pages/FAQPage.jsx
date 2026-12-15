@@ -1,9 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Trans } from "react-i18next";
 import { CircleHelp, Truck, CreditCard, RotateCcw, PackageCheck } from "lucide-react";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta } from "../src/i18n/seo";
+import { SITE } from "../src/config/site";
+import { buildFaqSchema } from "../src/utils/structuredData";
 
 // Questions per section; the texts live in locales/<lang>/common.json under faq.*
 // (<orders>…</orders> and <contact>…</contact> in an answer become links)
@@ -43,9 +45,23 @@ function Section({ id, icon: Icon, title, children }) {
 }
 
 export default function FAQPage() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { hash } = useLocation();
-  usePageMeta({ title: t("faq.title"), description: t("faq.text") });
+  const faqJsonLd = useMemo(
+    () => buildFaqSchema({
+      base: SITE.url || (typeof window !== "undefined" ? window.location.origin : ""),
+      title: t("faq.title"),
+      homeLabel: t("nav.home"),
+      items: SECTIONS.flatMap((section) =>
+        section.questions.map((q) => ({
+          question: t(`faq.${section.id}.${q}.q`),
+          answer: t(`faq.${section.id}.${q}.a`),
+        })),
+      ),
+    }),
+    [t, lang],
+  );
+  usePageMeta({ title: t("faq.title"), description: t("faq.text"), jsonLd: faqJsonLd });
   // /faq#shipping etc.: open at that section (e.g. from the homepage banner buttons)
   useEffect(() => {
     if (!hash) return undefined;

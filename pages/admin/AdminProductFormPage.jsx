@@ -17,6 +17,7 @@ import { CURRENCY_SYMBOL } from "../../src/config/site";
 import TranslationEditor, { LANGS, toLocalized, emptyLocalized, missingTranslations } from "../../src/components/admin/TranslationEditor";
 import useLanguage from "../../src/i18n/useLanguage";
 import i18n from "../../src/i18n";
+import SeoEnhanceBar from "../../src/components/admin/SeoEnhanceBar";
 
 const tr = (key, options) => i18n.t(key, { ns: "admin", ...options });
 
@@ -437,6 +438,23 @@ export default function AdminProductFormPage() {
                 <Sparkles className="h-4 w-4 text-primary-500" aria-hidden="true" /> {t("productForm.seoEnhance")}
               </button>
             </div>
+            <SeoEnhanceBar
+              title={form.seoTitle[lang] || form.name[lang] || form.name.en || ""}
+              description={form.seoDescription[lang] || form.description[lang] || form.description.en || ""}
+              category={form.category}
+              brand={form.brand || "trend-gr"}
+              lang={lang}
+              path={form.slug ? `/product/${id || "new"}/${form.slug}` : "/product"}
+              onApply={(res) => {
+                setForm((f) => ({
+                  ...f,
+                  seoTitle: { ...f.seoTitle, [lang]: res.title },
+                  seoDescription: { ...f.seoDescription, [lang]: res.description },
+                  slug: f.slug || res.slug || f.slug,
+                }));
+                toast.success(`SEO copy enhanced for ${lang.toUpperCase()} (${res.beforeScore} → ${res.afterScore}/100)`);
+              }}
+            />
             <p className="flex items-start gap-1.5 text-xs text-slate-400">
               <SearchIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {t("productForm.specsHint")}
             </p>

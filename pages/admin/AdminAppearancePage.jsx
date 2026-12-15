@@ -21,6 +21,7 @@ import { DEFAULT_SETTINGS, FONT_CHOICES, mergeSettings } from "../../src/setting
 import { saveLocalExtPrefs } from "../../src/settings/localPrefs";
 import { getImageUrl } from "../../src/utils/product";
 import { PREVIEW_READY, postPreviewSettings, useSiteSettings } from "../../src/settings/SiteSettingsContext";
+import SeoEnhanceBar from "../../src/components/admin/SeoEnhanceBar";
 
 const SECTIONS = EDITABLE_SECTIONS;
 const ICONS = {
@@ -98,6 +99,9 @@ export default function AdminAppearancePage() {
         home: {
           autoSlideSections: draft.home?.autoSlideSections,
           sliderInterval: draft.home?.sliderInterval,
+        },
+        seo: {
+          googleSiteVerification: draft.seo?.googleSiteVerification || "",
         },
       });
       const res = await api.put("/api/admin/settings", draft);
@@ -185,7 +189,25 @@ export default function AdminAppearancePage() {
                     </label>
                   )}
                   {groups.map((group) => (
-                    <SettingsGroup key={group.key} group={group} lang={lang} value={draft[group.section]} onChange={(patch) => update(group.section, patch)} />
+                    <React.Fragment key={group.key}>
+                      {tab === "info" && group.key === "seo" && (
+                        <SeoEnhanceBar
+                          title={draft.seo?.title?.[lang] || ""}
+                          description={draft.seo?.description?.[lang] || ""}
+                          brand={draft.branding?.siteName || "trend-gr"}
+                          lang={lang}
+                          path="/"
+                          onApply={(res) => {
+                            update("seo", {
+                              title: { ...(draft.seo?.title || {}), [lang]: res.title },
+                              description: { ...(draft.seo?.description || {}), [lang]: res.description },
+                            });
+                            toast.success(`SEO Enhanced (${res.beforeScore} → ${res.afterScore}/100)`);
+                          }}
+                        />
+                      )}
+                      <SettingsGroup group={group} lang={lang} value={draft[group.section]} onChange={(patch) => update(group.section, patch)} />
+                    </React.Fragment>
                   ))}
                 </>
               );

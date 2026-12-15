@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import TopPromoBar from '../src/components/TopPromoBar';
@@ -17,6 +17,8 @@ import useCategories from '../src/hooks/useCategories';
 import useCategoryParam from '../src/hooks/useCategoryParam';
 import useLanguage from '../src/i18n/useLanguage';
 import { usePageMeta } from '../src/i18n/seo';
+import { SITE } from '../src/config/site';
+import { buildHomeSchema } from '../src/utils/structuredData';
 import { getSliderIntervalMs, isSectionAutoSlide } from '../src/utils/sliderConfig';
 
 
@@ -29,9 +31,18 @@ import { getSliderIntervalMs, isSectionAutoSlide } from '../src/utils/sliderConf
 export default function Homepage() {
 
     const navigate = useNavigate();
-    const { t, text } = useLanguage();
-    usePageMeta();
+    const { t, text, lang } = useLanguage();
     const { settings } = useSiteSettings();
+    const homeJsonLd = useMemo(
+        () => buildHomeSchema({
+            base: SITE.url || (typeof window !== 'undefined' ? window.location.origin : ''),
+            siteName: settings.branding?.siteName || SITE.name,
+            lang,
+            settings,
+        }),
+        [lang, settings],
+    );
+    usePageMeta({ jsonLd: homeJsonLd });
     const { header, home } = settings;
     // Built-in sections + those of plugins (in the order chosen in the dashboard)
     const sections = withPluginSections(home.sections, settings.plugins);

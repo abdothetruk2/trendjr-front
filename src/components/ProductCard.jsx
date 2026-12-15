@@ -1,10 +1,13 @@
 import { useSiteSettings } from '../settings/SiteSettingsContext';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, PackageX, Star, TrendingUp, Truck, Zap } from 'lucide-react';
+import { Check, Eye, Heart, PackageX, ShoppingBag, Star, TrendingUp, Truck, Zap } from 'lucide-react';
 import ProductImage from './ProductImage';
+import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
+import { useQuickView } from '../context/QuickViewContext';
 import { formatPrice, getProductImages, getProductView, webpCopies } from '../utils/product';
+import { prefetchProduct } from '../utils/prefetch';
 import useLanguage from '../i18n/useLanguage';
 import { formatNumber } from '../utils/format';
 
@@ -79,7 +82,7 @@ function HoverPhoto({ photo }) {
   );
 }
 
-export default function ProductCard({
+const ProductCard = memo(function ProductCard({
   product,
   language,
   onToggleWishlist,
@@ -88,17 +91,22 @@ export default function ProductCard({
 
   const { t, lang } = useLanguage();
   const wishlist = useWishlist();
+  const { addItem } = useCart();
+  const { openQuickView } = useQuickView();
   const { settings } = useSiteSettings();
   const o = settings.product; // card options from Admin > Appearance > Products
   const smallBusiness = Boolean(settings.legal?.smallBusiness);
-  const deliveryMin = o?.deliveryMin ?? 7;
-  const deliveryMax = o?.deliveryMax ?? 21;
+  const deliveryMin = o?.deliveryMin ?? 2;
+  const deliveryMax = o?.deliveryMax ?? 4;
   const [pop, setPop] = useState(false);
+  const [addedFeedback, setAddedFeedback] = useState(false);
   const [hovered, setHovered] = useState(false); // load the 2nd photo only once someone hovers
   const popTimer = useRef(null);
+  const addTimer = useRef(null);
 
   useEffect(() => () => {
     clearTimeout(popTimer.current);
+    clearTimeout(addTimer.current);
   }, []);
 
   if (!product) return null;
@@ -117,10 +125,31 @@ export default function ProductCard({
     popTimer.current = setTimeout(() => setPop(false), 250);
   }
 
+  function handleQuickAdd(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (soldOut) return;
+    if (addItem(product, 1)) {
+      setAddedFeedback(true);
+      clearTimeout(addTimer.current);
+      addTimer.current = setTimeout(() => setAddedFeedback(false), 1400);
+    }
+  }
+
+  function handlePrefetch() {
+    prefetchProduct(id);
+  }
+
   return (
 
     <article
-      onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHovered(true); }}
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse') {
+          setHovered(true);
+          handlePrefetch();
+        }
+      }}
+      onFocus={handlePrefetch}
       className="
         group relative flex flex-col overflow-hidden
         rounded-2xl border border-slate-200/75 bg-white
@@ -181,9 +210,9 @@ export default function ProductCard({
           ) : null}
         </div>
 
-        {/* WISHLIST */}
+        {/* WISHLIST & QUICK VIEW */}
 
-        <div className="absolute end-2.5 top-2.5 z-10 flex flex-col gap-2">
+        <div className="absolute end-2.5 top-2.5 z-10 flex flex-col gap-1.5">
           {o.cardShowWishlist && (
           <button
             type="button"
@@ -204,6 +233,30 @@ export default function ProductCard({
               }`}
               aria-hidden="true"
             />
+          </button>
+          )}
+
+          {o.cardShowQuickView !== false && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              openQuickView(product);
+            }}
+            aria-label={`${t('product.quickView', { defaultValue: 'Quick view' })}: ${title}`}
+            title={t('product.quickView', { defaultValue: 'Quick view' })}
+            className="
+              hidden sm:grid h-8 w-8 place-items-center rounded-full
+              bg-white/90 text-slate-600 shadow-sm ring-1 ring-slate-200/70 backdrop-blur-sm
+              opacity-0 translate-y-1 transition-all duration-200
+              group-hover:opacity-100 group-hover:translate-y-0
+              focus-visible:opacity-100 focus-visible:translate-y-0
+              hover:bg-white hover:text-primary-600 hover:ring-primary-200
+              focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500
+            "
+          >
+            <Eye className="h-4 w-4" aria-hidden="true" />
           </button>
           )}
         </div>
@@ -283,6 +336,34 @@ export default function ProductCard({
             </p>
           </div>
 
+          {o.cardShowAddToCart !== false && (
+            <button
+              type="button"
+              onClick={handleQuickAdd}
+              disabled={soldOut}
+              aria-label={`${soldOut ? t('product.soldOut') : t('product.addToCart')}: ${title}`}
+              className={`relative z-10 mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all duration-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 ${
+                soldOut
+                  ? 'cursor-not-allowed bg-slate-100 text-slate-400'
+                  : addedFeedback
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-primary-50 text-primary-700 hover:bg-primary-600 hover:text-white'
+              }`}
+            >
+              {addedFeedback ? (
+                <>
+                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{t('cart.added', { defaultValue: 'Added' })}</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{soldOut ? t('product.soldOut') : t('product.addToCart')}</span>
+                </>
+              )}
+            </button>
+          )}
+
         </div>
 
       </div>
@@ -291,7 +372,9 @@ export default function ProductCard({
 
   );
 
-}
+});
+
+export default ProductCard;
 
 // Placeholder with the same layout as a product card (used while products load). One
 // pulse for the whole card: every animated element costs the browser work of its own.

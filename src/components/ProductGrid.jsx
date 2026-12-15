@@ -10,8 +10,18 @@ import { formatPrice } from '../utils/product';
 
 export const PAGE_SIZE = 20; // default products per page (Admin > Appearance > Products can change it)
 
-// Exactly two products per row at every width (desktop, tablet and phone)
-const GRID_CLASS = 'grid grid-cols-2 gap-3 sm:gap-4';
+// Responsive big-commerce grid density respecting Admin > Appearance > Products
+function resolveGridClass(columns, phoneColumns, embedded) {
+  const phone = phoneColumns === '1' ? 'grid-cols-1' : 'grid-cols-2';
+  const map = {
+    '3': `${phone} sm:grid-cols-3`,
+    '4': `${phone} sm:grid-cols-3 ${embedded ? 'xl:grid-cols-4' : 'lg:grid-cols-4'}`,
+    '5': `${phone} sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5`,
+    '6': `${phone} sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6`,
+    auto: `${phone} sm:grid-cols-3 ${embedded ? 'xl:grid-cols-4' : 'lg:grid-cols-4'}`,
+  };
+  return `grid ${map[String(columns)] || map.auto} gap-3 sm:gap-4`;
+}
 
 // Tabs are quick sort presets; the dropdown offers every sort the API supports.
 const TABS = [
@@ -118,7 +128,7 @@ export default function ProductGrid({
   }, [loading, onFirstLoad]);
 
   const priceFiltered = maxPrice < PRICE_MAX;
-  const gridClass = GRID_CLASS;
+  const gridClass = resolveGridClass(settings.product.gridColumns, settings.product.gridColumnsPhone, embedded);
 
   return (
     <section id={id} className={`${embedded ? '' : 'container-page render-later '}py-5 scroll-mt-24 min-w-0`}>
@@ -126,8 +136,8 @@ export default function ProductGrid({
 
       {/* Control Toolbar */}
       {controls && (
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-[0_1px_3px_rgb(22_17_36/0.03)] sm:p-3.5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {TABS.map((tab) => (
             <button
               key={tab.sort}
@@ -141,6 +151,46 @@ export default function ProductGrid({
           ))}
         </div>
 
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+            <span className="whitespace-nowrap">
+              {priceDraft < PRICE_MAX
+                ? t('grid.upTo', { price: formatPrice(priceDraft, { whole: true }), defaultValue: `Up to ${formatPrice(priceDraft, { whole: true })}` })
+                : `${t('grid.maxPrice', { defaultValue: 'Max price' })}:`}
+            </span>
+            <input
+              type="range"
+              min={PRICE_MIN}
+              max={PRICE_MAX}
+              step={5}
+              value={priceDraft}
+              onChange={(e) => setPriceDraft(Number(e.target.value))}
+              aria-label={t('grid.maxPrice', { defaultValue: 'Maximum price' })}
+              className="h-1.5 w-24 cursor-pointer accent-primary-600 sm:w-28"
+            />
+            {priceDraft >= PRICE_MAX && (
+              <span className="text-[11px] font-bold text-slate-500 tabular-nums">
+                {t('grid.tabs.all', { defaultValue: 'All' })}
+              </span>
+            )}
+          </label>
+
+          <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+            <span className="sr-only">{t('grid.sortBy', { defaultValue: 'Sort by' })}</span>
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+              aria-label={t('grid.sortBy', { defaultValue: 'Sort by' })}
+              className="rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-1.5 text-xs font-bold text-slate-800 outline-none transition-colors hover:border-primary-300 focus:border-primary-500 focus:bg-white"
+            >
+              {SORT_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {t(opt.label)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       </div>
       )}
 

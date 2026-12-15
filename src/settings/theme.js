@@ -22,6 +22,11 @@ export function mergeSettings(saved) {
     out[section] = { ...structuredClone(defaults), ...(value && typeof value === 'object' && !Array.isArray(value) ? value : {}) };
   }
   out.banner.slides = Array.isArray(saved?.banner?.slides) ? saved.banner.slides : [];
+  if (out.visualEditor) {
+    out.visualEditor.overrides = out.visualEditor.overrides && typeof out.visualEditor.overrides === 'object' ? out.visualEditor.overrides : {};
+    out.visualEditor.blocks = Array.isArray(out.visualEditor.blocks) ? out.visualEditor.blocks : [];
+    out.visualEditor.scripts = Array.isArray(out.visualEditor.scripts) ? out.visualEditor.scripts : [];
+  }
   return applyLocalExtPrefs(out, saved);
 }
 

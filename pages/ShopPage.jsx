@@ -1,11 +1,15 @@
+import { useMemo } from "react";
 import useCategories from "../src/hooks/useCategories";
 import useCategoryParam from "../src/hooks/useCategoryParam";
 import CategoryStrip from "../src/components/CategoryStrip";
 import CategorySidebar from "../src/components/CategorySidebar";
 import ProductGrid from "../src/components/ProductGrid";
+import RecentlyViewed from "../src/components/RecentlyViewed";
 import { getCategoryLabel, getText } from "../src/utils/product";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta, toMetaDescription } from "../src/i18n/seo";
+import { SITE } from "../src/config/site";
+import { buildCollectionSchema } from "../src/utils/structuredData";
 import { PluginSlot } from "../src/plugins";
 
 const shopHref = (slug) => (slug === "all" ? "/shop" : `/shop?category=${encodeURIComponent(slug)}`);
@@ -16,16 +20,27 @@ export default function ShopPage() {
   const current = Array.isArray(categories.data)
     ? categories.data.find((c) => c.slug === category)
     : null;
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const title = current ? getCategoryLabel(current) : t("shop.title");
-  usePageMeta({
-    title,
-    description: current ? toMetaDescription(getText(current.description) || getText(current.subtitle) || t("shop.text")) : t("shop.metaDescription"),
-  });
+  const description = current
+    ? toMetaDescription(getText(current.description) || getText(current.subtitle) || t("shop.text"))
+    : t("shop.metaDescription");
+  const jsonLd = useMemo(
+    () => buildCollectionSchema({
+      base: SITE.url || (typeof window !== "undefined" ? window.location.origin : ""),
+      title,
+      description,
+      path: current ? `/category/${encodeURIComponent(current.slug)}` : "/shop",
+      homeLabel: t("nav.home"),
+      lang,
+    }),
+    [title, description, current, lang, t],
+  );
+  usePageMeta({ title, description, jsonLd });
 
   return (
-    <main className="min-h-screen bg-surface pb-8">
-      {/* Phones/tablets keep the category pills; wide screens use the sidebar */}
+    <main className="min-h-screen bg-surface pb-10">
+      {/* Phones/tablets keep the category strip; wide screens use the sidebar */}
       <div className="lg:hidden">
         <CategoryStrip
           categories={categories.data}
@@ -36,20 +51,21 @@ export default function ShopPage() {
           setCat={setCategory}
         />
       </div>
-      <div className="container-page pt-6 sm:pt-8">
-        <div className="mb-3 rounded-3xl bg-secondary px-6 py-8 text-white sm:px-10 sm:py-9">
-          <h1 className="text-3xl font-black sm:text-4xl">
+      <div className="container-page pt-5 sm:pt-7">
+        <div className="mb-4 rounded-3xl bg-gradient-to-br from-[#2a0944] via-secondary to-[#161124] px-6 py-7 text-white sm:px-9 sm:py-8">
+          <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
             {title}
           </h1>
-          <p className="mt-3 max-w-xl text-sm leading-7 text-slate-300">
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-300">
             {t("shop.text")}
           </p>
         </div>
         <PluginSlot name="shop.top" category={category} />
-        <div className="mt-4 grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
+        <div className="mt-4 grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
           <CategorySidebar active={category} hrefFor={shopHref} />
-          <ProductGrid id="shop-products" category={category} embedded controls={false} />
+          <ProductGrid id="shop-products" category={category} embedded controls />
         </div>
+        <RecentlyViewed />
       </div>
     </main>
   );

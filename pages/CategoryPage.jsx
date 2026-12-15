@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowRight, RotateCw } from "lucide-react";
 import useCategories from "../src/hooks/useCategories";
@@ -6,6 +7,8 @@ import ProductGrid from "../src/components/ProductGrid";
 import { getCategoryLabel, getText } from "../src/utils/product";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta, toMetaDescription } from "../src/i18n/seo";
+import { SITE } from "../src/config/site";
+import { buildCollectionSchema } from "../src/utils/structuredData";
 import { PluginSlot } from "../src/plugins";
 
 const categoryHref = (slug) => (slug === "all" ? "/shop" : `/category/${encodeURIComponent(slug)}`);
@@ -17,14 +20,30 @@ export default function CategoryPage() {
   const category = Array.isArray(data)
     ? data.find((c) => c.slug === id || c._id === id || String(c.id) === id)
     : null;
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const description = category ? getText(category.description) || getText(category.subtitle) : "";
+  const categoryLabel = category ? getCategoryLabel(category) : "";
+  const metaDesc = category ? toMetaDescription(description || t("categoryPage.metaDescription", { name: categoryLabel })) : "";
+  const jsonLd = useMemo(
+    () => (category
+      ? buildCollectionSchema({
+          base: SITE.url || (typeof window !== "undefined" ? window.location.origin : ""),
+          title: categoryLabel,
+          description: metaDesc,
+          path: categoryHref(category.slug),
+          homeLabel: t("nav.home"),
+          lang,
+        })
+      : null),
+    [category, categoryLabel, metaDesc, lang, t],
+  );
   usePageMeta({
-    title: category ? getCategoryLabel(category) : loading ? "" : t("categoryPage.notFound"),
-    description: category ? toMetaDescription(description || t("categoryPage.metaDescription", { name: getCategoryLabel(category) })) : "",
+    title: category ? categoryLabel : loading ? "" : t("categoryPage.notFound"),
+    description: metaDesc,
     // One address per category (/category/:id also opens with its number or database id)
     path: category ? categoryHref(category.slug) : "",
     noindex: !loading && !error && !category,
+    jsonLd,
   });
 
   if (loading) {

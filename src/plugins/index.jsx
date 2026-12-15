@@ -1,5 +1,6 @@
-import React, { Component } from 'react';
+import React, { Component, useEffect, useState } from 'react';
 import { useSiteSettings } from '../settings/SiteSettingsContext';
+import { getRuntimeSlotEntries, subscribeRuntimeSlots } from './runtimeSdk';
 
 // Frontend plugins: every folder in src/plugins/ with an index.jsx that default-exports
 //   {
@@ -79,16 +80,30 @@ class PluginBoundary extends Component {
 
 export function PluginSlot({ name, ...props }) {
   const { settings } = useSiteSettings();
+  const [, setTick] = useState(0);
+  useEffect(() => subscribeRuntimeSlots(() => setTick((n) => n + 1)), []);
+
   const active = FRONTEND_PLUGINS.filter((plugin) => plugin.slots?.[name] && isPluginEnabled(plugin, settings.plugins));
-  if (!active.length) return null;
-  return active.map((plugin) => {
-    const SlotComponent = plugin.slots[name];
-    return (
-      <PluginBoundary key={plugin.name} name={plugin.name}>
-        <SlotComponent {...props} config={pluginConfig(plugin, settings.plugins?.[plugin.name])} />
-      </PluginBoundary>
-    );
-  });
+  const runtimeEntries = getRuntimeSlotEntries(name);
+  if (!active.length && !runtimeEntries.length) return null;
+
+  return (
+    <>
+      {active.map((plugin) => {
+        const SlotComponent = plugin.slots[name];
+        return (
+          <PluginBoundary key={plugin.name} name={plugin.name}>
+            <SlotComponent {...props} config={pluginConfig(plugin, settings.plugins?.[plugin.name])} />
+          </PluginBoundary>
+        );
+      })}
+      {runtimeEntries.map(({ id, Component: RuntimeComp }) => (
+        <PluginBoundary key={`rt:${id}`} name={`runtime:${id}`}>
+          <RuntimeComp {...props} />
+        </PluginBoundary>
+      ))}
+    </>
+  );
 }
 
 // A plugin page in the store: shown only while the plugin is on

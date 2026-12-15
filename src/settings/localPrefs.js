@@ -64,5 +64,26 @@ export function applyLocalExtPrefs(merged, rawServerPayload) {
     }
   }
 
+  if (local.seo && merged.seo) {
+    if (rawServerPayload?.seo?.googleSiteVerification === undefined && typeof local.seo.googleSiteVerification === 'string') {
+      merged.seo.googleSiteVerification = local.seo.googleSiteVerification;
+    }
+  }
+
+  if (local.sitemap && merged.sitemap && rawServerPayload?.sitemap === undefined) {
+    merged.sitemap = { ...merged.sitemap, ...local.sitemap };
+  }
+
+  if (local.visualEditor && merged.visualEditor && rawServerPayload?.visualEditor === undefined) {
+    merged.visualEditor = {
+      ...merged.visualEditor,
+      ...local.visualEditor,
+      overrides: local.visualEditor.overrides && typeof local.visualEditor.overrides === 'object' ? { ...local.visualEditor.overrides } : {},
+      blocks: Array.isArray(local.visualEditor.blocks) ? [...local.visualEditor.blocks] : [],
+      scripts: Array.isArray(local.visualEditor.scripts) ? [...local.visualEditor.scripts] : [],
+      customCss: typeof local.visualEditor.customCss === 'string' ? local.visualEditor.customCss : '',
+    };
+  }
+
   return merged;
 }

@@ -34,6 +34,7 @@ const SHOP_LINKS = [
   { to: '/shop?sort=newest', label: 'footer.newArrivals' },
   { to: '/shop?sort=popular', label: 'footer.bestSelling' },
   { to: '/shop?sort=rating', label: 'footer.topRated' },
+  { to: '/sitemap', label: 'footer.sitemap', fallback: 'All Categories & Sitemap' },
 ];
 
 const CARE_LINKS = [
@@ -171,7 +172,10 @@ export default function Footer() {
       <ul className="space-y-2.5 text-[13px] text-slate-300">
         {links.map((link) => (
           <li key={link.text || link.label}>
-            <FooterLink link={{ ...link, text: link.text || t(link.label) }} className="transition-colors hover:text-white" />
+            <FooterLink
+              link={{ ...link, text: link.text || t(link.label, link.fallback ? { defaultValue: link.fallback } : undefined) }}
+              className="transition-colors hover:text-white"
+            />
           </li>
         ))}
       </ul>
@@ -308,6 +312,9 @@ export default function Footer() {
                 {t(link.label)}
               </Link>
             ))}
+            <Link to="/sitemap" className="text-slate-400 transition-colors hover:text-white">
+              {t('footer.sitemapShort', { defaultValue: 'Sitemap' })}
+            </Link>
             {adsense && (
               <button type="button" onClick={() => openCookieSettings(settings)} className="text-slate-400 transition-colors hover:text-white">
                 {t('footer.cookieSettings')}

@@ -120,6 +120,7 @@ function DefaultBanner({ onShopNow, style }) {
         height={HERO_IMAGE.height}
         alt={copy.imageAlt}
         loading="eager"
+        fetchpriority="high"
         decoding="async"
         className="block h-full w-full object-cover object-[80%_center] transition-transform duration-700 ease-out group-hover:scale-[1.02] sm:object-[66%_center] lg:object-center"
       />

@@ -48,17 +48,21 @@ import { usePageMeta, toMetaDescription } from "../src/i18n/seo";
 import { currentLocale } from "../src/i18n";
 import { formatNumber } from "../src/utils/format";
 import { WhatsAppIcon, FacebookIcon } from "../src/components/BrandIcons";
-import { OFFERS } from "../src/config/offers";
+import RecentlyViewed from "../src/components/RecentlyViewed";
+import { OFFERS, shippingFeeFor } from "../src/config/offers";
+import { SITE } from "../src/config/site";
+import { buildProductSchema } from "../src/utils/structuredData";
+import { recordRecentlyViewed } from "../src/utils/recentlyViewed";
 
 // "49 €" in the visitor's currency: orders over it ship free
 const freeShippingAmount = () => formatPrice(OFFERS.freeShippingFrom, { whole: true });
 
 const STORE_NAME = "trend-gr";
 const LOW_STOCK = 5;
-// Delivery promise (days), from Admin > Appearance > Products (default 7–21)
+// Delivery promise (days), from Admin > Appearance > Products (default 2–4)
 function useDeliveryDays() {
   const { product } = useSiteSettings().settings;
-  return [product.deliveryMin ?? 7, product.deliveryMax ?? 21];
+  return [product.deliveryMin ?? 2, product.deliveryMax ?? 4];
 }
 
 const formatDay = (date) => new Intl.DateTimeFormat(currentLocale(), { weekday: "short", month: "short", day: "numeric" }).format(date);
@@ -137,30 +141,72 @@ function useProductCategory(product) {
 
 function ProductDetails({ product }) {
   const { t, lang } = useLanguage();
-  const opts = useSiteSettings().settings.product;
+  const { settings } = useSiteSettings();
+  const opts = settings.product;
   const view = getProductView(product);
   const { title, discount, brand } = view;
   const images = useMemo(() => getProductImages(product), [product]);
-  const { specs, paragraphs } = useMemo(() => splitDescription(getText(product.description, lang)), [product.description, lang]);
+  const fullDesc = useMemo(() => getText(product.description, lang), [product.description, lang]);
+  const { specs, paragraphs } = useMemo(() => splitDescription(fullDesc), [fullDesc]);
   const category = useProductCategory(product);
   const rewardPoints = toNumber(product.reward_points);
   const wishlist = useWishlist();
   const saved = wishlist.has(product.id);
-  // One quantity for "Add to cart" (under the stock line) and "Buy now" (in the buy box)
   const [quantity, setQuantity] = useState(1);
+  const [showStickyBuy, setShowStickyBuy] = useState(false);
+  const primaryCtaRef = useRef(null);
+  const { addItem } = useCart();
 
-  // Title and description for the browser tab and search engines, in the visitor's
-  // language: the product's own SEO texts when the admin filled them in for this language
-  // (another language's would put e.g. Arabic words into a German tab and search result),
-  // otherwise the name shown on the page
+  // Persist product visit for "Recently viewed" rails
+  useEffect(() => {
+    recordRecentlyViewed(product);
+  }, [product]);
+
+  // Show compact mobile sticky buy bar only once the main Add to Cart scrolls out of view
+  useEffect(() => {
+    const el = primaryCtaRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => setShowStickyBuy(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+      { threshold: 0 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Shift floating WhatsApp FAB clear of the mobile sticky buy bar
+  useEffect(() => {
+    if (typeof document === "undefined") return undefined;
+    document.documentElement.classList.toggle("has-sticky-buy", showStickyBuy);
+    return () => document.documentElement.classList.remove("has-sticky-buy");
+  }, [showStickyBuy]);
+
   const ownSeo = (value) => (typeof value === "string" ? value : value?.[lang]) || "";
+  const productJsonLd = useMemo(
+    () => buildProductSchema({
+      base: SITE.url || (typeof window !== "undefined" ? window.location.origin : ""),
+      siteName: settings.branding?.siteName || SITE.name,
+      product,
+      view,
+      description: ownSeo(product.seo?.description) || fullDesc,
+      images,
+      trail: category.trail,
+      homeLabel: t("nav.home"),
+      currency: SITE.currency,
+      shippingFee: shippingFeeFor(view.price),
+      deliveryMin: opts?.deliveryMin ?? 2,
+      deliveryMax: opts?.deliveryMax ?? 4,
+    }),
+    [settings.branding?.siteName, product, view, fullDesc, images, category.trail, t, opts?.deliveryMin, opts?.deliveryMax], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
   usePageMeta({
     title: ownSeo(product.seo?.title) || title,
-    description: toMetaDescription(ownSeo(product.seo?.description) || getText(product.description, lang)),
+    description: toMetaDescription(ownSeo(product.seo?.description) || fullDesc),
     image: view.image ? new URL(view.image, window.location.origin).href : "",
-    // The address with the product's own slug, whatever link it was opened with
     path: view.url,
     type: "product",
+    jsonLd: productJsonLd,
   });
 
   // Jewelry descriptions are mostly "Key: value" lines: show the main ones as highlights
@@ -231,7 +277,14 @@ function ProductDetails({ product }) {
           </div>
 
           <div className="min-w-0 md:col-start-2">
-            <ProductHeadline product={product} view={view} rewardPoints={rewardPoints} quantity={quantity} setQuantity={setQuantity} />
+            <ProductHeadline
+              product={product}
+              view={view}
+              rewardPoints={rewardPoints}
+              quantity={quantity}
+              setQuantity={setQuantity}
+              primaryCtaRef={primaryCtaRef}
+            />
           </div>
 
           <div className="min-w-0 md:col-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:sticky xl:top-24">
@@ -246,7 +299,32 @@ function ProductDetails({ product }) {
         <ProductDetailsTabs paragraphs={showDescriptionTab ? paragraphs : []} details={details} />
         <PluginSlot name="product.bottom" product={product} />
         {opts.pageShowRelated && <RelatedProducts product={product} categorySlug={category.slug} />}
+        <RecentlyViewed excludeId={product.id} />
       </div>
+
+      {/* Compact mobile sticky bottom buy bar (appears only after primary CTA scrolls away) */}
+      {showStickyBuy && (
+        <div
+          data-print-hide
+          className="fixed inset-x-0 bottom-[3.75rem] z-[42] border-t border-slate-200/90 bg-white/96 px-3 py-1.5 shadow-[0_-6px_20px_rgb(22_17_36/0.08)] backdrop-blur-md sm:bottom-0 md:hidden"
+        >
+          <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-[11px] font-bold text-slate-600"><bdi>{title}</bdi></p>
+              <p className="text-sm font-extrabold text-primary-600 tabular-nums">{formatPrice(view.price * quantity)}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => addItem(product, quantity)}
+              disabled={!view.inStock}
+              className="btn-primary shrink-0 rounded-xl px-3.5 py-2 text-xs"
+            >
+              <ShoppingBag size={14} aria-hidden="true" />
+              <span>{view.inStock ? t("product.addToCart") : t("product.outOfStock")}</span>
+            </button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
@@ -296,7 +374,7 @@ function StockStatus({ view }) {
 
 // Brand, title, rating, price and stock, then quantity and "Add to cart" right under the
 // stock line
-function ProductHeadline({ product, view, rewardPoints, quantity, setQuantity }) {
+function ProductHeadline({ product, view, rewardPoints, quantity, setQuantity, primaryCtaRef }) {
   const { title, price, oldPrice, discount, rating, reviews, sold, brand, inStock } = view;
   const { t } = useLanguage();
   const { settings } = useSiteSettings();
@@ -305,25 +383,25 @@ function ProductHeadline({ product, view, rewardPoints, quantity, setQuantity })
   const deliveryDays = useDeliveryDays();
   const { addItem } = useCart();
   const maxQuantity = Math.max(1, view.maxQuantity);
+  const metaLabels = [
+    brand,
+    product.best_seller ? t("productPage.bestSeller") : null,
+    product.flash_sale ? t("productPage.flashDeal") : null,
+    product.featured ? t("productPage.featured") : null,
+  ].filter(Boolean);
 
   return (
     <div className="min-w-0">
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        {brand && (
-          <span className="rounded-full bg-primary-50 px-3 py-1.5 text-xs font-bold text-primary-700">{brand}</span>
-        )}
-        {product.featured && (
-          <span className="rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700">{t("productPage.featured")}</span>
-        )}
-        {product.best_seller && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-orange-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm">
-            <TrendingUp size={13} aria-hidden="true" /> {t("productPage.bestSeller")}
-          </span>
-        )}
-        {product.flash_sale && (
-          <span className="rounded-full bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-600">{t("productPage.flashDeal")}</span>
-        )}
-      </div>
+      {metaLabels.length > 0 && (
+        <p className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-bold uppercase tracking-[0.12em] text-primary-700">
+          {metaLabels.map((label, idx) => (
+            <Fragment key={label}>
+              {idx > 0 && <span aria-hidden="true" className="text-slate-300">·</span>}
+              <span>{label}</span>
+            </Fragment>
+          ))}
+        </p>
+      )}
 
       <h1 className="text-2xl font-black leading-tight text-secondary sm:text-3xl"><bdi>{title}</bdi></h1>
 
@@ -404,7 +482,13 @@ function ProductHeadline({ product, view, rewardPoints, quantity, setQuantity })
               <Plus size={16} aria-hidden="true" />
             </button>
           </div>
-          <button type="button" onClick={() => addItem(product, quantity)} disabled={!inStock} className="btn-primary min-w-0 flex-1 rounded-2xl py-3.5 text-base">
+          <button
+            ref={primaryCtaRef}
+            type="button"
+            onClick={() => addItem(product, quantity)}
+            disabled={!inStock}
+            className="btn-primary min-w-0 flex-1 rounded-2xl py-3.5 text-base"
+          >
             <ShoppingBag size={19} aria-hidden="true" /> {inStock ? t("product.addToCart") : t("product.outOfStock")}
           </button>
         </div>
@@ -588,50 +672,51 @@ function ShareRow({ title }) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 bg-slate-50 px-4 py-3">
-      <span className="me-auto text-xs font-bold text-slate-500">{t("productPage.share")}</span>
-      <a
-        href={whatsapp}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0f7b56] px-3 text-xs font-bold text-white hover:bg-[#0b6647]"
-      >
-        <WhatsAppIcon /> WhatsApp
-      </a>
-      <a
-        href={facebook}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={(e) => {
-          // A small window like Facebook's own share button; a new tab where pop-ups are blocked
-          const popup = window.open(facebook, "fb-share", "width=600,height=520");
-          if (popup) { e.preventDefault(); popup.opener = null; }
-        }}
-        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#166fe5] px-3 text-xs font-bold text-white hover:bg-[#0f5ec7]"
-        aria-label={t("productPage.shareFacebook")}
-      >
-        <FacebookIcon /> Facebook
-      </a>
-      <button
-        type="button"
-        onClick={copy}
-        className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 hover:text-primary-600"
-        aria-label={copied ? t("productPage.linkCopied") : t("productPage.copyLink")}
-        title={copied ? t("productPage.linkCopied") : t("productPage.copyLink")}
-      >
-        {copied ? <Check size={16} className="text-emerald-600" aria-hidden="true" /> : <Link2 size={16} aria-hidden="true" />}
-      </button>
-      {canShare && (
+    <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-100 bg-slate-50 px-3.5 py-2.5">
+      <span className="text-[11px] font-bold text-slate-500">{t("productPage.share")}</span>
+      <div className="flex items-center gap-1.5">
+        <a
+          href={whatsapp}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-8 items-center gap-1 rounded-full bg-[#0f7b56] px-2.5 text-[11px] font-bold text-white hover:bg-[#0b6647]"
+        >
+          <WhatsAppIcon /> WhatsApp
+        </a>
+        <a
+          href={facebook}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => {
+            const popup = window.open(facebook, "fb-share", "width=600,height=520");
+            if (popup) { e.preventDefault(); popup.opener = null; }
+          }}
+          className="inline-flex h-8 items-center gap-1 rounded-full bg-[#166fe5] px-2.5 text-[11px] font-bold text-white hover:bg-[#0f5ec7]"
+          aria-label={t("productPage.shareFacebook")}
+        >
+          <FacebookIcon /> Facebook
+        </a>
         <button
           type="button"
-          onClick={() => navigator.share({ title, url }).catch(() => {})}
-          className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 hover:text-primary-600"
-          aria-label={t("productPage.share")}
-          title={t("productPage.share")}
+          onClick={copy}
+          className="grid h-8 w-8 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 hover:text-primary-600"
+          aria-label={copied ? t("productPage.linkCopied") : t("productPage.copyLink")}
+          title={copied ? t("productPage.linkCopied") : t("productPage.copyLink")}
         >
-          <Share2 size={16} aria-hidden="true" />
+          {copied ? <Check size={14} className="text-emerald-600" aria-hidden="true" /> : <Link2 size={14} aria-hidden="true" />}
         </button>
-      )}
+        {canShare && (
+          <button
+            type="button"
+            onClick={() => navigator.share({ title, url }).catch(() => {})}
+            className="grid h-8 w-8 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 hover:text-primary-600"
+            aria-label={t("productPage.share")}
+            title={t("productPage.share")}
+          >
+            <Share2 size={14} aria-hidden="true" />
+          </button>
+        )}
+      </div>
       <span className="sr-only" aria-live="polite">{copied ? t("productPage.linkCopiedSr") : ""}</span>
     </div>
   );
@@ -771,7 +856,7 @@ function RelatedProducts({ product, categorySlug }) {
           {t("productPage.viewAll")}
         </Link>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {loading
           ? Array.from({ length: 4 }, (_, i) => <ProductCardSkeleton key={i} />)
           : items.map((item) => <ProductCard key={item.id} product={item} />)}

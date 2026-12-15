@@ -27,7 +27,22 @@ export { default as Modal } from '../components/Modal';
 // Dashboard building blocks (for adminPage)
 export { PageHeader, Panel, Field, Toggle, EmptyState, ErrorState, SearchBox } from '../components/admin/AdminUI';
 export { default as ImageField, uploadImage } from '../components/admin/ImageField';
-export { PluginSlot } from './index';
+export { PluginSlot, SLOTS } from './index';
+export {
+  registerRuntimeSlot,
+  unregisterRuntimeSlot,
+  pluginEvents,
+  mountReact,
+  unmountAllReact,
+  loadJQuery,
+} from './runtimeSdk';
+
+export function usePluginEvent(eventName, handler) {
+  useEffect(() => {
+    if (!eventName || typeof handler !== 'function') return undefined;
+    return pluginEvents.on(eventName, handler);
+  }, [eventName, handler]);
+}
 
 const NAME = /^[a-z0-9][a-z0-9-]{0,48}$/;
 const FIELD_TYPES = ['text', 'textarea', 'url', 'color', 'number', 'boolean', 'select', 'image', 'localized', 'list', 'date', 'email'];

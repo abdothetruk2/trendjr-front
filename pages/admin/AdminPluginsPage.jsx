@@ -10,6 +10,12 @@ import { useSiteSettings } from "../../src/settings/SiteSettingsContext";
 import ImageField from "../../src/components/admin/ImageField";
 import { LANGUAGES } from "../../src/i18n/languages";
 import { TranslateAllButton } from "../../src/components/admin/TranslateAll";
+import {
+  generateBackendPluginCode,
+  generateFrontendPluginCode,
+  generateRuntimePluginSnippet,
+  sanitizePluginSlug,
+} from "../../src/utils/pluginScaffold";
 
 // Backend (Node.js) and frontend (React) plugins with the same name are one plugin.
 function mergePlugins(backend, saved) {
@@ -245,65 +251,154 @@ function SettingInput({ field, value, onChange }) {
 
 function DeveloperGuide({ events, hooks }) {
   const { t } = useLanguage("admin");
-  const [open, setOpen] = useState(false);
+  const toast = useToast();
+  const [open, setOpen] = useState(true);
+  const [codeTab, setCodeTab] = useState("react"); // 'react' | 'node' | 'runtime'
+  const [spec, setSpec] = useState({
+    name: "vip-promo-widget",
+    title: "VIP Promo Widget",
+    description: "Custom Trend Gr plugin with live slot, route, and API support",
+    slot: "home.afterHero",
+    hasRoute: true,
+    hasAdminPage: true,
+    hasBackendApi: true,
+  });
+
+  const slug = sanitizePluginSlug(spec.name);
+  const generated = useMemo(() => {
+    if (codeTab === "node") return generateBackendPluginCode({ ...spec, name: slug });
+    if (codeTab === "runtime") return generateRuntimePluginSnippet({ ...spec, name: slug });
+    return generateFrontendPluginCode({ ...spec, name: slug });
+  }, [codeTab, spec, slug]);
+
+  const fileHint = codeTab === "node"
+    ? `backend/plugins/${slug}.js`
+    : codeTab === "runtime"
+      ? `Paste in Admin > Visual Editor > Live Scripts (zero rebuild!)`
+      : `src/plugins/${slug}/index.jsx`;
+
+  const downloadSnippet = () => {
+    const ext = codeTab === "react" ? "jsx" : "js";
+    const blob = new Blob([generated], { type: "text/javascript;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${slug}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <Panel
-      title={t("plugins.devTitle")}
-      description={t("plugins.devText")}
-      actions={<button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="btn-outline btn-sm"><Code2 className="h-4 w-4" aria-hidden="true" /> {open ? t("plugins.hide") : t("plugins.show")}</button>}
+      title="Trend Gr Developer Kit & Plugin Code Generator"
+      description="Build full React plugins, Node.js backend plugins, or zero-rebuild runtime window.TrendGr slot widgets in seconds."
+      actions={(
+        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="btn-outline btn-sm">
+          <Code2 className="h-4 w-4" aria-hidden="true" /> {open ? t("plugins.hide") : t("plugins.show")}
+        </button>
+      )}
       bodyClassName={open ? "space-y-5 p-5 text-sm" : "hidden"}
     >
       {open && (
         <>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <p className="mb-2 font-extrabold text-secondary">Node.js · Trend-jr-back/plugins/my-plugin.js</p>
-              <pre className="overflow-auto rounded-xl bg-secondary-950 p-3 text-[11px] leading-relaxed text-slate-100" dir="ltr">{`// npm run plugin:new -- my-plugin --single
-module.exports = {
-  name: "my-plugin",
-  title: "My plugin",
-  settings: [{ key: "max", label: "Max total", type: "number", default: 500 }],
-  register(api) {
-    api.router.get("/hello", (req, res) => res.json({ hi: 1 }));
-    api.hook("order:beforeCreate", (order) => {
-      if (order.total > api.settings.max)
-        throw api.error(400, "Please call us for big orders");
-    });
-    api.on("order:created", ({ order }) => api.store.set("last", order._id));
-    api.schedule("1h", () => api.log("every hour"));
-    const Visit = api.model("Visit", { path: String });
-  },
-};`}</pre>
+          {/* Interactive Plugin Scaffold Builder */}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-4">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <Field label="Plugin Slug">
+                <input
+                  value={spec.name}
+                  onChange={(e) => setSpec((s) => ({ ...s, name: e.target.value }))}
+                  className="input font-mono text-xs"
+                  dir="ltr"
+                  placeholder="my-trendgr-plugin"
+                />
+              </Field>
+              <Field label="Display Title">
+                <input
+                  value={spec.title}
+                  onChange={(e) => setSpec((s) => ({ ...s, title: e.target.value }))}
+                  className="input text-xs"
+                />
+              </Field>
+              <Field label="Target Storefront Slot">
+                <select
+                  value={spec.slot}
+                  onChange={(e) => setSpec((s) => ({ ...s, slot: e.target.value }))}
+                  className="input text-xs font-mono"
+                >
+                  {Object.keys(SLOTS).map((slotKey) => (
+                    <option key={slotKey} value={slotKey}>{slotKey}</option>
+                  ))}
+                </select>
+              </Field>
             </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+                {[
+                  { id: "react", label: "React Plugin (index.jsx)" },
+                  { id: "node", label: "Node.js Backend Plugin" },
+                  { id: "runtime", label: "Zero-Rebuild Runtime (window.TrendGr)" },
+                ].map((tabItem) => (
+                  <button
+                    key={tabItem.id}
+                    type="button"
+                    onClick={() => setCodeTab(tabItem.id)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                      codeTab === tabItem.id ? "bg-primary-600 text-white" : "text-slate-600 hover:bg-slate-100"
+                    }`}
+                  >
+                    {tabItem.label}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => { navigator.clipboard?.writeText(generated); toast.success("Plugin code copied!"); }}
+                  className="btn-outline btn-sm"
+                >
+                  Copy Code
+                </button>
+                <button type="button" onClick={downloadSnippet} className="btn-primary btn-sm">
+                  Download File
+                </button>
+              </div>
+            </div>
+
             <div>
-              <p className="mb-2 font-extrabold text-secondary">React · src/plugins/my-plugin/index.jsx</p>
-              <pre className="overflow-auto rounded-xl bg-secondary-950 p-3 text-[11px] leading-relaxed text-slate-100" dir="ltr">{`// npm run plugin:new -- my-plugin
-import { definePlugin, usePluginApi, useCart } from "../sdk";
-
-function Banner({ config }) {
-  const { subtotal } = useCart();
-  return <div className="container-page">{config.message}</div>;
-}
-function Page() {
-  const pluginApi = usePluginApi("my-plugin");
-  // await pluginApi.get("/hello"), pluginApi.admin.post("/x")
-  return <main className="container-page">My page</main>;
-}
-
-export default definePlugin({
-  name: "my-plugin",
-  slots: { "home.afterHero": Banner },
-  routes: [{ path: "/my-page", element: Page }],
-  adminPage: () => <div>Admin page</div>,
-  adminMenu: { label: "My plugin" },
-});`}</pre>
+              <p className="mb-1.5 font-mono text-[11px] font-bold text-slate-500" dir="ltr">{fileHint}</p>
+              <pre className="max-h-80 overflow-auto rounded-xl bg-secondary-950 p-3.5 text-[11px] leading-relaxed text-emerald-300" dir="ltr">
+                {generated}
+              </pre>
             </div>
           </div>
+
+          {/* Runtime window.TrendGr Global SDK Reference */}
+          <div className="rounded-xl border border-primary-200/70 bg-primary-50/40 p-4">
+            <p className="font-extrabold text-secondary">Global Runtime SDK: <code className="font-mono text-primary-700">window.TrendGr</code></p>
+            <p className="mt-1 text-xs text-slate-600">
+              Available on every storefront page for live scripts and third-party coders:
+              {" "}<code>TrendGr.mountReact(selector, Component, opts)</code>,
+              {" "}<code>TrendGr.registerSlot(slotName, id, Component)</code>,
+              {" "}<code>TrendGr.loadJQuery()</code>,
+              {" "}<code>TrendGr.events.on/emit</code>,
+              {" "}<code>TrendGr.api</code>, and <code>TrendGr.formatPrice</code>.
+            </p>
+          </div>
+
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <p className="mb-2 font-extrabold text-secondary">{t("plugins.slots")}</p>
               <ul className="space-y-1 text-xs">
-                {Object.entries(SLOTS).map(([slot, text]) => <li key={slot}><code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono">{slot}</code> <span className="text-slate-500">{text}</span></li>)}
+                {Object.entries(SLOTS).map(([slot, text]) => (
+                  <li key={slot}>
+                    <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono">{slot}</code>{" "}
+                    <span className="text-slate-500">{text}</span>
+                  </li>
+                ))}
               </ul>
             </div>
             <div>
