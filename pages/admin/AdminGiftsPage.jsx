@@ -3,9 +3,13 @@ import { Gift, Loader2, Plus, Save, Trash2, Undo2, CheckCircle2, ExternalLink } 
 import api, { getErrorMessage } from "../../src/services/api";
 import { useToast } from "../../src/context/ToastContext";
 import { PageHeader, Panel, Toggle, ErrorState } from "../../src/components/admin/AdminUI";
+import { Segmented } from "../../src/components/admin/SettingsForm";
 import { formatPrice, getImageUrl, getText, isStockTracked, isVideoPath } from "../../src/utils/product";
 import { formatDateTime } from "../../src/utils/format";
 import { OFFERS } from "../../src/config/offers";
+import { saveLocalExtPrefs, readLocalExtPrefs } from "../../src/settings/localPrefs";
+import { useSiteSettings } from "../../src/settings/SiteSettingsContext";
+import { GIFT_PLACEMENTS } from "../../src/utils/giftPlacement";
 import useLanguage from "../../src/i18n/useLanguage";
 
 // Admin > Free gifts: the store products a customer gets for free at checkout once the order
@@ -21,12 +25,19 @@ const photoOf = (product) => {
 const isSoldOut = (product) => isStockTracked(product) && Number(product.stock) <= 0;
 
 // Amounts stay text while typed; compared and saved as numbers
-const normalize = (gifts) => ({
-  enabled: gifts?.enabled !== false,
-  items: (gifts?.items || []).map((item) => ({ product: Number(item.product), minOrder: String(item.minOrder ?? "") })),
-});
+const normalize = (gifts) => {
+  const localPlacement = readLocalExtPrefs()?.gifts?.placement;
+  const rawPlacement = gifts?.placement ?? localPlacement ?? "checkout";
+  const placement = GIFT_PLACEMENTS.includes(rawPlacement) ? rawPlacement : "checkout";
+  return {
+    enabled: gifts?.enabled !== false,
+    placement,
+    items: (gifts?.items || []).map((item) => ({ product: Number(item.product), minOrder: String(item.minOrder ?? "") })),
+  };
+};
 const asSaved = (draft) => ({
   enabled: draft.enabled,
+  placement: draft.placement || "checkout",
   items: draft.items.map((item) => ({ product: item.product, minOrder: Number(item.minOrder) })),
 });
 const amountOk = (value) => String(value).trim() !== "" && Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= 100000;
@@ -34,6 +45,7 @@ const amountOk = (value) => String(value).trim() !== "" && Number.isFinite(Numbe
 export default function AdminGiftsPage() {
   const { t } = useLanguage("admin");
   const toast = useToast();
+  const site = useSiteSettings();
   const [saved, setSaved] = useState(null);
   const [draft, setDraft] = useState(null);
   const [loadError, setLoadError] = useState("");
@@ -100,10 +112,13 @@ export default function AdminGiftsPage() {
     if (invalid) { toast.error(t("gifts.badAmount")); return; }
     setSaving(true);
     try {
-      const res = await api.put("/api/admin/settings", { gifts: asSaved(draft) });
-      const gifts = normalize(res.data?.gifts);
+      const payload = asSaved(draft);
+      saveLocalExtPrefs({ gifts: { placement: payload.placement } });
+      const res = await api.put("/api/admin/settings", { gifts: payload });
+      const gifts = normalize(res.data?.gifts ? { ...res.data.gifts, placement: res.data.gifts.placement ?? payload.placement } : payload);
       setSaved(gifts);
       setDraft(gifts);
+      await site.refresh();
       toast.success(t("gifts.saved"));
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -131,13 +146,27 @@ export default function AdminGiftsPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="space-y-6">
-          <Panel bodyClassName="p-5">
+          <Panel bodyClassName="space-y-5 p-5">
             <Toggle
               checked={draft.enabled}
               onChange={(enabled) => setDraft((d) => ({ ...d, enabled }))}
               label={t("gifts.enabled")}
               description={t("gifts.enabledHint")}
             />
+            {draft.enabled && (
+              <div className="border-t border-slate-100 pt-4">
+                <Segmented
+                  label={t("gifts.placementLabel", { defaultValue: "Gift button placement" })}
+                  hint={t("gifts.placementHint", { defaultValue: "Choose whether customers pick and claim their free gift during checkout or on the order confirmation page right after checkout." })}
+                  value={draft.placement}
+                  onChange={(placement) => setDraft((d) => ({ ...d, placement }))}
+                  options={[
+                    { value: "checkout", label: t("gifts.placementCheckout", { defaultValue: "In checkout" }) },
+                    { value: "after_checkout", label: t("gifts.placementAfter", { defaultValue: "After checkout" }) },
+                  ]}
+                />
+              </div>
+            )}
           </Panel>
 
           <Panel title={t("gifts.listTitle")} description={t("gifts.listHint", { max: MAX_GIFTS })} bodyClassName="space-y-4 p-5">

@@ -174,7 +174,7 @@ function SectionsEditor({ label, hint, value, onChange, section }) {
   );
 }
 
-function MultiChips({ label, hint, value, options, onChange }) {
+function MultiChips({ label, hint, value, options, onChange, labelOf = langName }) {
   const list = value || [];
   return (
     <div>
@@ -188,9 +188,9 @@ function MultiChips({ label, hint, value, options, onChange }) {
               type="button"
               aria-pressed={on}
               onClick={() => onChange(on ? list.filter((x) => x !== option) : options.filter((o) => o === option || list.includes(o)))}
-              className={`rounded-full border px-3 py-1.5 text-xs font-bold ${on ? 'border-primary-300 bg-primary-50 text-primary-700' : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300'}`}
+              className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${on ? 'border-primary-300 bg-primary-50 text-primary-700' : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300'}`}
             >
-              {langName(option)}
+              {labelOf(option)}
             </button>
           );
         })}
@@ -272,8 +272,15 @@ export function SettingControl({ section, name, spec, value, onChange, lang }) {
           />
         </Field>
       );
-    case 'multi':
-      return <div className="sm:col-span-2"><MultiChips label={label} hint={hint} value={value} options={spec.options} onChange={onChange} /></div>;
+    case 'multi': {
+      const chipLabel = (o) => {
+        if (section === 'home' && name === 'autoSlideSections') {
+          return t(`builder.home.sectionNames.${o}`, { defaultValue: o });
+        }
+        return optionLabel(o);
+      };
+      return <div className="sm:col-span-2"><MultiChips label={label} hint={hint} value={value} options={spec.options} onChange={onChange} labelOf={chipLabel} /></div>;
+    }
     default: {
       const type = spec.type === 'email' ? 'email' : spec.type === 'url' ? 'url' : 'text';
       return (

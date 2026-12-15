@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Flame, Star, Heart, ChevronRight, RotateCw, BadgePercent } from 'lucide-react';
+import { Flame, Star, Heart, ChevronLeft, ChevronRight, RotateCw, BadgePercent } from 'lucide-react';
 import ProductImage from './ProductImage';
 import useApi from '../hooks/useApi';
 import { useWishlist } from '../context/WishlistContext';
+import { useSiteSettings } from '../settings/SiteSettingsContext';
 import { formatPrice, getProductView, toNumber } from '../utils/product';
+import { computeNextScrollLeft } from '../utils/sliderConfig';
 import useLanguage from '../i18n/useLanguage';
 import { formatNumber } from '../utils/format';
 
@@ -13,8 +15,12 @@ const TOP_DEALS_PATH = `/api/products?discounted=true&sort=discount&page=1&limit
 
 // Flash-sale products (GET /api/products/flash, loaded by the page). When there
 // are none, the section shows the real biggest discounts instead ("Top deals").
-export default function FlashDeals({ products = [], loading = false, error = '', onRetry }) {
+export default function FlashDeals({ products = [], loading = false, error = '', onRetry, autoSlide = false, intervalMs = 4000 }) {
   const { t } = useLanguage();
+  const { settings } = useSiteSettings();
+  const scroller = useRef(null);
+  const hovering = useRef(false);
+  const pausedUntil = useRef(0);
   const flash = (Array.isArray(products) ? products : []).slice(0, MAX_DEALS);
   const useFallback = !loading && !error && flash.length === 0;
   const top = useApi(useFallback ? TOP_DEALS_PATH : null, { live: true });
@@ -26,6 +32,40 @@ export default function FlashDeals({ products = [], loading = false, error = '',
   const failed = error || (useFallback ? top.error : '');
   const hasDeals = !busy && !failed && deals.length > 0;
   const isFlash = !useFallback;
+
+  useEffect(() => {
+    if (!autoSlide || deals.length < 3 || settings?.theme?.reduceMotion) return undefined;
+    const prefersReduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return undefined;
+
+    const timer = window.setInterval(() => {
+      const el = scroller.current;
+      if (!el || document.hidden || hovering.current || Date.now() < pausedUntil.current) return;
+      const rtl = getComputedStyle(el).direction === 'rtl';
+      const firstCard = el.querySelector('article');
+      const stepWidth = firstCard ? Math.round(firstCard.getBoundingClientRect().width + 14) : 0;
+      const left = computeNextScrollLeft({
+        scrollLeft: el.scrollLeft,
+        clientWidth: el.clientWidth,
+        scrollWidth: el.scrollWidth,
+        stepWidth,
+        isRtl: rtl,
+      });
+      el.scrollTo({ left, behavior: 'smooth' });
+    }, Math.max(2000, intervalMs));
+
+    return () => window.clearInterval(timer);
+  }, [autoSlide, intervalMs, deals.length, settings?.theme?.reduceMotion]);
+
+  const stepDeals = (dir) => {
+    const el = scroller.current;
+    if (!el) return;
+    pausedUntil.current = Date.now() + 5000;
+    const rtl = getComputedStyle(el).direction === 'rtl';
+    const firstCard = el.querySelector('article');
+    const step = firstCard ? firstCard.getBoundingClientRect().width + 12 : el.clientWidth * 0.8;
+    el.scrollBy({ left: dir * (rtl ? -1 : 1) * step, behavior: 'smooth' });
+  };
 
   // Fewer than two deals: no section (one card would leave half the row empty)
   if (!busy && !failed && deals.length === 0) return null;
@@ -67,8 +107,8 @@ export default function FlashDeals({ products = [], loading = false, error = '',
 
         {/* Cards */}
         {busy ? (
-          <div className="grid grid-cols-2 gap-3.5" aria-hidden="true">
-            {Array.from({ length: 6 }, (_, i) => <DealSkeleton key={i} />)}
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4" aria-hidden="true">
+            {Array.from({ length: 4 }, (_, i) => <DealSkeleton key={i} />)}
           </div>
         ) : failed ? (
           <div className="flex flex-wrap items-center gap-3 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert">
@@ -80,10 +120,33 @@ export default function FlashDeals({ products = [], loading = false, error = '',
         ) : deals.length === 0 ? (
           <p className="text-sm text-slate-500">{t('deals.empty')}</p>
         ) : (
-          <div className="grid grid-cols-2 gap-3.5">
-            {deals.map((item) => (
-              <DealCard key={item.id ?? item._id} product={item} />
-            ))}
+          <div
+            className="relative"
+            data-autoslide={autoSlide ? 'on' : 'off'}
+            onMouseEnter={() => { hovering.current = true; }}
+            onMouseLeave={() => { hovering.current = false; }}
+          >
+            <div
+              ref={scroller}
+              onTouchStart={() => { pausedUntil.current = Date.now() + 6000; }}
+              className="no-scrollbar flex touch-pan-x snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-smooth pb-2 sm:gap-4"
+            >
+              {deals.map((item) => (
+                <div key={item.id ?? item._id} className="w-[46.5%] shrink-0 snap-start sm:w-[calc(33.333%-11px)] lg:w-[calc(25%-12px)] [&>*]:h-full">
+                  <DealCard product={item} />
+                </div>
+              ))}
+            </div>
+            {deals.length > 2 && (
+              <div className="mt-2 flex items-center justify-end gap-1.5 sm:hidden">
+                <button type="button" onClick={() => stepDeals(-1)} className="grid h-8 w-8 place-items-center rounded-full border border-slate-200 bg-white text-secondary shadow-sm" aria-label={t('home.previous')}>
+                  <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                </button>
+                <button type="button" onClick={() => stepDeals(1)} className="grid h-8 w-8 place-items-center rounded-full border border-slate-200 bg-white text-secondary shadow-sm" aria-label={t('home.next')}>
+                  <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -100,18 +163,18 @@ function DealCard({ product }) {
   const saved = wishlist.has(id);
 
   return (
-    <article className="group relative rounded-2xl border border-slate-100 hover:border-primary-200 hover:shadow-md bg-white overflow-hidden flex flex-col transition-all">
-      <div className="relative">
+    <article className="group relative rounded-2xl border border-slate-200/75 hover:border-primary-200 hover:shadow-md bg-white overflow-hidden flex flex-col transition-all">
+      <div className="relative bg-[#f6f4f9]">
         <Link to={url} tabIndex={-1} aria-hidden="true">
-          <ProductImage src={image} fallbackSrc={imageFallback} alt={title} fit="cover" sizes="(min-width: 1536px) 700px, (min-width: 640px) 50vw, calc(50vw - 46px)" className="aspect-square" imgClassName={`transition-transform duration-500 group-hover:scale-105 ${view.inStock ? '' : 'opacity-60'}`} />
+          <ProductImage src={image} fallbackSrc={imageFallback} alt={title} fit="cover" sizes="(max-width: 639px) calc(50vw - 24px), (max-width: 1023px) 33vw, 25vw" className="aspect-square" imgClassName={`transition-transform duration-500 group-hover:scale-105 ${view.inStock ? '' : 'opacity-60'}`} />
         </Link>
         {discount > 0 && view.inStock && (
-          <span className="absolute top-2 start-2 inline-flex items-center rounded-full bg-sale px-2 py-0.5 text-[11px] font-extrabold text-white shadow-sm">
+          <span className="absolute top-2 start-2 inline-flex items-center rounded-md bg-sale px-2 py-0.5 text-[11px] font-extrabold tabular-nums text-white shadow-sm">
             <bdi dir="ltr">−{discount}%</bdi>
           </span>
         )}
         {!view.inStock && (
-          <span className="absolute top-2 start-2 rounded-full bg-secondary/90 px-2 py-0.5 text-[11px] font-extrabold text-white">{t('product.soldOut')}</span>
+          <span className="absolute top-2 start-2 rounded-md bg-secondary/90 px-2 py-0.5 text-[11px] font-bold text-white">{t('product.soldOut')}</span>
         )}
         <div className="absolute top-2 end-2 z-10 flex flex-col gap-1.5">
           <button
@@ -126,13 +189,13 @@ function DealCard({ product }) {
         </div>
       </div>
 
-      <div className="p-3 flex-1 flex flex-col justify-between">
+      <div className="p-3 sm:p-3.5 flex-1 flex flex-col justify-between">
         <div>
-          <h3 className="text-start text-xs font-semibold text-slate-800 leading-snug">
-            <Link to={url} className="line-clamp-2 min-h-[2rem] after:absolute after:inset-0 after:content-[''] hover:text-primary-600"><bdi>{title}</bdi></Link>
+          <h3 className="text-start text-xs sm:text-sm font-semibold text-slate-900 leading-snug">
+            <Link to={url} className="line-clamp-2 min-h-[2.25rem] after:absolute after:inset-0 after:content-[''] hover:text-primary-600"><bdi>{title}</bdi></Link>
           </h3>
 
-          <div className="mt-2 flex items-baseline gap-1.5 flex-wrap">
+          <div className="mt-2 flex items-baseline gap-1.5 flex-wrap tabular-nums">
             <span className="text-base font-extrabold text-slate-950">{formatPrice(price)}</span>
             {oldPrice > 0 && <span className="price-old text-[11px]"><span className="sr-only">{t('product.was')} </span>{formatPrice(oldPrice)}</span>}
           </div>

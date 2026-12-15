@@ -18,11 +18,11 @@ export function PriceTag({ value, className = '' }) {
   const sep = formatPrice(1.5).replace(/[^.,]/g, '').slice(-1) || '.';
   const dot = text.lastIndexOf(sep);
   return (
-    <span className={`font-extrabold tracking-tight text-slate-950 ${className}`} dir="ltr">
+    <span className={`font-extrabold tracking-tight tabular-nums text-slate-950 ${className}`} dir="ltr">
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
         {dot === -1 ? text : text.slice(0, dot)}
-        {dot !== -1 && <span className="text-[0.62em] font-bold">{text.slice(dot)}</span>}
+        {dot !== -1 && <span className="text-[0.65em] font-bold">{text.slice(dot)}</span>}
       </span>
     </span>
   );
@@ -46,9 +46,7 @@ export function CardStars({ rating }) {
   );
 }
 
-// How wide a card photo is shown: two columns at every width
-// Phones: two columns between 16 px page margins and a 12 px gap
-const CARD_IMAGE_SIZES = '(max-width: 639px) calc(50vw - 24px), (min-width: 1536px) 700px, 50vw';
+const CARD_IMAGE_SIZES = '(max-width: 639px) calc(50vw - 20px), (max-width: 1023px) 33vw, 25vw';
 
 // The product's second photo, shown over the first while the card is hovered.
 // Stays invisible until it has loaded, so there is never a grey flash.
@@ -125,19 +123,19 @@ export default function ProductCard({
       onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHovered(true); }}
       className="
         group relative flex flex-col overflow-hidden
-        rounded-2xl border border-slate-200/80 bg-white
-        shadow-[0_1px_2px_rgb(15_23_42/0.04)]
-        transition-[translate,box-shadow,border-color] duration-300 ease-out
-        hover:-translate-y-1 hover:border-primary-200
-        hover:shadow-[0_22px_44px_-22px_rgb(78_13_108/0.38)]
+        rounded-2xl border border-slate-200/75 bg-white
+        shadow-[0_1px_3px_rgb(22_17_36/0.04)]
+        transition-[transform,box-shadow,border-color] duration-200 ease-out
+        hover:-translate-y-0.5 hover:border-primary-200
+        hover:shadow-[0_18px_36px_-18px_rgb(78_13_108/0.24)]
         focus-within:border-primary-300
         motion-reduce:transition-none motion-reduce:hover:translate-y-0
       "
     >
 
-      {/* IMAGE (square: matches the product photos, no layout shift) */}
+      {/* IMAGE (square studio frame) */}
 
-      <div className="relative">
+      <div className="relative bg-[#f6f4f9]">
 
         <Link to={url} tabIndex={-1} aria-hidden="true" className="block">
           <ProductImage
@@ -148,62 +146,42 @@ export default function ProductCard({
             sizes={CARD_IMAGE_SIZES}
             fit="cover"
             className="aspect-square"
-            imgClassName={`transition-transform duration-500 ease-out group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${soldOut ? 'opacity-60' : ''}`}
+            imgClassName={`transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${soldOut ? 'opacity-60' : ''}`}
           />
           {/* Second photo fades in on hover (mouse only; fetched on first hover) */}
           {o.cardHoverPhoto && secondPhoto && hovered && <HoverPhoto photo={secondPhoto} />}
         </Link>
 
-        {/* Soft shade that rises on hover, so the badges stay readable */}
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-900/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          aria-hidden="true"
-        />
+        {/* Single primary status marker (avoid stacked badge clutter) */}
+        <div className="pointer-events-none absolute start-2.5 top-2.5 flex items-center gap-1.5">
+          {soldOut ? (
+            <span className="inline-flex items-center gap-1 rounded-md bg-secondary/90 px-2 py-1 text-[10px] font-bold leading-none text-white backdrop-blur-sm">
+              <PackageX className="h-3 w-3" aria-hidden="true" /> {t('product.soldOut')}
+            </span>
+          ) : o.cardShowDiscount && discount > 0 ? (
+            <span className="inline-flex items-center rounded-md bg-sale px-2 py-1 text-[11px] font-extrabold leading-none tracking-tight tabular-nums text-white shadow-sm">
+              <bdi dir="ltr">−{discount}%</bdi>
+            </span>
+          ) : product.bogo === true ? (
+            <span className="inline-flex items-center rounded-md bg-primary-500 px-2 py-1 text-[10px] font-extrabold leading-none text-white shadow-sm" title={t('bogo.title')}>
+              <bdi dir="ltr">1+1</bdi><span className="sr-only"> {t('bogo.title')}</span>
+            </span>
+          ) : product.flash_sale ? (
+            <span className="inline-flex items-center gap-1 rounded-md bg-amber-400 px-2 py-1 text-[10px] font-extrabold leading-none text-amber-950 shadow-sm">
+              <Zap className="h-3 w-3 fill-current" aria-hidden="true" /> {t('product.flash')}
+            </span>
+          ) : product.best_seller ? (
+            <span className="inline-flex items-center gap-1 rounded-md bg-secondary/90 px-2 py-1 text-[10px] font-bold leading-none text-white backdrop-blur-sm">
+              <TrendingUp className="h-3 w-3 text-[#e5b882]" aria-hidden="true" /> {t('product.bestSeller')}
+            </span>
+          ) : product.isNew ? (
+            <span className="inline-flex items-center rounded-md bg-secondary/90 px-2 py-1 text-[10px] font-bold leading-none text-white backdrop-blur-sm">
+              {t('product.new')}
+            </span>
+          ) : null}
+        </div>
 
-        {/* BADGES */}
-
-        {((o.cardShowDiscount && discount > 0) || product.best_seller || product.flash_sale || product.isNew || product.bogo === true || soldOut) && (
-          <div className="pointer-events-none absolute start-2.5 top-2.5 flex flex-col items-start gap-1.5">
-
-            {soldOut && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-secondary/90 px-2.5 py-1 text-[11px] font-extrabold leading-none text-white shadow-sm">
-                <PackageX className="h-3 w-3" aria-hidden="true" /> {t('product.soldOut')}
-              </span>
-            )}
-
-            {/* Only products in the "1+1 free" offer (marked in Admin > Products) */}
-            {product.bogo === true && !soldOut && (
-              <span className="inline-flex items-center rounded-full bg-accent px-2.5 py-1 text-[11px] font-extrabold leading-none text-secondary shadow-md shadow-black/15" title={t('bogo.title')}>
-                <bdi dir="ltr">1+1</bdi><span className="sr-only"> {t('bogo.title')}</span>
-              </span>
-            )}
-
-            {product.best_seller && !soldOut && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-orange-600 px-2.5 py-1 text-[11px] font-extrabold leading-none text-white shadow-md shadow-black/15">
-                <TrendingUp className="h-3 w-3" aria-hidden="true" /> {t('product.bestSeller')}
-              </span>
-            )}
-
-            {o.cardShowDiscount && discount > 0 && !soldOut && (
-              <span className="inline-flex items-center rounded-full bg-sale px-2.5 py-1 text-[11px] font-extrabold leading-none tracking-wide text-white shadow-md shadow-black/15">
-                <bdi dir="ltr">−{discount}%</bdi>
-              </span>
-            )}
-
-            {product.flash_sale && !soldOut && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-2 py-1 text-[10px] font-extrabold uppercase leading-none tracking-wide text-amber-950 shadow-sm">
-                <Zap className="h-3 w-3 fill-current" aria-hidden="true" /> {t('product.flash')}
-              </span>
-            )}
-
-            {product.isNew && (
-              <span className="badge-secondary rounded-full">{t('product.new')}</span>
-            )}
-
-          </div>
-        )}
-
-        {/* WISHLIST (above the stretched title link, so it stays clickable) */}
+        {/* WISHLIST */}
 
         <div className="absolute end-2.5 top-2.5 z-10 flex flex-col gap-2">
           {o.cardShowWishlist && (
@@ -214,14 +192,14 @@ export default function ProductCard({
             aria-label={saved ? t('product.removeFromWishlistNamed', { name: title }) : t('product.saveToWishlistNamed', { name: title })}
             title={saved ? t('product.removeFromWishlist') : t('product.saveToWishlist')}
             className={`
-              grid h-9 w-9 place-items-center rounded-full
-              shadow-sm ring-1 backdrop-blur transition-all duration-200 active:scale-90
+              grid h-8 w-8 place-items-center rounded-full
+              shadow-sm ring-1 backdrop-blur-sm transition-all duration-200 active:scale-90
               focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500
-              ${saved ? 'bg-rose-50 ring-rose-200' : 'bg-white/90 ring-slate-200/70 hover:bg-white hover:ring-rose-200'}
+              ${saved ? 'bg-rose-50/95 ring-rose-200' : 'bg-white/90 ring-slate-200/70 hover:bg-white hover:ring-primary-200'}
             `}
           >
             <Heart
-              className={`h-4.5 w-4.5 transition-transform duration-200 ${pop ? 'scale-125' : 'scale-100'} ${
+              className={`h-4 w-4 transition-transform duration-200 ${pop ? 'scale-125' : 'scale-100'} ${
                 saved ? 'fill-rose-500 text-rose-500' : 'text-slate-600'
               }`}
               aria-hidden="true"
@@ -234,31 +212,31 @@ export default function ProductCard({
 
       {/* DETAILS */}
 
-      <div className="flex flex-1 flex-col p-3 sm:p-3.5">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
 
         {o.cardShowBrand && brand && (
-          <p className="truncate text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+          <p className="truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
             {brand}
           </p>
         )}
 
-        <h3 className="mt-1 text-start text-sm font-semibold leading-snug text-slate-800">
+        <h3 className="mt-0.5 text-start text-[13px] sm:text-sm font-semibold leading-snug text-slate-900">
           {/* Stretched over the whole card: the image, title and price all link to the product */}
           <Link
             to={url}
-            className="line-clamp-2 min-h-[2.5rem] transition-colors after:absolute after:inset-0 after:content-[''] hover:text-primary-600 focus-visible:underline focus-visible:outline-none"
+            className="line-clamp-2 min-h-[2.35rem] transition-colors after:absolute after:inset-0 after:content-[''] hover:text-primary-600 focus-visible:underline focus-visible:outline-none"
           >
             <bdi>{title}</bdi>
           </Link>
         </h3>
 
-        {/* RATING & SALES (only when there is data) */}
+        {/* RATING & SALES (quiet inline metadata) */}
 
         {o.cardShowRating && (rating > 0 || reviews > 0 || sold > 0) && (
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-slate-500">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-slate-500 tabular-nums">
 
             {rating > 0 && (
-              <span className="inline-flex items-center gap-1 font-bold text-slate-700">
+              <span className="inline-flex items-center gap-1 font-semibold text-slate-700">
                 <CardStars rating={rating} />
                 <span className="sr-only">{t('product.rated')}</span>
                 {rating.toFixed(1)}
@@ -272,20 +250,20 @@ export default function ProductCard({
           </div>
         )}
 
-        {/* PRICE (pinned to the bottom so every card in a row lines up; no cart button on cards) */}
+        {/* PRICE (pinned to bottom so every card in a row lines up) */}
 
         <div className="mt-auto pt-3">
 
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <PriceTag value={price} className="text-lg sm:text-xl" />
+            <PriceTag value={price} className="text-base sm:text-lg" />
             {oldPrice > 0 && (
-              <span className="text-xs font-medium text-slate-500 line-through">
+              <span className="text-xs font-medium text-slate-400 line-through tabular-nums">
                 <span className="sr-only">{t('product.was')} </span>{formatPrice(oldPrice)}
               </span>
             )}
           </div>
 
-          <div className="mt-0.5 flex min-h-4 flex-wrap items-center gap-x-2 text-[11px] font-bold">
+          <div className="mt-0.5 flex min-h-4 flex-wrap items-center gap-x-2 text-[11px] font-semibold">
             {oldPrice > 0 && <span className="text-emerald-700">{t('product.save', { amount: formatPrice(oldPrice - price) })}</span>}
             {view.lowStock && <span className="text-amber-700">{t('product.onlyLeft', { count: view.stock })}</span>}
           </div>

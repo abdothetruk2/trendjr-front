@@ -17,13 +17,15 @@ export default function TrustBar() {
   const { t } = useLanguage();
   const amount = formatPrice(OFFERS.freeShippingFrom, { whole: true });
   return (
-    <section className="container-page render-later py-5" aria-labelledby="trust-title">
+    <section className="container-page render-later py-5 sm:py-6" aria-labelledby="trust-title">
       <SectionHeader title={t('trust.title')} id="trust-title" />
-      <ul className="grid grid-cols-4 divide-x divide-slate-100 rounded-2xl border border-slate-200/80 bg-white py-2 rtl:divide-x-reverse sm:py-3">
+      <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-200/70 shadow-card sm:grid-cols-4">
         {ITEMS.map(({ key, Icon }) => (
-          <li key={key} className="flex min-w-0 flex-col items-center gap-0.5 px-1 text-center sm:flex-row sm:justify-center sm:gap-2.5 sm:px-3">
-            <Icon className="h-4 w-4 shrink-0 text-primary-600 sm:h-5 sm:w-5" aria-hidden="true" />
-            <span className="text-[10px] font-bold leading-tight text-secondary sm:text-sm">{t(`trust.${key}`, { amount })}</span>
+          <li key={key} className="flex min-w-0 items-center gap-2.5 bg-white px-3.5 py-3.5 sm:justify-center sm:gap-3 sm:px-4 sm:py-4">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary-600 ring-1 ring-primary-100/80" aria-hidden="true">
+              <Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
+            </span>
+            <span className="text-xs font-bold leading-snug text-secondary sm:text-[13px]">{t(`trust.${key}`, { amount })}</span>
           </li>
         ))}
       </ul>

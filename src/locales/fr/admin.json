@@ -758,7 +758,6 @@
    "theme": "Couleurs et polices",
    "branding": "Logo",
    "banner": "Bannière",
-   "sectionBanners": "Bannières de sections",
    "customCode": "Code",
    "layout": "Mise en page",
    "products": "Produits",
@@ -878,29 +877,6 @@
   },
   "overlay": "Assombrir l'image (texte lisible)",
   "addSlide": "Ajouter une diapositive",
-  "sectionBannersTitle": "Bannières de sections",
-  "sectionBannersText": "Petites bannières promo avant ou après une section de la page d’accueil — par exemple au-dessus des meilleures ventes. Le style bannière affiche tout, l’accordéon commence replié.",
-  "sectionBannersEmpty": "Aucune bannière de section. Ajoutez-en une — par exemple une offre au-dessus des meilleures ventes.",
-  "sectionBannerN": "Bannière {{n}}",
-  "addSectionBanner": "Ajouter une bannière de section",
-  "sbEnabled": "Afficher cette bannière",
-  "sbOff": "masquée",
-  "sbTarget": "Afficher près de la section",
-  "sbId": "ID",
-  "sbIdHint": "Minuscules, chiffres et traits d’union.",
-  "sbPositionLabel": "Position",
-  "sbPosition": {
-   "before": "Avant la section",
-   "after": "Après la section"
-  },
-  "sbStyleLabel": "Style",
-  "sbStyle": {
-   "banner": "Bannière",
-   "accordion": "Accordéon"
-  },
-  "sbImage": "Image (facultatif)",
-  "sbBg": "Couleur de fond",
-  "sbBgHint": "Vide = dégradé de la marque.",
   "customCode": "Code personnalisé",
   "customCodeText": "Votre CSS et vos extraits de code (statistiques, pixels, chats).",
   "codeEnabled": "Utiliser le code personnalisé",
@@ -1202,6 +1178,12 @@
    "legalText": "Pour les mentions légales, la politique de confidentialité, les CGV et la page de rétractation. L'adresse, l'e-mail et le téléphone viennent des coordonnées ci-dessus."
   },
   "options": {
+   "1": "1 par ligne",
+   "2": "2 par ligne",
+   "3": "3",
+   "4": "4",
+   "5": "5",
+   "6": "6",
    "default": "Par défaut",
    "pill": "Pilule",
    "square": "Carré",
@@ -1215,13 +1197,7 @@
    "cover": "Remplir le cadre",
    "contain": "Image entière",
    "portrait": "Portrait 3:4",
-   "landscape": "Paysage 4:3",
-   "1": "1 par ligne",
-   "2": "2 par ligne",
-   "3": "3",
-   "4": "4",
-   "5": "5",
-   "6": "6"
+   "landscape": "Paysage 4:3"
   },
   "theme": {
    "textColor": "Couleur du texte",
@@ -1268,7 +1244,11 @@
     "bogo": "1 acheté = 1 offert",
     "teaser": "Teaser « bientôt »"
    },
-   "productsTitle": "Titre « Derniers produits »"
+   "productsTitle": "Titre « Derniers produits »",
+   "autoSlideSections": "Sections à défilement auto",
+   "autoSlideSectionsHint": "Les meilleures ventes défilent automatiquement par défaut. Activez ou désactivez les autres sections.",
+   "sliderInterval": "Vitesse du défilement auto",
+   "sliderIntervalHint": "Secondes entre chaque défilement automatique."
   },
   "product": {
    "perPage": "Produits par page",
@@ -2015,6 +1995,10 @@
   "how1": "La caisse montre tous les cadeaux : ceux atteints peuvent être choisis, les autres indiquent ce qu’il manque.",
   "how2": "Le montant compte le prix des produits après coupon. La livraison ne compte pas.",
   "how3": "La commande garde le cadeau choisi : Commandes l’affiche avec sa photo, tout comme la page et l’e-mail de commande du client.",
-  "how4": "Un cadeau dont le stock est suivi consomme une unité, rendue si la commande est annulée. Les cadeaux épuisés ou masqués ne sont pas proposés ; s’il n’en reste aucun, les commandes dès {{amount}} reçoivent un cadeau de votre choix."
+  "how4": "Un cadeau dont le stock est suivi consomme une unité, rendue si la commande est annulée. Les cadeaux épuisés ou masqués ne sont pas proposés ; s’il n’en reste aucun, les commandes dès {{amount}} reçoivent un cadeau de votre choix.",
+  "placementLabel": "Emplacement du bouton cadeau",
+  "placementHint": "Choisissez si les clients sélectionnent leur cadeau pendant le paiement ou juste après la commande.",
+  "placementCheckout": "Lors du paiement",
+  "placementAfter": "Après le paiement"
  }
 }

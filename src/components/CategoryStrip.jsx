@@ -70,14 +70,14 @@ export default function CategoryStrip({
         ? `linear-gradient(to ${isRtl ? 'left' : 'right'}, ${edges.start ? 'transparent, black 32px' : 'black, black'}, ${edges.end ? 'black calc(100% - 32px), transparent' : 'black, black'})`
         : undefined;
 
-    const arrow = 'absolute top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white text-slate-600 shadow-md ring-1 ring-slate-200 transition-colors hover:text-primary-600 sm:grid';
+    const arrow = 'absolute top-1/2 z-10 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-slate-600 shadow-md ring-1 ring-slate-200 transition-colors hover:text-primary-600 sm:h-8 sm:w-8';
 
     return (
-        <div className="bg-white border-b border-slate-200/70">
+        <div className="bg-white/95 border-b border-slate-200/70">
             <div className="container-page relative">
 
                 {edges.start && (
-                    <button type="button" onClick={() => scrollBy(-1)} className={`${arrow} start-2`} aria-label={t('categories.scrollBack')}>
+                    <button type="button" onClick={() => scrollBy(-1)} className={`${arrow} start-1 sm:start-2`} aria-label={t('categories.scrollBack')}>
                         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                     </button>
                 )}
@@ -85,7 +85,7 @@ export default function CategoryStrip({
                 <div
                     ref={scroller}
                     onScroll={updateEdges}
-                    className={`flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2.5 snap-x scroll-px-4 ${loading ? 'animate-pulse' : ''}`}
+                    className={`flex touch-pan-x items-center gap-1.5 overflow-x-auto no-scrollbar py-2 snap-x scroll-px-4 ${loading ? 'animate-pulse' : ''}`}
                     style={fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined}
                     role="toolbar"
                     aria-label={t('categories.filter')}
@@ -96,7 +96,7 @@ export default function CategoryStrip({
                         Array.from({ length: 8 }, (_, i) => (
                             <div
                                 key={i}
-                                className={`h-7 sm:h-8 shrink-0 rounded-full bg-slate-200 ${i === 0 ? 'w-12' : 'w-28'}`}
+                                className={`h-7 sm:h-8 shrink-0 rounded-lg bg-slate-200/80 ${i === 0 ? 'w-12' : 'w-28'}`}
                                 aria-hidden="true"
                             />
                         ))
@@ -110,10 +110,10 @@ export default function CategoryStrip({
                                     type="button"
                                     onClick={() => setCat(pill.id)}
                                     aria-pressed={pill.id === cat}
-                                    className={`snap-start shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 ${
+                                    className={`snap-start shrink-0 px-3 py-1.5 rounded-lg text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 ${
                                         pill.id === cat
-                                            ? 'bg-secondary text-white shadow-sm'
-                                            : 'text-slate-600 hover:text-slate-950 hover:bg-slate-100'
+                                            ? 'bg-primary-500 text-white shadow-sm shadow-primary-900/15'
+                                            : 'text-slate-600 hover:text-primary-700 hover:bg-primary-50/70'
                                     }`}
                                 >
                                     {pill.label}

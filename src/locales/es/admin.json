@@ -758,7 +758,6 @@
    "theme": "Colores y fuentes",
    "branding": "Logo",
    "banner": "Banner",
-   "sectionBanners": "Banners de secciones",
    "customCode": "Código",
    "layout": "Diseño",
    "products": "Productos",
@@ -878,29 +877,6 @@
   },
   "overlay": "Oscurecer la imagen (texto legible)",
   "addSlide": "Añadir diapositiva",
-  "sectionBannersTitle": "Banners de secciones",
-  "sectionBannersText": "Pequeños banners promocionales antes o después de cualquier sección de la página principal — por ejemplo sobre los más vendidos. El estilo banner lo muestra todo, el acordeón empieza plegado.",
-  "sectionBannersEmpty": "Aún no hay banners de secciones. Añada uno — por ejemplo una oferta sobre la fila de más vendidos.",
-  "sectionBannerN": "Banner {{n}}",
-  "addSectionBanner": "Añadir banner de sección",
-  "sbEnabled": "Mostrar este banner",
-  "sbOff": "oculto",
-  "sbTarget": "Mostrar junto a la sección",
-  "sbId": "ID",
-  "sbIdHint": "Minúsculas, dígitos y guiones.",
-  "sbPositionLabel": "Posición",
-  "sbPosition": {
-   "before": "Antes de la sección",
-   "after": "Después de la sección"
-  },
-  "sbStyleLabel": "Estilo",
-  "sbStyle": {
-   "banner": "Banner",
-   "accordion": "Acordeón"
-  },
-  "sbImage": "Imagen (opcional)",
-  "sbBg": "Color de fondo",
-  "sbBgHint": "Vacío = degradado de la marca.",
   "customCode": "Código propio",
   "customCodeText": "Tu CSS y fragmentos de código (analítica, píxeles, chats).",
   "codeEnabled": "Usar el código propio",
@@ -1202,6 +1178,12 @@
    "legalText": "Para el aviso legal, la política de privacidad, las condiciones y la página de desistimiento. La dirección, el correo y el teléfono vienen de los datos de la tienda de arriba."
   },
   "options": {
+   "1": "1 por fila",
+   "2": "2 por fila",
+   "3": "3",
+   "4": "4",
+   "5": "5",
+   "6": "6",
    "default": "Por defecto",
    "pill": "Píldora",
    "square": "Cuadrado",
@@ -1215,13 +1197,7 @@
    "cover": "Llenar el recuadro",
    "contain": "Imagen completa",
    "portrait": "Vertical 3:4",
-   "landscape": "Horizontal 4:3",
-   "1": "1 por fila",
-   "2": "2 por fila",
-   "3": "3",
-   "4": "4",
-   "5": "5",
-   "6": "6"
+   "landscape": "Horizontal 4:3"
   },
   "theme": {
    "textColor": "Color del texto",
@@ -1268,7 +1244,11 @@
     "bogo": "1+1 gratis",
     "teaser": "Avance «muy pronto»"
    },
-   "productsTitle": "Título de «Últimos productos»"
+   "productsTitle": "Título de «Últimos productos»",
+   "autoSlideSections": "Secciones con deslizamiento automático",
+   "autoSlideSectionsHint": "Los más vendidos se deslizan automáticamente por defecto. Activa o desactiva las demás secciones.",
+   "sliderInterval": "Velocidad de deslizamiento",
+   "sliderIntervalHint": "Segundos entre cada desplazamiento automático."
   },
   "product": {
    "perPage": "Productos por página",
@@ -2015,6 +1995,10 @@
   "how1": "La caja muestra todos los regalos: los alcanzados se pueden elegir, los demás indican cuánto falta.",
   "how2": "El importe cuenta el precio de los productos tras el cupón. El envío no cuenta.",
   "how3": "El pedido guarda el regalo elegido: Pedidos lo muestra con su foto, igual que la página y el correo del pedido del cliente.",
-  "how4": "Un regalo con stock controlado usa una unidad, que vuelve si se cancela el pedido. Los regalos agotados u ocultos no se ofrecen; si no queda ninguno, los pedidos desde {{amount}} reciben un regalo que eliges tú."
+  "how4": "Un regalo con stock controlado usa una unidad, que vuelve si se cancela el pedido. Los regalos agotados u ocultos no se ofrecen; si no queda ninguno, los pedidos desde {{amount}} reciben un regalo que eliges tú.",
+  "placementLabel": "Ubicación del botón de regalo",
+  "placementHint": "Elige si los clientes reclaman su regalo gratis durante el pago o justo después de completar el pedido.",
+  "placementCheckout": "En el pago",
+  "placementAfter": "Después del pago"
  }
 }

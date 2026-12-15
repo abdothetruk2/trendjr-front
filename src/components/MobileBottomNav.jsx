@@ -24,7 +24,7 @@ export default function MobileBottomNav() {
   return (
     <nav
       data-print-hide
-      className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-2 grid grid-cols-5"
+      className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/94 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-4px_20px_rgb(22_17_36/0.06)] px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] grid grid-cols-5"
       aria-label={t('nav.mobileNav')}
     >
       {ITEMS.map(({ to: path, label, icon: Icon, end }) => {
@@ -35,21 +35,21 @@ export default function MobileBottomNav() {
           to={to}
           end={end}
           className={({ isActive }) =>
-            `flex flex-col items-center gap-0.5 text-[10px] font-bold transition-colors ${
-              isActive ? 'text-primary-600' : 'text-slate-700 hover:text-slate-950'
+            `relative flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] font-bold transition-colors ${
+              isActive ? 'text-primary-600 bg-primary-50/70' : 'text-slate-600 hover:text-slate-950'
             }`
           }
         >
           <span className="relative">
             <Icon className="w-5 h-5" aria-hidden="true" />
             {path === '/cart' && count > 0 && (
-              <span className="count-badge -top-1.5 -end-2.5 min-w-[16px] h-4 text-[9px]">{count > 99 ? '99+' : count}</span>
+              <span className="count-badge -top-1.5 -end-2.5 min-w-[16px] h-4 text-[9px] tabular-nums">{count > 99 ? '99+' : count}</span>
             )}
             {path === '/wishlist' && savedCount > 0 && (
-              <span className="count-badge -top-1.5 -end-2.5 min-w-[16px] h-4 text-[9px] bg-rose-500">{savedCount > 99 ? '99+' : savedCount}</span>
+              <span className="count-badge -top-1.5 -end-2.5 min-w-[16px] h-4 text-[9px] bg-rose-500 tabular-nums">{savedCount > 99 ? '99+' : savedCount}</span>
             )}
           </span>
-          {t(label)}
+          <span className="truncate max-w-full">{t(label)}</span>
         </NavLink>
         );
       })}

@@ -3,8 +3,7 @@
 // (Admin > Currency & language) apply from the very first paint.
 //
 // Kept free of React and of services/api.js: the i18n and currency modules read it while
-// the app starts.
-const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '').replace(/\/api$/, '');
+import { API_URL } from '../config/apiBase';
 const CACHE_KEY = 'trendgr_site_settings';
 
 function readCache() {

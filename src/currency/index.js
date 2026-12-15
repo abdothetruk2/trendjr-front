@@ -11,13 +11,12 @@
 // Shoppers can pick among the currencies turned on there that have an exchange rate.
 import { useSyncExternalStore } from 'react';
 import { preloadSettings, storeLocalization } from '../settings/cache';
-// Same backend address as services/api.js (not imported from there, to keep the
-// api -> messages -> prices -> currency imports free of cycles)
-const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '').replace(/\/api$/, '');
+import { normalizeCurrencyCode } from '../utils/currencyCode';
+import { API_URL } from '../config/apiBase';
 
 export const BASE_CURRENCY = 'EUR';
 // The main currency until the store's own choice is known (prices are still stored in BASE_CURRENCY)
-export const DEFAULT_CURRENCY = String(import.meta.env.VITE_DEFAULT_CURRENCY || 'EUR').toUpperCase();
+export const DEFAULT_CURRENCY = normalizeCurrencyCode(import.meta.env.VITE_DEFAULT_CURRENCY || import.meta.env.VITE_CURRENCY, 'EUR');
 const PREF_KEY = 'trendgr_currency'; // { code, manual }
 const RATES_KEY = 'trendgr_rates'; // { base, rates, currencies, default, updatedAt, savedAt }
 const RATES_MAX_AGE = 6 * 60 * 60 * 1000;

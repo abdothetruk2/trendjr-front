@@ -15,6 +15,9 @@ import { statusLabel } from "../src/components/StatusBadge";
 import { PluginSlot } from "../src/plugins";
 import { usePaymentOptions, isOnlineMethod, takesCurrency, methodKey, startOnlinePayment, startPayPalCheckout, verifyPayment } from "../src/utils/payments";
 import PayPalButton from "../src/components/PayPalButton";
+import PostCheckoutGiftCard from "../src/components/PostCheckoutGiftCard";
+import { useSiteSettings } from "../src/settings/SiteSettingsContext";
+import { showGiftAfterCheckout } from "../src/utils/giftPlacement";
 import { BASE_CURRENCY } from "../src/currency";
 
 const STEPS = ["pending", "confirmed", "processing", "shipped", "delivered"].map((status) => ({ status }));
@@ -166,6 +169,7 @@ export default function OrderDetailPage() {
   const confirm = useConfirm();
   const order = updated || data;
   const { t } = useLanguage();
+  const { settings } = useSiteSettings();
   const { options: paymentOptions } = usePaymentOptions();
   const [checking, setChecking] = useState(false);
 
@@ -267,6 +271,10 @@ export default function OrderDetailPage() {
               </p>
             </div>
           </div>
+        )}
+
+        {showGiftAfterCheckout(settings) && (
+          <PostCheckoutGiftCard order={order} onClaimed={(fresh) => setUpdated(fresh)} />
         )}
 
         {paymentReturn && isOnlineMethod(order.paymentMethod) && order.status !== "cancelled" && (

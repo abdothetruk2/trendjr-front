@@ -729,7 +729,6 @@
    "theme": "Farben & Schriften",
    "branding": "Logo",
    "banner": "Banner",
-   "sectionBanners": "Bereich-Banner",
    "customCode": "Code",
    "layout": "Aufbau",
    "products": "Produkte",
@@ -849,29 +848,6 @@
   },
   "overlay": "Bild abdunkeln (für lesbaren Text)",
   "addSlide": "Slide hinzufügen",
-  "sectionBannersTitle": "Bereich-Banner",
-  "sectionBannersText": "Kleine Promo-Banner vor oder nach einem Homepage-Bereich — z. B. über den Bestsellern. „Banner“ zeigt alles sofort, „Accordion“ startet eingeklappt.",
-  "sectionBannersEmpty": "Noch keine Bereich-Banner. Fügen Sie eines hinzu — z. B. ein Bestseller-Angebot über der Bestseller-Reihe.",
-  "sectionBannerN": "Banner {{n}}",
-  "addSectionBanner": "Bereich-Banner hinzufügen",
-  "sbEnabled": "Dieses Banner anzeigen",
-  "sbOff": "ausgeblendet",
-  "sbTarget": "Anzeigen neben Bereich",
-  "sbId": "ID",
-  "sbIdHint": "Kleinbuchstaben, Ziffern und Bindestriche.",
-  "sbPositionLabel": "Position",
-  "sbPosition": {
-   "before": "Vor dem Bereich",
-   "after": "Nach dem Bereich"
-  },
-  "sbStyleLabel": "Stil",
-  "sbStyle": {
-   "banner": "Banner",
-   "accordion": "Accordion"
-  },
-  "sbImage": "Bild (optional)",
-  "sbBg": "Hintergrundfarbe",
-  "sbBgHint": "Leer = Markenverlauf.",
   "customCode": "Eigener Code",
   "customCodeText": "Eigenes CSS und Code-Schnipsel (Analytics, Pixel, Chat-Widgets).",
   "codeEnabled": "Eigenen Code verwenden",
@@ -1170,6 +1146,12 @@
    "legalText": "Für Impressum, Datenschutzerklärung, AGB und Widerrufsbelehrung. Anschrift, E-Mail und Telefon kommen aus den Shop-Daten oben."
   },
   "options": {
+   "1": "1 pro Zeile",
+   "2": "2 pro Zeile",
+   "3": "3",
+   "4": "4",
+   "5": "5",
+   "6": "6",
    "default": "Standard",
    "pill": "Pille",
    "square": "Eckig",
@@ -1183,13 +1165,7 @@
    "cover": "Box füllen",
    "contain": "Ganzes Bild",
    "portrait": "Hochformat 3:4",
-   "landscape": "Querformat 4:3",
-   "1": "1 pro Zeile",
-   "2": "2 pro Zeile",
-   "3": "3",
-   "4": "4",
-   "5": "5",
-   "6": "6"
+   "landscape": "Querformat 4:3"
   },
   "theme": {
    "textColor": "Haupttextfarbe",
@@ -1236,7 +1212,11 @@
     "bogo": "1+1 gratis",
     "teaser": "Teaser „Bald neu“"
    },
-   "productsTitle": "Titel „Neueste Produkte“"
+   "productsTitle": "Titel „Neueste Produkte“",
+   "autoSlideSections": "Abschnitte mit Auto-Slide",
+   "autoSlideSectionsHint": "Bestseller sliden standardmäßig automatisch. Schalte Auto-Slide für jeden Bereich ein oder aus.",
+   "sliderInterval": "Auto-Slide-Geschwindigkeit",
+   "sliderIntervalHint": "Sekunden zwischen automatischen Wechseln."
   },
   "product": {
    "perPage": "Produkte pro Seite",
@@ -1978,6 +1958,10 @@
   "how1": "Die Kasse zeigt alle Geschenke: Erreichte können gewählt werden, bei den anderen steht, wie viel noch fehlt.",
   "how2": "Es zählt der Warenwert nach einem Gutschein. Versand zählt nicht.",
   "how3": "Die Bestellung speichert das gewählte Geschenk: Bestellungen zeigt es mit Bild, ebenso die Bestellseite und E-Mail des Kunden.",
-  "how4": "Ein Geschenk mit Bestandsführung verbraucht eine Einheit, die bei Stornierung zurückgebucht wird. Ausverkaufte oder ausgeblendete Geschenke werden nicht angeboten; ist keines mehr übrig, erhalten Bestellungen ab {{amount}} ein Geschenk eurer Wahl."
+  "how4": "Ein Geschenk mit Bestandsführung verbraucht eine Einheit, die bei Stornierung zurückgebucht wird. Ausverkaufte oder ausgeblendete Geschenke werden nicht angeboten; ist keines mehr übrig, erhalten Bestellungen ab {{amount}} ein Geschenk eurer Wahl.",
+  "placementLabel": "Position der Geschenk-Auswahl",
+  "placementHint": "Wähle, ob Kunden ihr Gratis-Geschenk direkt im Checkout oder nach der Bestellung auswählen.",
+  "placementCheckout": "Im Checkout",
+  "placementAfter": "Nach dem Checkout"
  }
 }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import useLanguage from '../../i18n/useLanguage';
 import { useSiteSettings } from '../../settings/SiteSettingsContext';
 
@@ -18,17 +18,16 @@ export default function TeaserBanner() {
     field.focus({ preventScroll: true });
   }
 
-  const button = 'btn shrink-0 rounded-2xl bg-accent px-5 py-3 font-extrabold text-secondary hover:brightness-95';
+  const button = 'btn shrink-0 rounded-xl bg-[#e5b882] px-5 py-2.5 text-sm font-bold text-secondary shadow-sm hover:bg-[#ecc798]';
   return (
-    <section className="container-page render-later py-5" aria-labelledby="teaser-title">
-      <div className="relative overflow-hidden rounded-3xl bg-secondary px-6 py-8 text-white sm:px-10 sm:py-10">
-        <div className="pointer-events-none absolute -end-16 -top-16 h-56 w-56 rounded-full bg-primary-500/30 blur-3xl" aria-hidden="true" />
+    <section className="container-page render-later py-5 sm:py-6" aria-labelledby="teaser-title">
+      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-r from-secondary via-[#211636] to-[#2c1545] px-5 py-7 text-white shadow-lg shadow-secondary/15 sm:rounded-3xl sm:px-9 sm:py-8">
         <div className="relative flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <h2 id="teaser-title" className="flex items-start gap-2 text-2xl font-black leading-tight sm:text-3xl">
-              <Sparkles className="mt-1 h-6 w-6 shrink-0 text-accent" aria-hidden="true" /> <span>{t('teaser.title')}</span>
+            <h2 id="teaser-title" className="text-xl font-extrabold leading-tight tracking-tight sm:text-2xl">
+              {t('teaser.title')}
             </h2>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">{t('teaser.text')}</p>
+            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-slate-300">{t('teaser.text')}</p>
           </div>
           {newsletter ? (
             <button type="button" onClick={notifyMe} className={button}>{t('teaser.cta')}</button>

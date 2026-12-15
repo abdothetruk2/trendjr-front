@@ -23,6 +23,8 @@ import PaymentBadges, { paymentBrands } from "../src/components/PaymentBadges";
 import { usePaymentOptions, isOnlineMethod, takesCurrency, methodKey, startOnlinePayment, startPayPalCheckout } from "../src/utils/payments";
 import PayPalButton from "../src/components/PayPalButton";
 import GiftPicker from "../src/components/GiftPicker";
+import { storePostCheckoutGiftOptions } from "../src/components/PostCheckoutGiftCard";
+import { showGiftAfterCheckout, showGiftInCheckout } from "../src/utils/giftPlacement";
 import { markWelcomeUsed, welcomeClaim } from "../src/utils/welcomeCoupon";
 
 const METHOD_ICONS = { cash: Banknote, bank_transfer: Landmark, stripe: CreditCard, paypal: Wallet, mollie: CreditCard };
@@ -232,10 +234,14 @@ export default function CheckoutPage() {
     return true;
   }
 
-  // The free gift that goes with the order: the one picked, while the order reaches it; else the
-  // reached gift with the highest amount (the server picks the same way)
+  // The free gift that goes with the order: only picked during checkout when Admin > Free gifts
+  // is set to "In checkout"; when set to "After checkout", customers claim it on the order page.
+  const giftInCheckout = showGiftInCheckout(settings);
+  const giftAfterCheckout = showGiftAfterCheckout(settings);
   const reachedGifts = (quote?.gifts?.options || []).filter((o) => o.eligible);
-  const chosenGift = reachedGifts.find((o) => o.id === giftChoice) || reachedGifts[reachedGifts.length - 1] || null;
+  const chosenGift = giftInCheckout
+    ? (reachedGifts.find((o) => o.id === giftChoice) || reachedGifts[reachedGifts.length - 1] || null)
+    : null;
 
   // Places the order (stock is reserved, the coupon used) and returns it
   async function createShopOrder() {
@@ -255,8 +261,11 @@ export default function CheckoutPage() {
       notes: form.notes.trim() || undefined,
       couponCode: couponCode || undefined,
       currency: orderCurrency,
-      giftProduct: chosenGift?.id,
+      giftProduct: giftInCheckout ? chosenGift?.id : undefined,
     });
+    if (giftAfterCheckout && res.data?._id && reachedGifts.length > 0) {
+      storePostCheckoutGiftOptions(res.data._id, reachedGifts);
+    }
     if (welcome && couponCode === welcome.code) markWelcomeUsed(); // not tried again on this device
     if (saveAddress) {
       const { address, ...rest } = shippingAddress;
@@ -585,8 +594,16 @@ export default function CheckoutPage() {
               )}
             </div>
 
-            {/* Free gift (Admin > Free gifts) */}
-            <GiftPicker gifts={quote?.gifts || null} chosen={chosenGift} onChoose={setGiftChoice} displayCode={shown?.code || ""} />
+            {/* Free gift (Admin > Free gifts: "In checkout" vs "After checkout") */}
+            {giftInCheckout && (
+              <GiftPicker gifts={quote?.gifts || null} chosen={chosenGift} onChoose={setGiftChoice} displayCode={shown?.code || ""} />
+            )}
+            {giftAfterCheckout && quote?.gifts?.eligible && (
+              <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-primary-200/80 bg-primary-50/70 px-3.5 py-3 text-xs font-semibold text-primary-800">
+                <Gift className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+                <span>{t("giftPicker.afterCheckoutNotice", { defaultValue: "Free gift unlocked — you can choose and claim your gift right after placing your order." })}</span>
+              </div>
+            )}
 
             <dl className="mt-5 space-y-3 border-t border-slate-100 pt-5 text-sm" aria-live="polite">
               <div className="flex justify-between text-slate-500">

@@ -8,7 +8,7 @@
 ============================== */
 
 @theme {
-  /* Primary - trend gr purple (logo / hero). 600-900 follow the hero's purples. */
+  /* Primary - royal plum anchored to the brand and hero artwork */
   --color-primary: var(--color-primary-500);
   --color-primary-50: rgb(250 245 253);
   --color-primary-100: rgb(243 231 250);
@@ -21,28 +21,29 @@
   --color-primary-800: rgb(74 14 110);
   --color-primary-900: rgb(56 9 84);
 
-  /* Secondary - Navy */
-  --color-secondary: rgb(17 26 46);
-  --color-secondary-800: rgb(29 41 64);
-  --color-secondary-900: rgb(17 26 46);
-  --color-secondary-950: rgb(11 18 32);
+  /* Secondary - Deep obsidian plum */
+  --color-secondary: rgb(22 17 36);
+  --color-secondary-800: rgb(35 28 54);
+  --color-secondary-900: rgb(22 17 36);
+  --color-secondary-950: rgb(13 10 23);
 
-  /* Accent - the logo's green (Admin > Appearance can change it) */
-  --color-accent: #8ac926;
+  /* Warm champagne gold accent (harmonizes with rose-gold hero hardware) */
+  --color-accent: #e5b882;
+  --color-gold: #c8925a;
+  --color-gold-soft: #f8efe4;
 
   /* Sale badges (discount %) */
-  --color-sale: #e11d48;
+  --color-sale: #d91b5c;
 
-  /* Background */
-  --color-surface: rgb(246 247 251);
+  /* Background - crisp porcelain */
+  --color-surface: rgb(250 249 252);
 
-  /* Muted text: a little darker than Tailwind's slate-500 (#62748e), so small grey text
-     reaches the 4.5:1 contrast of WCAG AA on white, the page background and tinted panels */
-  --color-slate-500: #58697f;
+  /* Muted text: WCAG AA contrast on white, surface, and soft tinted panels */
+  --color-slate-500: #576377;
 
   /* Shadows */
-  --shadow-card: 0 4px 18px rgb(17 26 46 / 8%);
-  --shadow-soft: 0 8px 30px rgb(15 23 42 / 6%);
+  --shadow-card: 0 2px 12px rgb(22 17 36 / 5%), 0 1px 2px rgb(22 17 36 / 4%);
+  --shadow-soft: 0 14px 36px -14px rgb(78 13 108 / 14%);
 }
 
 
@@ -65,7 +66,7 @@
   }
 
   body {
-    @apply bg-surface text-slate-900 antialiased;
+    @apply bg-surface text-slate-900 antialiased selection:bg-primary-100 selection:text-primary-900;
   }
 
   button {
@@ -77,6 +78,7 @@
      and a word that still doesn't fit breaks */
   h1, h2, h3 {
     overflow-wrap: break-word;
+    text-wrap: balance;
   }
 
   :is(h1, h2, h3):lang(de) {
@@ -92,27 +94,23 @@
 @layer components {
 
   .container-page {
-    @apply max-w-[96rem] mx-auto px-2.5 sm:px-4 lg:px-6;
+    @apply max-w-[90rem] mx-auto px-3 sm:px-5 lg:px-8;
   }
 
-  /* A section further down the page. It used content-visibility: auto (painted only near the
-     screen, a 900 px placeholder until then), but full-page screenshots and fast scrolling then
-     showed large empty areas and an empty footer, and the page height jumped while scrolling.
-     The homepage is small enough to paint at once; the images below the fold stay lazy-loaded. */
   .render-later {
     contain: layout style;
   }
 
   .card {
-    @apply bg-white rounded-2xl border border-slate-200 shadow-card;
+    @apply bg-white rounded-2xl border border-slate-200/80 shadow-card;
   }
 
   .tile {
-    @apply p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs;
+    @apply p-3.5 rounded-xl bg-slate-50/90 border border-slate-200/60 text-xs;
   }
 
   .divider {
-    @apply flex-1 h-px bg-slate-200;
+    @apply flex-1 h-px bg-slate-200/80;
   }
 
 
@@ -127,31 +125,32 @@
   .btn-outline,
   .btn-ghost {
     @apply inline-flex items-center justify-center gap-2
-           px-5 py-2.5 rounded-xl text-sm font-bold
-           transition-colors disabled:opacity-50
+           px-5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap
+           transition-[background-color,color,border-color,box-shadow,transform] duration-200
+           active:scale-[0.98] disabled:opacity-50
            disabled:pointer-events-none;
   }
 
   .btn-primary {
-    @apply bg-primary-500 hover:bg-primary-600 text-white;
+    @apply bg-primary-500 hover:bg-primary-600 text-white shadow-sm shadow-primary-900/15;
   }
 
   .btn-secondary {
-    @apply bg-secondary hover:bg-primary-500 text-white;
+    @apply bg-secondary hover:bg-primary-600 text-white;
   }
 
   .btn-light {
-    @apply bg-slate-100 hover:bg-slate-200 text-slate-800;
+    @apply bg-slate-100/90 hover:bg-slate-200/80 text-slate-800;
   }
 
   .btn-outline {
     @apply border border-slate-200 bg-white
-           hover:bg-slate-50 text-slate-700;
+           hover:border-primary-200 hover:bg-primary-50/40 text-slate-700;
   }
 
   .btn-ghost {
     @apply bg-white/10 hover:bg-white/20
-           border border-white/40 text-white backdrop-blur-md;
+           border border-white/35 text-white backdrop-blur-md;
   }
 
   .btn-sm {

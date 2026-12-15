@@ -1,4 +1,5 @@
 import { DEFAULT_SETTINGS } from './schema';
+import { applyLocalExtPrefs } from './localPrefs';
 
 export { DEFAULT_SETTINGS };
 
@@ -21,8 +22,7 @@ export function mergeSettings(saved) {
     out[section] = { ...structuredClone(defaults), ...(value && typeof value === 'object' && !Array.isArray(value) ? value : {}) };
   }
   out.banner.slides = Array.isArray(saved?.banner?.slides) ? saved.banner.slides : [];
-  out.sectionBanners = { items: Array.isArray(saved?.sectionBanners?.items) ? saved.sectionBanners.items : [] };
-  return out;
+  return applyLocalExtPrefs(out, saved);
 }
 
 // ---------- colors ----------
@@ -151,11 +151,21 @@ export function applyTheme(theme) {
 }
 
 export function applyFavicon(path, resolve) {
-  const link = document.querySelector('link[rel="icon"]');
-  if (!link) return;
-  if (!link.dataset.original) link.dataset.original = link.getAttribute('href') || '';
-  link.setAttribute('href', path ? resolve(path) : link.dataset.original);
-  if (path) link.removeAttribute('type');
+  const links = [...document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]')];
+  if (!links.length) return;
+  // Only override the built-in multi-size favicon.ico / favicon.svg with standard icon formats
+  const usable = typeof path === 'string' && /\.(ico|png|svg)(\?|$)/i.test(path.trim()) ? path.trim() : '';
+  for (const link of links) {
+    if (!link.dataset.original) link.dataset.original = link.getAttribute('href') || '';
+    if (!link.dataset.originalType) link.dataset.originalType = link.getAttribute('type') || '';
+    if (usable) {
+      link.setAttribute('href', resolve(usable));
+      link.removeAttribute('type');
+    } else {
+      link.setAttribute('href', link.dataset.original);
+      if (link.dataset.originalType) link.setAttribute('type', link.dataset.originalType);
+    }
+  }
 }
 
 // Custom CSS always; custom <head>/<body> HTML (scripts run) only on the real store,

@@ -1,5 +1,7 @@
 // Store-wide settings in one place. Every value can be set at build time with a
 // VITE_* environment variable (see .env.example); the defaults match today's site.
+import { getCurrencySymbol, normalizeCurrencyCode } from '../utils/currencyCode';
+
 const env = import.meta.env;
 
 const clean = (value) => (typeof value === 'string' ? value.trim() : '');
@@ -11,7 +13,7 @@ export const SITE = {
     'Shop trending electronics, skincare, kids toys, AI watches and home essentials at trend-gr. Clear prices incl. VAT, 2–4 business days delivery, and free shipping over 49 €.',
   // Public address of the storefront, used for canonical links, sharing and the sitemap
   url: (clean(env.VITE_SITE_URL) || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/+$/, ''),
-  currency: clean(env.VITE_CURRENCY) || 'EUR',
+  currency: normalizeCurrencyCode(env.VITE_CURRENCY, 'EUR'),
   locale: 'en-US',
   supportEmail: clean(env.VITE_SUPPORT_EMAIL) || 'support@trend-gr.de',
   supportPhone: clean(env.VITE_SUPPORT_PHONE),
@@ -23,7 +25,4 @@ export const SITE = {
 };
 
 // "€" / "$" for labels such as "Price ($)"
-export const CURRENCY_SYMBOL =
-  new Intl.NumberFormat(SITE.locale, { style: 'currency', currency: SITE.currency })
-    .formatToParts(0)
-    .find((part) => part.type === 'currency')?.value || SITE.currency;
+export const CURRENCY_SYMBOL = getCurrencySymbol(SITE.locale, SITE.currency);

@@ -3,9 +3,10 @@ import { getToken } from './authToken';
 import i18n, { currentLanguage } from '../i18n';
 import { translateServerMessage } from '../i18n/serverMessages';
 import { announceCatalogChange, isCatalogWrite } from '../utils/catalogSync';
+import { API_URL } from '../config/apiBase';
 
-// Backend base URL (VITE_API_URL in .env). Requests use paths like '/api/products'.
-export const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '').replace(/\/api$/, '');
+// Backend base URL (same-origin '' via Vite proxy in dev/preview, VITE_API_URL in prod).
+export { API_URL };
 
 const api = axios.create({
     baseURL: API_URL,

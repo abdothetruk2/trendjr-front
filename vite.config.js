@@ -72,16 +72,81 @@ function bootHints(apiUrl) {
   };
 }
 
-export default defineConfig(({ mode }) => {
+function readDotEnvKey(key) {
+  try {
+    const raw = fs.readFileSync(path.resolve('.env'), 'utf8');
+    for (const line of raw.split(/\r?\n/)) {
+      const match = line.match(/^\s*([A-Za-z0-9_]+)\s*=\s*(.*)\s*$/);
+      if (match && match[1] === key) {
+        return match[2].replace(/^['"]|['"]$/g, '').trim();
+      }
+    }
+  } catch {
+    // .env not present
+  }
+  return '';
+}
+
+function buildApiProxy(apiTarget) {
+  const isRemote = /^https?:\/\//i.test(apiTarget) && !/^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/i.test(apiTarget);
+  if (!isRemote) return undefined;
+  const rewriteHeaders = (proxy) => {
+    proxy.on('proxyReq', (proxyReq) => {
+      proxyReq.setHeader('origin', apiTarget);
+      proxyReq.setHeader('referer', `${apiTarget}/`);
+    });
+    proxy.on('proxyRes', (proxyRes) => {
+      delete proxyRes.headers['access-control-allow-origin'];
+      delete proxyRes.headers['access-control-allow-credentials'];
+    });
+  };
+  return {
+    '/api': {
+      target: apiTarget,
+      changeOrigin: true,
+      secure: true,
+      configure: rewriteHeaders,
+    },
+    '/uploads': {
+      target: apiTarget,
+      changeOrigin: true,
+      secure: true,
+      configure: rewriteHeaders,
+    },
+  };
+}
+
+export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
+  const rawApiUrl = readDotEnvKey('VITE_API_URL') || env.VITE_API_URL || 'http://localhost:3000';
+  const apiTarget = rawApiUrl.replace(/\/+$/, '').replace(/\/api$/, '');
+  const proxy = buildApiProxy(apiTarget);
+  const bootApiUrl = command === 'serve' && proxy ? '' : apiTarget;
+
   return {
     plugins: [
       react(),
       tailwindcss(),
       adsense(String(env.VITE_ADSENSE_CLIENT || '').trim()),
       siteVerification(String(env.VITE_GOOGLE_SITE_VERIFICATION || '').trim()),
-      bootHints((env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '').replace(/\/api$/, '')),
+      bootHints(bootApiUrl),
     ],
+
+    server: {
+      host: '0.0.0.0',
+      port: 3000,
+      allowedHosts: true,
+      cors: true,
+      proxy,
+    },
+
+    preview: {
+      host: '0.0.0.0',
+      port: 3000,
+      allowedHosts: true,
+      cors: true,
+      proxy,
+    },
 
     // Source maps for the built files: silences Lighthouse's "missing source map"
     // insight and allows debugging production in DevTools. Note the maps are public

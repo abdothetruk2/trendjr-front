@@ -150,14 +150,8 @@
             // stylesheet has loaded (scripts in <body> wait for it). Same pictures
             // as there and in src/components/HeroBanner.jsx (mobile photo on phones, else wide).
             add({
-              rel: 'preload', as: 'image', type: 'image/jpeg', fetchpriority: 'high', media: '(max-width: 639px)',
-              imagesrcset: '/hero-mobile.jpeg',
-              imagesizes: 'calc(100vw - 32px)'
-            });
-            add({
-              rel: 'preload', as: 'image', type: 'image/jpeg', fetchpriority: 'high', media: '(min-width: 640px)',
-              imagesrcset: '/hero-wide.jpg',
-              imagesizes: '(min-width: 1536px) 1392px, (min-width: 1280px) 1232px, calc(100vw - 48px)'
+              rel: 'preload', as: 'image', type: 'image/jpeg', fetchpriority: 'high',
+              href: '/assets/aistudio/WhatsApp_Image_2026-12-14_at_8.43.34_PM_4817c900.jpeg'
             });
             // Banner sizes (Admin > Appearance > Banner) with the same clamps and
             // defaults as src/components/HeroBanner.jsx, so the outline has the size
@@ -166,10 +160,10 @@
             var clampPct = function (v) { return Math.min(100, Math.max(50, Number(v) || 100)) + '%'; };
             window.__trendgrShell = {
               bannerVars: {
-                '--hero-h-m': clampPx(banner.heightMobile, 300, 180, 900),
-                '--hero-h-t': clampPx(banner.heightTablet, 280, 180, 900),
-                '--hero-h-l': clampPx(banner.heightLaptop, 340, 200, 900),
-                '--hero-h-d': clampPx(banner.heightDesktop, 420, 220, 900),
+                '--hero-h-m': clampPx(banner.heightMobile, 200, 190, 260),
+                '--hero-h-t': clampPx(banner.heightTablet, 280, 250, 340),
+                '--hero-h-l': clampPx(banner.heightLaptop, 360, 320, 410),
+                '--hero-h-d': clampPx(banner.heightDesktop, 440, 380, 460),
                 '--hero-w-m': clampPct(banner.widthMobile),
                 '--hero-w-t': clampPct(banner.widthTablet),
                 '--hero-w-l': clampPct(banner.widthLaptop),
@@ -187,8 +181,10 @@
         }
       })();
     </script>
-    <link rel="icon" type="image/png" href="/trendgr.png" />
-    <link rel="apple-touch-icon" href="/trendgr.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <title>trend-gr | Direct Online Shopping for Electronics, Skincare &amp; Home</title>
     <!-- Web fonts from Bunny Fonts (EU, no logging) instead of Google Fonts; never render-blocking -->
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin />
@@ -238,13 +234,9 @@
         <div class="flex-1">
           <div class="container-page pt-3 sm:pt-5">
             <div data-shell="banner" class="mx-auto w-[var(--hero-w-m,100%)] overflow-hidden rounded-2xl bg-white shadow-[0_24px_48px_-24px_rgb(78_13_108/0.4),0_8px_20px_-12px_rgb(17_26_46/0.18)] ring-1 ring-purple-900/10 sm:rounded-3xl sm:w-[var(--hero-w-t,100%)] lg:w-[var(--hero-w-l,100%)] xl:w-[var(--hero-w-d,100%)]">
-              <div class="relative h-[var(--hero-h-m,300px)] w-full overflow-hidden bg-[#2c0540] sm:h-[var(--hero-h-t,280px)] lg:h-[var(--hero-h-l,340px)] xl:h-[var(--hero-h-d,420px)]">
-                <picture class="block h-full w-full">
-                  <source media="(max-width: 639px)" srcset="/hero-mobile.jpeg" type="image/jpeg" width="1600" height="615" />
-                  <source media="(min-width: 640px)" srcset="/hero-wide.jpg" type="image/jpeg" width="1600" height="615" />
-                  <img src="/hero-wide.jpg" width="1600" height="615" alt="" fetchpriority="high" class="block h-full w-full object-cover" />
-                </picture>
-                <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#2c0540]/85 via-[#4e0d6c]/55 to-transparent sm:bg-gradient-to-r sm:from-[#2c0540]/90 sm:via-[#4e0d6c]/65 sm:to-transparent"></div>
+              <div class="relative h-[var(--hero-h-m,200px)] w-full overflow-hidden bg-[#3a0757] sm:h-[var(--hero-h-t,280px)] lg:h-[var(--hero-h-l,360px)] xl:h-[var(--hero-h-d,440px)]">
+                <img src="/assets/aistudio/WhatsApp_Image_2026-12-14_at_8.43.34_PM_4817c900.jpeg" width="1600" height="615" alt="" fetchpriority="high" class="block h-full w-full object-cover object-[76%_center] sm:object-[66%_center] lg:object-center" />
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#240338]/85 via-[#3d085b]/55 via-48% to-transparent sm:from-[#240338]/75 sm:via-[#3d085b]/30 sm:via-38% sm:to-transparent"></div>
               </div>
               <div class="flex flex-col gap-1 border-t border-purple-900/10 p-1.5 sm:gap-2 sm:p-3 lg:flex-row">
                 <span class="grid flex-1 grid-cols-2 gap-1 sm:grid-cols-4 sm:gap-1.5">
