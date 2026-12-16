@@ -50,11 +50,20 @@ export function applyLocalExtPrefs(merged, rawServerPayload) {
   if (!local || typeof local !== 'object') return merged;
 
   if (local.home && merged.home) {
+    if (rawServerPayload?.home?.categoryDisplayMode === undefined && typeof local.home.categoryDisplayMode === 'string') {
+      merged.home.categoryDisplayMode = local.home.categoryDisplayMode;
+    }
     if (rawServerPayload?.home?.autoSlideSections === undefined && Array.isArray(local.home.autoSlideSections)) {
       merged.home.autoSlideSections = [...local.home.autoSlideSections];
     }
     if (rawServerPayload?.home?.sliderInterval === undefined && Number.isFinite(Number(local.home.sliderInterval))) {
       merged.home.sliderInterval = Number(local.home.sliderInterval);
+    }
+  }
+
+  if (local.product && merged.product) {
+    if (rawServerPayload?.product?.shopCategoryFilterStyle === undefined && typeof local.product.shopCategoryFilterStyle === 'string') {
+      merged.product.shopCategoryFilterStyle = local.product.shopCategoryFilterStyle;
     }
   }
 
@@ -74,15 +83,8 @@ export function applyLocalExtPrefs(merged, rawServerPayload) {
     merged.sitemap = { ...merged.sitemap, ...local.sitemap };
   }
 
-  if (local.visualEditor && merged.visualEditor && rawServerPayload?.visualEditor === undefined) {
-    merged.visualEditor = {
-      ...merged.visualEditor,
-      ...local.visualEditor,
-      overrides: local.visualEditor.overrides && typeof local.visualEditor.overrides === 'object' ? { ...local.visualEditor.overrides } : {},
-      blocks: Array.isArray(local.visualEditor.blocks) ? [...local.visualEditor.blocks] : [],
-      scripts: Array.isArray(local.visualEditor.scripts) ? [...local.visualEditor.scripts] : [],
-      customCss: typeof local.visualEditor.customCss === 'string' ? local.visualEditor.customCss : '',
-    };
+  if (local.sectionStyles && typeof local.sectionStyles === 'object' && rawServerPayload?.sectionStyles === undefined) {
+    merged.sectionStyles = { ...(merged.sectionStyles || {}), ...local.sectionStyles };
   }
 
   return merged;

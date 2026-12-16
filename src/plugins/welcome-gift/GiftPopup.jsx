@@ -7,6 +7,7 @@ import useBodyScrollLock from '../../hooks/useBodyScrollLock';
 import useFocusTrap from '../../hooks/useFocusTrap';
 import { useToast } from '../../context/ToastContext';
 import ProductImage from '../../components/ProductImage';
+import { observeResize } from '../../utils/safeResizeObserver';
 import { formatPrice, getImageUrl, getProductView } from '../../utils/product';
 import { convertPrice } from '../../currency';
 import { DEFAULTS, giftText } from './texts';
@@ -167,16 +168,16 @@ function DealRow({ products, onClose, wasLabel, isRtl }) {
     const el = scroller.current;
     if (!el) return;
     const pos = Math.abs(el.scrollLeft); // negative in right-to-left rows
-    setEdges({ start: pos > 4, end: pos + el.clientWidth < el.scrollWidth - 4 });
+    const start = pos > 4;
+    const end = pos + el.clientWidth < el.scrollWidth - 4;
+    setEdges((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
   }, []);
 
   useEffect(() => {
     const el = scroller.current;
     if (!el) return undefined;
     updateEdges();
-    const observer = new ResizeObserver(updateEdges);
-    observer.observe(el);
-    return () => observer.disconnect();
+    return observeResize(el, updateEdges);
   }, [updateEdges, products.length]);
 
   // direction: -1 = towards the start of the row, 1 = towards the end

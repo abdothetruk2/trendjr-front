@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown, ArrowUp, Code2, ExternalLink, Image as ImageIcon, Laptop, Loader2, Monitor, Palette, Plus,
-  RotateCcw, RotateCw, Save, Smartphone, Tablet, Trash2, Type, Undo2, LayoutTemplate, ShoppingBag, PanelBottom,
+  RotateCcw, RotateCw, Save, Smartphone, Sparkles, Tablet, Trash2, Type, Undo2, LayoutTemplate, ShoppingBag, PanelBottom,
   Store, SlidersHorizontal, Languages,
 } from "lucide-react";
 import TextsEditor from "../../src/components/admin/TextsEditor";
+import SectionCustomizer from "../../src/components/admin/SectionCustomizer";
 import { HERO_TEXT_KEYS } from "../../src/components/HeroBanner";
 import { useAiStatus } from "../../src/components/admin/TranslationEditor";
 import i18n from "../../src/i18n/index";
@@ -22,15 +23,16 @@ import { saveLocalExtPrefs } from "../../src/settings/localPrefs";
 import { getImageUrl } from "../../src/utils/product";
 import { PREVIEW_READY, postPreviewSettings, useSiteSettings } from "../../src/settings/SiteSettingsContext";
 import SeoEnhanceBar from "../../src/components/admin/SeoEnhanceBar";
+import { observeResize } from "../../src/utils/safeResizeObserver";
 
 const SECTIONS = EDITABLE_SECTIONS;
 const ICONS = {
-  theme: Palette, branding: Type, banner: ImageIcon, layout: LayoutTemplate, products: ShoppingBag,
+  theme: Palette, branding: Type, banner: ImageIcon, layout: LayoutTemplate, sections: Sparkles, products: ShoppingBag,
   footer: PanelBottom, info: Store, advanced: SlidersHorizontal, customCode: Code2, texts: Languages,
 };
 const TABS = FORM.map((tab) => ({ ...tab, icon: ICONS[tab.key] || Palette }));
 // Which saved sections a tab changes (for "Reset to default")
-const sectionsOfTab = (tab) => [...new Set([...(tab.custom ? [tab.key] : []), ...(tab.groups || []).map((g) => g.section)])];
+const sectionsOfTab = (tab) => [...new Set([...(tab.custom ? [tab.key === "sections" ? "sectionStyles" : tab.key] : []), ...(tab.groups || []).map((g) => g.section)])];
 const DEVICES = [
   { key: "desktop", icon: Monitor, width: 1280 },
   { key: "laptop", icon: Laptop, width: 1024 },
@@ -97,12 +99,17 @@ export default function AdminAppearancePage() {
     try {
       saveLocalExtPrefs({
         home: {
+          categoryDisplayMode: draft.home?.categoryDisplayMode,
           autoSlideSections: draft.home?.autoSlideSections,
           sliderInterval: draft.home?.sliderInterval,
+        },
+        product: {
+          shopCategoryFilterStyle: draft.product?.shopCategoryFilterStyle,
         },
         seo: {
           googleSiteVerification: draft.seo?.googleSiteVerification || "",
         },
+        sectionStyles: draft.sectionStyles || {},
       });
       const res = await api.put("/api/admin/settings", draft);
       const merged = pick(mergeSettings(res.data));
@@ -172,6 +179,14 @@ export default function AdminAppearancePage() {
             {tab === "branding" && <BrandingEditor value={draft.branding} onChange={(patch) => update("branding", patch)} />}
             {tab === "banner" && <BannerEditor value={draft.banner} onChange={(patch) => update("banner", patch)} textsValue={draft.texts} onTextsChange={(patch) => update("texts", patch)} />}
             {tab === "customCode" && <CodeEditor value={draft.customCode} onChange={(patch) => update("customCode", patch)} />}
+            {tab === "sections" && (
+              <SectionCustomizer
+                value={draft.sectionStyles || {}}
+                onChange={(nextStyles) => setDraft((d) => ({ ...d, sectionStyles: nextStyles }))}
+                lang={lang}
+                onLangChange={setLang}
+              />
+            )}
             {tab === "texts" && <TextsEditor value={draft.texts} onChange={(patch) => update("texts", patch)} lang={lang} onLangChange={setLang} />}
             {(() => {
               const current = TABS.find((x) => x.key === tab);
@@ -242,10 +257,11 @@ function LivePreview({ draft, plugins }) {
 
   useEffect(() => {
     const box = boxRef.current;
-    if (!box || typeof ResizeObserver === "undefined") return undefined;
-    const observer = new ResizeObserver(([entry]) => setBoxWidth(entry.contentRect.width));
-    observer.observe(box);
-    return () => observer.disconnect();
+    if (!box) return undefined;
+    return observeResize(box, ([entry]) => {
+      const next = Math.round(entry?.contentRect?.width || 0);
+      setBoxWidth((prev) => (prev === next ? prev : next));
+    });
   }, []);
 
   // Send every change to the preview (it also asks when it (re)loads)

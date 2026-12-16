@@ -1,5 +1,6 @@
 import { DEFAULT_SETTINGS } from './schema';
 import { applyLocalExtPrefs } from './localPrefs';
+import { collectCustomSectionFonts } from '../utils/sectionStyles';
 
 export { DEFAULT_SETTINGS };
 
@@ -22,11 +23,6 @@ export function mergeSettings(saved) {
     out[section] = { ...structuredClone(defaults), ...(value && typeof value === 'object' && !Array.isArray(value) ? value : {}) };
   }
   out.banner.slides = Array.isArray(saved?.banner?.slides) ? saved.banner.slides : [];
-  if (out.visualEditor) {
-    out.visualEditor.overrides = out.visualEditor.overrides && typeof out.visualEditor.overrides === 'object' ? out.visualEditor.overrides : {};
-    out.visualEditor.blocks = Array.isArray(out.visualEditor.blocks) ? out.visualEditor.blocks : [];
-    out.visualEditor.scripts = Array.isArray(out.visualEditor.scripts) ? out.visualEditor.scripts : [];
-  }
   return applyLocalExtPrefs(out, saved);
 }
 
@@ -155,6 +151,12 @@ export function applyTheme(theme) {
   ].filter(Boolean).join('\n');
 }
 
+export function applySectionFonts(sectionStyles) {
+  for (const font of collectCustomSectionFonts(sectionStyles)) {
+    ensureFont(font);
+  }
+}
+
 export function applyFavicon(path, resolve) {
   const links = [...document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]')];
   if (!links.length) return;
@@ -204,14 +206,5 @@ export function applyCustomCode(code, { allowScripts = true } = {}) {
     }
   };
 
-  // Lazy-load jQuery only when custom HTML/scripts are configured and may call $()
-  const needsJquery = !window.jQuery && /\$|jQuery/.test(`${c.head || ''}${c.body || ''}`);
-  if (needsJquery) {
-    import('jquery').then((mod) => {
-      window.$ = window.jQuery = mod.default;
-      run();
-    }).catch(() => run());
-  } else {
-    run();
-  }
+  run();
 }

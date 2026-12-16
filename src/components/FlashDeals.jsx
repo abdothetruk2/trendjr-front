@@ -9,6 +9,8 @@ import { formatPrice, getProductView, toNumber } from '../utils/product';
 import { computeNextScrollLeft } from '../utils/sliderConfig';
 import useLanguage from '../i18n/useLanguage';
 import { formatNumber } from '../utils/format';
+import SectionIcon from './SectionIcon';
+import { getSectionStyle, getSectionWrapperStyle, resolveSectionText } from '../utils/sectionStyles';
 
 const MAX_DEALS = 12;
 const TOP_DEALS_PATH = `/api/products?discounted=true&sort=discount&page=1&limit=6`;
@@ -16,8 +18,10 @@ const TOP_DEALS_PATH = `/api/products?discounted=true&sort=discount&page=1&limit
 // Flash-sale products (GET /api/products/flash, loaded by the page). When there
 // are none, the section shows the real biggest discounts instead ("Top deals").
 export default function FlashDeals({ products = [], loading = false, error = '', onRetry, autoSlide = false, intervalMs = 4000 }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { settings } = useSiteSettings();
+  const sec = getSectionStyle(settings, 'flashDeals');
+  const wrapperStyle = getSectionWrapperStyle(sec, lang);
   const scroller = useRef(null);
   const hovering = useRef(false);
   const pausedUntil = useRef(0);
@@ -67,24 +71,33 @@ export default function FlashDeals({ products = [], loading = false, error = '',
     el.scrollBy({ left: dir * (rtl ? -1 : 1) * step, behavior: 'smooth' });
   };
 
+  if (sec.hidden) return null;
   // Fewer than two deals: no section (one card would leave half the row empty)
   if (!busy && !failed && deals.length === 0) return null;
 
+  const titleText = resolveSectionText(sec, 'title', lang, isFlash ? t('deals.flashTitle') : t('deals.topTitle'));
+  const subtitleText = resolveSectionText(sec, 'subtitle', lang, isFlash ? t('deals.flashText') : t('deals.topText'));
+  const customIcon = sec.icon && sec.icon !== 'none' ? sec.icon : '';
+
   return (
-    <section id="flash-deals" className="container-page py-5 scroll-mt-24" aria-labelledby="deals-title">
+    <section id="flash-deals" style={wrapperStyle} className="container-page py-5 scroll-mt-24" aria-labelledby="deals-title">
       <div className="card p-5 sm:p-6">
         {/* Section Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2">
-              <div className="icon-box-primary w-8 h-8">
-                {isFlash
-                  ? <Flame className="w-5 h-5 fill-primary text-primary" aria-hidden="true" />
-                  : <BadgePercent className="w-5 h-5 text-primary" aria-hidden="true" />}
-              </div>
+              {sec.icon !== 'none' && (
+                <div className="icon-box-primary w-8 h-8">
+                  {customIcon
+                    ? <SectionIcon name={customIcon} size={Number(sec.iconSize) || 20} color={sec.iconColor || '#4e0d6c'} />
+                    : isFlash
+                      ? <Flame className="w-5 h-5 fill-primary text-primary" aria-hidden="true" />
+                      : <BadgePercent className="w-5 h-5 text-primary" aria-hidden="true" />}
+                </div>
+              )}
               <div>
-                <h2 id="deals-title" className="heading text-lg sm:text-xl leading-none">{isFlash ? t('deals.flashTitle') : t('deals.topTitle')}</h2>
-                <p className="text-muted mt-0.5">{isFlash ? t('deals.flashText') : t('deals.topText')}</p>
+                <h2 id="deals-title" style={sec.titleColor ? { color: sec.titleColor } : undefined} className="heading text-lg sm:text-xl leading-none">{titleText}</h2>
+                <p className="text-muted mt-0.5">{subtitleText}</p>
               </div>
             </div>
 

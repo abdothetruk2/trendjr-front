@@ -29,7 +29,7 @@ function ChatButton({ config }) {
   const label = config.label && config.label !== DEFAULT_LABEL ? config.label : whatsapp ? t('chat.whatsapp') : t('chat.label');
   // The side chosen in the settings, in every language (not mirrored in Arabic): the gift
   // button has the other corner
-  const side = config.position === 'left' ? 'left-4' : 'right-4';
+  const side = config.position === 'left' ? 'left-3 sm:left-4' : 'right-3 sm:right-4';
   return (
     <a
       href={href}
@@ -39,9 +39,9 @@ function ChatButton({ config }) {
       title={label}
       data-print-hide
       style={{ background: config.color || '#25d366' }}
-      className={`fixed bottom-20 z-[45] grid h-12 w-12 place-items-center rounded-full text-white shadow-xl transition-transform hover:scale-105 sm:bottom-6 sm:h-14 sm:w-14 ${side}`}
+      className={`fixed bottom-[74px] z-[45] grid h-11 w-11 place-items-center rounded-full text-white shadow-lg transition-transform hover:scale-105 sm:bottom-6 sm:h-14 sm:w-14 sm:shadow-xl ${side}`}
     >
-      {whatsapp ? <WhatsAppIcon size={28} /> : <MessageCircle className="h-7 w-7" aria-hidden="true" />}
+      {whatsapp ? <WhatsAppIcon size={24} /> : <MessageCircle className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />}
     </a>
   );
 }

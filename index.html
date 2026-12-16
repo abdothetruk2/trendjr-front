@@ -19,14 +19,14 @@
     <meta property="og:title" content="trend-gr – Electronics, Skincare, Toys &amp; Home Essentials" />
     <meta property="og:description" content="Shop trending electronics, skincare, toys, AI watches &amp; home essentials at trend-gr. Fair prices incl. VAT, fast 2–4 day shipping, free over €49." />
     <meta property="og:url" content="https://trend-gr.de/" />
-    <meta property="og:image" content="https://trend-gr.de/assets/aistudio/WhatsApp_Image_2026-12-14_at_8.43.34_PM_4817c900.jpeg" />
-    <meta property="og:image:width" content="1600" />
-    <meta property="og:image:height" content="615" />
+    <meta property="og:image" content="https://trend-gr.de/assets/aistudio/hero-wide-2400_d9144a06.webp" />
+    <meta property="og:image:width" content="2400" />
+    <meta property="og:image:height" content="800" />
     <meta property="og:image:alt" content="trend-gr – Electronics, Skincare, Toys &amp; Home Essentials" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="trend-gr – Electronics, Skincare, Toys &amp; Home Essentials" />
     <meta name="twitter:description" content="Shop trending electronics, skincare, toys, AI watches &amp; home essentials at trend-gr. Fair prices incl. VAT, fast 2–4 day shipping, free over €49." />
-    <meta name="twitter:image" content="https://trend-gr.de/assets/aistudio/WhatsApp_Image_2026-12-14_at_8.43.34_PM_4817c900.jpeg" />
+    <meta name="twitter:image" content="https://trend-gr.de/assets/aistudio/hero-wide-2400_d9144a06.webp" />
     <script type="application/ld+json" id="seo-jsonld">
       {
         "@context": "https://schema.org",
@@ -37,7 +37,7 @@
             "name": "trend-gr",
             "url": "https://trend-gr.de/",
             "logo": "https://trend-gr.de/apple-touch-icon.png",
-            "image": "https://trend-gr.de/assets/aistudio/WhatsApp_Image_2026-12-14_at_8.43.34_PM_4817c900.jpeg"
+            "image": "https://trend-gr.de/assets/aistudio/hero-wide-2400_d9144a06.webp"
           },
           {
             "@type": "WebSite",
@@ -76,7 +76,7 @@
         }
       };
       for(var i=0;i<events.length;i++)f.addEventListener(events[i],loadThirdParty,{capture:true,passive:true});
-      setTimeout(function(){if('requestIdleCallback'in f)f.requestIdleCallback(loadThirdParty,{timeout:2000});else loadThirdParty();},4000);
+      setTimeout(function(){if('requestIdleCallback'in f)f.requestIdleCallback(loadThirdParty,{timeout:2500});else loadThirdParty();},5500);
       }(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
       fbq('init', '1508688624513323');
       fbq('init', '1689694882688414');
@@ -184,36 +184,33 @@
             (/^[A-Za-z0-9 ]{2,40}$/.test(font) && font !== 'System' ? '"' + font + '", ' : '') + 'ui-sans-serif, system-ui, sans-serif';
           var maintenance = !!(store && store.advanced && store.advanced.maintenance);
           if (first === 'banner' && (!banner.mode || banner.mode === 'default') && !header.showPromoBar && !maintenance) {
-            // The picture starts downloading now: the outline's own <img> appears only after the
-            // stylesheet has loaded (scripts in <body> wait for it). Same pictures
-            // as there and in src/components/HeroBanner.jsx (mobile photo on phones, else wide).
+            var isPhone = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches;
             add({
-              rel: 'preload', as: 'image', type: 'image/jpeg', fetchpriority: 'high',
-              href: '/assets/aistudio/WhatsApp_Image_2026-12-14_at_8.43.34_PM_4817c900.jpeg'
+              rel: 'preload', as: 'image', type: 'image/webp', fetchpriority: 'high',
+              href: isPhone ? '/assets/aistudio/hero-wide-sm.webp' : '/assets/aistudio/hero-wide-2400_d9144a06.webp'
             });
-            // Banner sizes (Admin > Appearance > Banner) with the same clamps and
-            // defaults as src/components/HeroBanner.jsx, so the outline has the size
-            // the app's banner will have
             var clampPx = function (v, d, min, max) { return Math.min(max, Math.max(min, Number(v) || d)) + 'px'; };
             var clampPct = function (v) { return Math.min(100, Math.max(50, Number(v) || 100)) + '%'; };
+            var catMode = (store && store.home && store.home.categoryDisplayMode) || 'photo_filter';
+            var isLegacyBanner = Number(banner.heightDesktop) === 300 && Number(banner.heightLaptop) === 275 && Number(banner.heightTablet) === 215 && Number(banner.heightMobile) === 260;
             window.__trendgrShell = {
               bannerVars: {
-                '--hero-h-m': clampPx(banner.heightMobile, 200, 190, 260),
-                '--hero-h-t': clampPx(banner.heightTablet, 280, 250, 340),
-                '--hero-h-l': clampPx(banner.heightLaptop, 360, 320, 410),
-                '--hero-h-d': clampPx(banner.heightDesktop, 440, 380, 460),
+                '--hero-h-m': clampPx(isLegacyBanner ? 218 : banner.heightMobile, 218, 212, 260),
+                '--hero-h-t': clampPx(isLegacyBanner ? 280 : banner.heightTablet, 280, 250, 340),
+                '--hero-h-l': clampPx(isLegacyBanner ? 360 : banner.heightLaptop, 360, 320, 410),
+                '--hero-h-d': clampPx(isLegacyBanner ? 430 : banner.heightDesktop, 430, 380, 460),
                 '--hero-w-m': clampPct(banner.widthMobile),
                 '--hero-w-t': clampPct(banner.widthTablet),
                 '--hero-w-l': clampPct(banner.widthLaptop),
                 '--hero-w-d': clampPct(banner.widthDesktop)
               },
-              // same rules as src/plugins/announcement-bar (it is off unless turned on)
               announcement: bar.enabled === true && /\S/.test(barText) && !barClosed ? { text: barText, background: barConfig.background || '#4e0d6c' } : null,
               font: fontFamily,
               logoHeight: !store ? 51 : branding.logo ? Math.max(40, Number(branding.logoHeight) || 40) : 40,
               nav: header.showNav !== false,
               switchers: header.showLanguage !== false || header.showCurrency !== false,
-              categories: categories
+              categories: categories,
+              catMode: catMode
             };
           }
         }
@@ -257,33 +254,36 @@
             <div class="container-page py-1.5"><div data-shell="nav-row" class="h-10 sm:h-8"></div></div>
           </div>
         </div>
-        <div data-shell="categories" class="border-b border-slate-200/70 bg-white">
-          <div class="container-page flex items-center gap-1.5 overflow-hidden py-2.5">
-            <span class="h-7 w-12 shrink-0 rounded-full bg-slate-200 sm:h-8"></span>
-            <span class="h-7 w-28 shrink-0 rounded-full bg-slate-200 sm:h-8"></span>
-            <span class="h-7 w-28 shrink-0 rounded-full bg-slate-200 sm:h-8"></span>
-            <span class="h-7 w-28 shrink-0 rounded-full bg-slate-200 sm:h-8"></span>
-            <span class="h-7 w-28 shrink-0 rounded-full bg-slate-200 sm:h-8"></span>
-            <span class="h-7 w-28 shrink-0 rounded-full bg-slate-200 sm:h-8"></span>
-            <span class="h-7 w-28 shrink-0 rounded-full bg-slate-200 sm:h-8"></span>
-            <span class="h-7 w-28 shrink-0 rounded-full bg-slate-200 sm:h-8"></span>
-          </div>
-        </div>
         <div class="flex-1">
           <div class="container-page pt-3 sm:pt-5">
-            <div data-shell="banner" class="mx-auto w-[var(--hero-w-m,100%)] overflow-hidden rounded-2xl bg-white shadow-[0_24px_48px_-24px_rgb(78_13_108/0.4),0_8px_20px_-12px_rgb(17_26_46/0.18)] ring-1 ring-purple-900/10 sm:rounded-3xl sm:w-[var(--hero-w-t,100%)] lg:w-[var(--hero-w-l,100%)] xl:w-[var(--hero-w-d,100%)]">
-              <div class="relative h-[var(--hero-h-m,200px)] w-full overflow-hidden bg-[#3a0757] sm:h-[var(--hero-h-t,280px)] lg:h-[var(--hero-h-l,360px)] xl:h-[var(--hero-h-d,440px)]">
-                <img src="/assets/aistudio/WhatsApp_Image_2026-12-14_at_8.43.34_PM_4817c900.jpeg" width="1600" height="615" alt="" fetchpriority="high" class="block h-full w-full object-cover object-[76%_center] sm:object-[66%_center] lg:object-center" />
-                <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#240338]/85 via-[#3d085b]/55 via-48% to-transparent sm:from-[#240338]/75 sm:via-[#3d085b]/30 sm:via-38% sm:to-transparent"></div>
+            <div data-shell="banner" class="mx-auto w-full overflow-hidden rounded-2xl bg-[#f4e9ec] shadow-[0_16px_38px_-18px_rgba(78,13,108,0.28)] ring-1 ring-purple-900/10 sm:rounded-[26px]">
+              <div class="relative aspect-[2.68/1] w-full max-h-[430px] overflow-hidden bg-[#f4e9ec] sm:aspect-[2.92/1] lg:aspect-[3/1]">
+                <picture>
+                  <source type="image/webp" media="(max-width: 639px)" srcset="/assets/aistudio/hero-wide-sm.webp" />
+                  <source type="image/webp" srcset="/assets/aistudio/hero-wide-sm.webp 960w, /assets/aistudio/hero-wide-2400_d9144a06.webp 2400w" sizes="(max-width: 1440px) 100vw, 1380px" />
+                  <img src="/assets/aistudio/hero-wide-2400_d9144a06.webp" width="2400" height="800" alt="" fetchpriority="high" class="block h-full w-full object-cover object-center" />
+                </picture>
               </div>
-              <div class="flex flex-col gap-1 border-t border-purple-900/10 p-1.5 sm:gap-2 sm:p-3 lg:flex-row">
-                <span class="grid flex-1 grid-cols-2 gap-1 sm:grid-cols-4 sm:gap-1.5">
-                  <span class="h-10 rounded-xl bg-slate-100 sm:h-12"></span>
-                  <span class="h-10 rounded-xl bg-slate-100 sm:h-12"></span>
-                  <span class="h-10 rounded-xl bg-slate-100 sm:h-12"></span>
-                  <span class="h-10 rounded-xl bg-slate-100 sm:h-12"></span>
-                </span>
-              </div>
+            </div>
+          </div>
+          <div class="container-page pt-3.5 pb-1.5 sm:pt-5 sm:pb-2.5">
+            <div class="mb-2.5 h-6 sm:mb-4 sm:h-8"></div>
+            <div class="grid grid-cols-5 divide-x divide-slate-200/80 overflow-hidden rounded-2xl border border-purple-100/90 bg-white sm:rounded-[26px]">
+              <span class="h-[88px] sm:h-[118px]"></span>
+              <span class="h-[88px] sm:h-[118px]"></span>
+              <span class="h-[88px] sm:h-[118px]"></span>
+              <span class="h-[88px] sm:h-[118px]"></span>
+              <span class="h-[88px] sm:h-[118px]"></span>
+            </div>
+          </div>
+          <div data-shell="categories" class="container-page py-4 sm:py-5">
+            <div class="flex items-start gap-3.5 overflow-hidden px-2 py-4 sm:gap-5 lg:gap-7">
+              <div class="flex w-[84px] shrink-0 flex-col items-center gap-2 sm:w-[112px] lg:w-[124px]"><span class="h-[76px] w-[76px] rounded-full bg-[#efe4f7] sm:h-[100px] sm:w-[100px] lg:h-[114px] lg:w-[114px]"></span><span class="h-3 w-14 rounded bg-slate-200/80"></span></div>
+              <div class="flex w-[84px] shrink-0 flex-col items-center gap-2 sm:w-[112px] lg:w-[124px]"><span class="h-[76px] w-[76px] rounded-full bg-[#efe4f7] sm:h-[100px] sm:w-[100px] lg:h-[114px] lg:w-[114px]"></span><span class="h-3 w-14 rounded bg-slate-200/80"></span></div>
+              <div class="flex w-[84px] shrink-0 flex-col items-center gap-2 sm:w-[112px] lg:w-[124px]"><span class="h-[76px] w-[76px] rounded-full bg-[#efe4f7] sm:h-[100px] sm:w-[100px] lg:h-[114px] lg:w-[114px]"></span><span class="h-3 w-14 rounded bg-slate-200/80"></span></div>
+              <div class="flex w-[84px] shrink-0 flex-col items-center gap-2 sm:w-[112px] lg:w-[124px]"><span class="h-[76px] w-[76px] rounded-full bg-[#efe4f7] sm:h-[100px] sm:w-[100px] lg:h-[114px] lg:w-[114px]"></span><span class="h-3 w-14 rounded bg-slate-200/80"></span></div>
+              <div class="flex w-[84px] shrink-0 flex-col items-center gap-2 sm:w-[112px] lg:w-[124px]"><span class="h-[76px] w-[76px] rounded-full bg-[#efe4f7] sm:h-[100px] sm:w-[100px] lg:h-[114px] lg:w-[114px]"></span><span class="h-3 w-14 rounded bg-slate-200/80"></span></div>
+              <div class="flex w-[84px] shrink-0 flex-col items-center gap-2 sm:w-[112px] lg:w-[124px]"><span class="h-[76px] w-[76px] rounded-full bg-[#efe4f7] sm:h-[100px] sm:w-[100px] lg:h-[114px] lg:w-[114px]"></span><span class="h-3 w-14 rounded bg-slate-200/80"></span></div>
             </div>
           </div>
         </div>

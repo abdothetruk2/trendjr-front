@@ -152,6 +152,9 @@ export default defineConfig(({ command, mode }) => {
     // insight and allows debugging production in DevTools. Note the maps are public
     // (anyone can read the original source); set this to false to stop shipping them.
     build: {
+      target: 'es2020',
+      cssCodeSplit: true,
+      minify: 'esbuild',
       sourcemap: true,
       rollupOptions: {
         output: {

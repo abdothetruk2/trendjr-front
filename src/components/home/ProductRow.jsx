@@ -7,12 +7,19 @@ import useApi from '../../hooks/useApi';
 import useLanguage from '../../i18n/useLanguage';
 import { useSiteSettings } from '../../settings/SiteSettingsContext';
 import { computeNextScrollLeft } from '../../utils/sliderConfig';
+import { observeResize } from '../../utils/safeResizeObserver';
+import {
+  getSectionStyle,
+  getSectionWrapperStyle,
+  resolveSectionText,
+} from '../../utils/sectionStyles';
 
 // A homepage section: its title, then one horizontal slider of product cards.
 // On phones, 2 cards sit cleanly with a subtle peek of the next card plus tap controls and dots.
 // Best sellers auto-slides by default; other sections follow Admin > Appearance > Layout.
 export default function ProductRow({
   id,
+  sectionId = '',
   title,
   text = '',
   path,
@@ -22,16 +29,29 @@ export default function ProductRow({
   autoSlide = false,
   intervalMs = 4000,
 }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const { settings } = useSiteSettings();
+  const sec = sectionId ? getSectionStyle(settings, sectionId) : {};
+  const wrapperStyle = getSectionWrapperStyle(sec, lang);
+  const resolvedTitle = resolveSectionText(sec, 'title', lang, title);
+  const resolvedSubtitle = resolveSectionText(sec, 'subtitle', lang, text);
+  const resolvedEyebrow = resolveSectionText(sec, 'badge', lang, '');
   const { data, loading, error, retry } = useApi(path, { live: true });
   const items = (Array.isArray(data) ? data : []).filter((p) => !keep || keep(p));
 
+  if (sec.hidden) return null;
   if (!loading && !error && items.length < minItems) return null;
 
   return (
-    <section id={id} className="container-page render-later scroll-mt-24 py-5" aria-labelledby={`${id}-title`}>
+    <section id={id} style={wrapperStyle} className="container-page render-later scroll-mt-24 py-5" aria-labelledby={`${id}-title`}>
       <SectionHeader
-        title={title}
+        eyebrow={resolvedEyebrow}
+        title={resolvedTitle}
+        subtitle={resolvedSubtitle}
+        icon={sec.icon}
+        iconColor={sec.iconColor}
+        iconSize={Number(sec.iconSize) || 22}
+        titleColor={sec.titleColor}
         id={`${id}-title`}
         action={viewAllHref && items.length > 0 ? (
           <Link to={viewAllHref} className="link-primary py-1 text-xs sm:text-sm">
@@ -39,7 +59,6 @@ export default function ProductRow({
           </Link>
         ) : null}
       />
-      {text && <p className="-mt-2 mb-4 text-sm text-slate-500">{text}</p>}
 
       {loading && !data ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:gap-5" aria-busy="true">
@@ -83,27 +102,34 @@ export function CardRow({ items, autoSlide = false, intervalMs = 4000 }) {
     const pages = maxScroll <= 8 ? 1 : Math.min(8, Math.max(2, Math.ceil(el.scrollWidth / Math.max(1, el.clientWidth * 0.85))));
     const ratio = maxScroll > 0 ? Math.min(1, pos / maxScroll) : 0;
     const page = pages > 1 ? Math.min(pages - 1, Math.round(ratio * (pages - 1))) : 0;
-    setNav({
+    const next = {
       canPrev: pos > 8,
       canNext: pos < maxScroll - 8,
       page,
       pages,
-    });
+    };
+    setNav((prev) => (
+      prev.canPrev === next.canPrev
+      && prev.canNext === next.canNext
+      && prev.page === next.page
+      && prev.pages === next.pages
+        ? prev
+        : next
+    ));
   }, []);
 
   useEffect(() => {
     const el = scroller.current;
     if (!el) return undefined;
     syncNav();
-    const ro = new ResizeObserver(syncNav);
-    ro.observe(el);
+    const stopResize = observeResize(el, syncNav);
     let io;
     if (typeof IntersectionObserver !== 'undefined') {
       io = new IntersectionObserver(([entry]) => { visible.current = Boolean(entry?.isIntersecting); }, { threshold: 0.15 });
       io.observe(el);
     }
     return () => {
-      ro.disconnect();
+      stopResize();
       io?.disconnect();
     };
   }, [syncNav, items.length]);

@@ -2,19 +2,22 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import api from '../services/api';
 import { formatPrice, formatMoney, getImageUrl } from '../utils/product';
-import { sanitizeSelector } from '../utils/visualEditor';
 
-// Global Trend Gr Runtime Developer SDK (window.TrendGr).
-// Allows any developer or live Visual Editor script (React, jQuery, or Vanilla JS)
-// to mount React components into any CSS selector, register runtime PluginSlot widgets
-// without rebuilding, emit/subscribe to storefront events, or call Trend Gr APIs.
+// Lightweight Trend Gr Runtime Plugin SDK (window.TrendGr).
+// Allows plugins to register runtime PluginSlot widgets, emit/subscribe to storefront events,
+// or mount React components cleanly with zero external library bloat.
 
 const slotRegistry = new Map(); // slotName -> Map<id, { id, Component }>
 const slotListeners = new Set();
 const eventListeners = new Map(); // eventName -> Set<fn>
 const mountedRoots = new Map(); // mountId -> { root, host }
 
-let jqueryPromise = null;
+function sanitizeSelector(selector) {
+  const s = String(selector || '').trim();
+  if (!s || s.length > 260) return '';
+  if (/[{};<>`\\]/.test(s)) return '';
+  return s;
+}
 
 function notifySlots() {
   for (const fn of slotListeners) {
@@ -74,17 +77,7 @@ export const pluginEvents = {
 };
 
 export async function loadJQuery() {
-  if (typeof window !== 'undefined' && window.jQuery) return window.jQuery;
-  if (!jqueryPromise) {
-    jqueryPromise = import('jquery').then((mod) => {
-      const jq = mod.default || mod;
-      if (typeof window !== 'undefined') {
-        window.$ = window.jQuery = jq;
-      }
-      return jq;
-    });
-  }
-  return jqueryPromise;
+  return typeof window !== 'undefined' ? window.jQuery || null : null;
 }
 
 /**

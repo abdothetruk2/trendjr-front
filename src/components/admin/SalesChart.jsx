@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { formatPrice } from '../../utils/product';
+import { observeResize } from '../../utils/safeResizeObserver';
 import { formatDayKey, formatNumber } from '../../utils/format';
 import { SITE, CURRENCY_SYMBOL } from '../../config/site';
 import i18n from '../../i18n';
@@ -48,9 +49,10 @@ export default function SalesChart({ data = [], refreshing = false }) {
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return undefined;
-    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    observer.observe(el);
-    return () => observer.disconnect();
+    return observeResize(el, ([entry]) => {
+      const next = Math.round(entry?.contentRect?.width || 0);
+      setWidth((prev) => (prev === next ? prev : next));
+    });
   }, [showTable]);
 
   const max = useMemo(() => Math.max(0, ...data.map((d) => d.revenue)), [data]);

@@ -731,6 +731,7 @@
    "banner": "Banner",
    "customCode": "Code",
    "layout": "Aufbau",
+   "sections": "Bereiche",
    "products": "Produkte",
    "footer": "Fußzeile",
    "info": "Shop-Infos",
@@ -1165,7 +1166,12 @@
    "cover": "Box füllen",
    "contain": "Ganzes Bild",
    "portrait": "Hochformat 3:4",
-   "landscape": "Querformat 4:3"
+   "landscape": "Querformat 4:3",
+   "photo_filter": "Fotokreise (Filter)",
+   "photo_links": "Fotokreise (Links)",
+   "filter_bar": "Filterleiste",
+   "photo_circles": "Fotokreise",
+   "classic": "Klassischer Filter"
   },
   "theme": {
    "textColor": "Haupttextfarbe",
@@ -1199,9 +1205,11 @@
   },
   "home": {
    "sections": "Bereiche der Startseite",
-   "sectionsHint": "Mit den Pfeilen die Reihenfolge ändern, mit dem Auge ausblenden. Die Kategorieleiste bleibt immer oben.",
+   "sectionsHint": "Mit den Pfeilen die Reihenfolge ändern, mit dem Auge ausblenden.",
+   "categoryDisplayMode": "Kategorie-Ansicht & Filter",
+   "categoryDisplayModeHint": "Zeige runde Kategorie-Fotos als Live-Produktfilter, als direkte Kategorie-Links oder ersetze sie durch eine kompakte Filterleiste.",
    "sectionNames": {
-    "categories": "Kategorieleiste",
+    "categories": "Kategorien",
     "banner": "Banner",
     "flashDeals": "Blitzangebote",
     "products": "Neueste Produkte",
@@ -1220,6 +1228,8 @@
   },
   "product": {
    "perPage": "Produkte pro Seite",
+   "shopCategoryFilterStyle": "Kategoriefilter im Shop",
+   "shopCategoryFilterStyleHint": "Runde Kategorie-Fotos als visueller Filter im Shop oder klassische Filterleiste.",
    "gridColumns": "Produkte pro Zeile (Computer)",
    "gridColumnsPhone": "Produkte pro Zeile (Handy)",
    "hideWithoutImage": "Produkte ohne Foto ausblenden",

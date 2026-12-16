@@ -116,7 +116,9 @@
   "categoryLabel": "Category:",
   "allProducts": "All products",
   "close": "Close categories",
-  "productCategories": "Product categories"
+  "productCategories": "Product categories",
+  "photoView": "Photo circles",
+  "filterBarView": "Filter bar"
  },
  "common": {
   "sending": "Sending",

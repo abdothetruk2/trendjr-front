@@ -23,7 +23,6 @@ import { useAuth } from './context/AuthContext';
 import useLanguage from './i18n/useLanguage';
 import { PluginSlot, PluginPage, PLUGIN_ROUTES } from './plugins';
 import WelcomeCoupon from './components/WelcomeCoupon';
-import VisualEditorRuntime from './components/VisualEditorRuntime';
 import { useAdSense } from './utils/adsense';
 import { afterFirstInteraction } from './utils/welcomeCoupon';
 
@@ -86,7 +85,6 @@ const AdminCouponsPage = lazyPage(() => import('../pages/admin/AdminCouponsPage'
 const AdminGiftsPage = lazyPage(() => import('../pages/admin/AdminGiftsPage'));
 const AdminSettingsPage = lazyPage(() => import('../pages/admin/AdminSettingsPage'));
 const AdminAppearancePage = lazyPage(() => import('../pages/admin/AdminAppearancePage'));
-const AdminVisualEditorPage = lazyPage(() => import('../pages/admin/AdminVisualEditorPage'));
 const AdminSitemapPage = lazyPage(() => import('../pages/admin/AdminSitemapPage'));
 const AdminImportPage = lazyPage(() => import('../pages/admin/AdminImportPage'));
 const AdminBulkUrlImportPage = lazyPage(() => import('../pages/admin/AdminBulkUrlImportPage'));
@@ -218,7 +216,6 @@ function StoreLayout() {
 
         <PluginSlot name="store.overlay" />
         <WelcomeCoupon />
-        <VisualEditorRuntime />
       </div>
     </QuickViewProvider>
   );
@@ -334,7 +331,6 @@ export default function App() {
           <Route path="payments" element={<AdminPaymentsPage />} />
           <Route path="settings" element={<AdminSettingsPage />} />
           <Route path="appearance" element={<AdminAppearancePage />} />
-          <Route path="visual-editor" element={<AdminVisualEditorPage />} />
           <Route path="sitemap" element={<AdminSitemapPage />} />
           <Route path="import" element={<AdminImportPage />} />
           <Route path="import-urls" element={<AdminBulkUrlImportPage />} />

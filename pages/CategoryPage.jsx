@@ -2,9 +2,12 @@ import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowRight, RotateCw } from "lucide-react";
 import useCategories from "../src/hooks/useCategories";
+import CategoryStrip from "../src/components/CategoryStrip";
 import CategorySidebar from "../src/components/CategorySidebar";
 import ProductGrid from "../src/components/ProductGrid";
 import { getCategoryLabel, getText } from "../src/utils/product";
+import { getShopCategoryFilterStyle } from "../src/utils/categoryPhotos";
+import { useSiteSettings } from "../src/settings/SiteSettingsContext";
 import useLanguage from "../src/i18n/useLanguage";
 import { usePageMeta, toMetaDescription } from "../src/i18n/seo";
 import { SITE } from "../src/config/site";
@@ -16,6 +19,8 @@ const categoryHref = (slug) => (slug === "all" ? "/shop" : `/category/${encodeUR
 // /category/:id — :id can be the category slug, numeric id or MongoDB _id
 export default function CategoryPage() {
   const { id } = useParams();
+  const { settings } = useSiteSettings();
+  const shopFilterStyle = getShopCategoryFilterStyle(settings.product);
   const { data, loading, error, retry } = useCategories();
   const category = Array.isArray(data)
     ? data.find((c) => c.slug === id || c._id === id || String(c.id) === id)
@@ -82,7 +87,7 @@ export default function CategoryPage() {
   return (
     <main className="min-h-screen bg-surface py-6 sm:py-8">
       <div className="container-page">
-        <div className="relative mb-3 overflow-hidden rounded-3xl bg-secondary px-7 py-10 text-white sm:px-12 sm:py-12">
+        <div className="relative mb-4 overflow-hidden rounded-3xl bg-secondary px-7 py-10 text-white sm:px-12 sm:py-12">
           <div className="absolute inset-y-0 end-0 hidden w-1/2 bg-[radial-gradient(circle_at_center,rgba(160,82,201,0.35),transparent_60%)] md:block" aria-hidden="true" />
           <p className="eyebrow text-primary-200!">{t("categoryPage.eyebrow")}</p>
           <h1 className="mt-2 text-3xl font-black sm:text-4xl">{getCategoryLabel(category)}</h1>
@@ -93,6 +98,22 @@ export default function CategoryPage() {
             {t("categoryPage.browseAll")} <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
+
+        {shopFilterStyle === "photo_circles" && (
+          <div className="mb-3">
+            <CategoryStrip
+              categories={data}
+              loading={loading}
+              error={error}
+              onRetry={retry}
+              cat={category.slug}
+              mode="photo_links"
+              compact
+              embedded
+            />
+          </div>
+        )}
+
         <PluginSlot name="category.top" category={category} />
         <div className="mt-4 grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
           <CategorySidebar active={category.slug} hrefFor={categoryHref} />

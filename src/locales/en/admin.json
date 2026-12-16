@@ -731,6 +731,7 @@
    "banner": "Banner",
    "customCode": "Code",
    "layout": "Layout",
+   "sections": "Sections",
    "products": "Products",
    "footer": "Footer",
    "info": "Store info",
@@ -1193,7 +1194,12 @@
    "3": "3",
    "4": "4",
    "5": "5",
-   "6": "6"
+   "6": "6",
+   "photo_filter": "Photo circles (filter)",
+   "photo_links": "Photo circles (links)",
+   "filter_bar": "Filter bar",
+   "photo_circles": "Photo circles",
+   "classic": "Classic filter"
   },
   "theme": {
    "textColor": "Main text color",
@@ -1227,9 +1233,11 @@
   },
   "home": {
    "sections": "Homepage sections",
-   "sectionsHint": "Use the arrows to change the order and the eye to hide a section. The category bar always stays at the top.",
+   "sectionsHint": "Use the arrows to change the order and the eye to hide a section.",
+   "categoryDisplayMode": "Category strip style & behavior",
+   "categoryDisplayModeHint": "Show circular category photos as a live product filter, link directly to category pages, or replace with a compact filter bar.",
    "sectionNames": {
-    "categories": "Category bar",
+    "categories": "Categories",
     "banner": "Banner",
     "flashDeals": "Flash deals",
     "products": "Latest products",
@@ -1248,6 +1256,8 @@
   },
   "product": {
    "perPage": "Products per page",
+   "shopCategoryFilterStyle": "Shop category filter style",
+   "shopCategoryFilterStyleHint": "Display circular lavender category photos as the interactive filter on the Shop page, or use the classic filter bar.",
    "gridColumns": "Products per row (computers)",
    "gridColumnsPhone": "Products per row (phones)",
    "hideWithoutImage": "Hide products without a photo",

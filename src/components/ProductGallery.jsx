@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, Expand, ImageOff, X, ZoomIn, ZoomOut } from 'lucide-react';
 import ProductImage from './ProductImage';
+import { observeResize } from '../utils/safeResizeObserver';
 import VideoThumb from './VideoThumb';
 import useFocusTrap from '../hooks/useFocusTrap';
 import useBodyScrollLock from '../hooks/useBodyScrollLock';
@@ -67,13 +68,11 @@ export default function ProductGallery({ images, alt, children }) {
   // Stay on the same photo when the gallery is resized
   useEffect(() => {
     const track = trackRef.current;
-    if (!track || typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(() => {
+    if (!track) return undefined;
+    return observeResize(track, () => {
       targetRef.current = null;
       track.scrollTo({ left: Math.round(track.scrollLeft / (track.clientWidth || 1)) * track.clientWidth });
     });
-    observer.observe(track);
-    return () => observer.disconnect();
   }, [isRtl]);
 
   useScrollThumbIntoView(thumbsRef, index);

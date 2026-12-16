@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import api from '../services/api';
 import { getImageUrl } from '../utils/product';
-import { applyCustomCode, applyFavicon, applyTheme, mergeSettings } from './theme';
+import { applyCustomCode, applyFavicon, applySectionFonts, applyTheme, mergeSettings } from './theme';
 import { SITE } from '../config/site';
 import { setSeoDefaults } from '../i18n/seo';
 import { setTextOverrides } from '../i18n/overrides';
@@ -33,7 +33,10 @@ export function isPreviewFrame() {
 const SiteSettingsContext = createContext(null);
 const initial = mergeSettings(getCachedSettings());
 // Before the first render: no flash of the default colors or texts
-if (typeof document !== 'undefined') applyTheme(initial.theme);
+if (typeof document !== 'undefined') {
+  applyTheme(initial.theme);
+  applySectionFonts(initial.sectionStyles);
+}
 setTextOverrides(initial.texts);
 
 export function SiteSettingsProvider({ children }) {
@@ -74,6 +77,7 @@ export function SiteSettingsProvider({ children }) {
 
   useEffect(() => {
     applyTheme(settings.theme);
+    applySectionFonts(settings.sectionStyles);
     setTextOverrides(settings.texts);
     applyFavicon(settings.branding.favicon, getImageUrl);
     applyCustomCode(settings.customCode, { allowScripts: !preview });

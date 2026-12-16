@@ -83,13 +83,15 @@ export const SCHEMA = {
     showTagline: f.bool(true),
   },
   home: {
-    sections: f.sections(['categories', 'banner', 'bestSellers', 'newArrivals', 'products', 'trust', 'bogo', 'flashDeals', 'promoGift', 'teaser']),
+    sections: f.sections(['banner', 'trust', 'categories', 'bestSellers', 'bogo', 'newArrivals', 'products', 'flashDeals', 'promoGift', 'teaser']),
+    categoryDisplayMode: f.oneOf(['photo_filter', 'photo_links', 'filter_bar'], 'photo_filter'),
     productsTitle: f.loc(80),
     autoSlideSections: f.multi(['bestSellers', 'newArrivals', 'products', 'bogo', 'flashDeals'], ['bestSellers']),
     sliderInterval: f.int(2, 15, 4, 's'),
   },
   product: {
     perPage: f.int(8, 60, 20),
+    shopCategoryFilterStyle: f.oneOf(['photo_circles', 'classic'], 'photo_circles'),
     gridColumns: f.oneOf(['auto', '3', '4', '5', '6'], 'auto'),
     gridColumnsPhone: f.oneOf(['1', '2'], '2'),
     hideWithoutImage: f.bool(false), // the server leaves these products out of store lists
@@ -255,12 +257,11 @@ export const DEFAULT_SETTINGS = {
   ...Object.fromEntries(Object.keys(SCHEMA).map((s) => [s, defaultsOf(s)])),
   // Size per device (Admin > Appearance > Banner): phone <640px, tablet 640-1023,
   // laptop 1024-1279, desktop 1280+. Heights px, widths % of the page content.
-  banner: { mode: 'default', heightDesktop: 300, heightLaptop: 275, heightTablet: 215, heightMobile: 260, widthDesktop: 100, widthLaptop: 100, widthTablet: 100, widthMobile: 100, autoplay: true, interval: 6, slides: [] },
+  banner: { mode: 'default', heightDesktop: 430, heightLaptop: 360, heightTablet: 280, heightMobile: 218, widthDesktop: 100, widthLaptop: 100, widthTablet: 100, widthMobile: 100, autoplay: true, interval: 6, slides: [] },
   customCode: { enabled: true, css: '', head: '', body: '' },
   // { [lang]: { 'about.title': '…' } }: replaces store texts (Admin > Appearance > Texts)
   texts: {},
-  // Live Visual Editor overrides, custom blocks, and real-time jQuery/React/JS scripts
-  visualEditor: { enabled: true, overrides: {}, blocks: [], scripts: [], customCss: '' },
+  sectionStyles: {},
   plugins: {},
 };
 
@@ -274,10 +275,11 @@ export const FORM = [
   { key: 'banner', custom: true },
   { key: 'layout', groups: [
     { key: 'header', section: 'header', fields: ['sticky', 'showPromoBar', 'showNav', 'navLinks', 'showCategoriesButton', 'showSearch', 'showLanguage', 'showCurrency', 'showAccount', 'showWishlist', 'showCartTotal', 'showTagline'] },
-    { key: 'home', section: 'home', fields: ['sections', 'autoSlideSections', 'sliderInterval', 'productsTitle'] },
+    { key: 'home', section: 'home', fields: ['sections', 'categoryDisplayMode', 'autoSlideSections', 'sliderInterval', 'productsTitle'] },
   ] },
+  { key: 'sections', custom: true },
   { key: 'products', groups: [
-    { key: 'grid', section: 'product', fields: ['perPage', 'gridColumns', 'gridColumnsPhone', 'hideWithoutImage', 'searchGoogleLink'] },
+    { key: 'grid', section: 'product', fields: ['shopCategoryFilterStyle', 'perPage', 'gridColumns', 'gridColumnsPhone', 'hideWithoutImage', 'searchGoogleLink'] },
     { key: 'card', section: 'product', fields: ['cardImageFit', 'cardRatio', 'cardShowBrand', 'cardShowRating', 'cardShowDiscount', 'cardShowWishlist', 'cardShowQuickView', 'cardShowAddToCart', 'cardHoverPhoto'] },
     { key: 'page', section: 'product', fields: ['pageShowSku', 'pageShowStock', 'pageShowRewards', 'pageShowDelivery', 'deliveryMin', 'deliveryMax', 'pageShowShare', 'pageShowTrust', 'pageShowRelated'] },
   ] },
@@ -302,4 +304,4 @@ export const FORM = [
 export const SERVICE_SECTIONS = ['auth', 'integrations', 'localization', 'payments', 'mail', 'gifts', 'sitemap'];
 
 // Every section the Appearance page edits and saves
-export const EDITABLE_SECTIONS = [...Object.keys(SCHEMA).filter((s) => !SERVICE_SECTIONS.includes(s)), 'banner', 'customCode', 'texts'];
+export const EDITABLE_SECTIONS = [...Object.keys(SCHEMA).filter((s) => !SERVICE_SECTIONS.includes(s)), 'banner', 'customCode', 'texts', 'sectionStyles'];

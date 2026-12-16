@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import {
   LayoutDashboard, Package, Boxes, FolderTree, ShoppingCart, Users, TicketPercent, Gift, Settings,
   Menu, Store, LogOut, Loader2, Palette, FileSpreadsheet, Images, Puzzle, KeyRound, Globe2, CreditCard, Link2,
-  Wand2, Map as MapIcon,
+  Map as MapIcon,
 } from 'lucide-react';
 import Drawer from '../Drawer';
 import BrandLogo from '../BrandLogo';
@@ -40,7 +40,6 @@ const SECTIONS = [
     title: 'store',
     items: [
       { to: '/admin/appearance', label: 'appearance', icon: Palette },
-      { to: '/admin/visual-editor', label: 'visualEditor', fallback: 'Visual Editor', icon: Wand2 },
       { to: '/admin/sitemap', label: 'sitemap', fallback: 'Sitemap & SEO', icon: MapIcon },
       { to: '/admin/localization', label: 'localization', icon: Globe2 },
       { to: '/admin/plugins', label: 'plugins', icon: Puzzle },

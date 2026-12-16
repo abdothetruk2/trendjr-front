@@ -1,19 +1,27 @@
-import React from "react";
+import React, { memo } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Headphones, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 
-import { useSiteSettings, useStoreInfo } from "../settings/SiteSettingsContext";
-import { whatsappLink } from "./BrandIcons";
+import bagLogo from "../data/trend_gr_bag_icon.svg";
+import { useSiteSettings } from "../settings/SiteSettingsContext";
 import useLanguage from "../i18n/useLanguage";
-import { OFFERS } from "../config/offers";
-import { formatPrice } from "../utils/product";
+import { getImageUrl } from "../utils/product";
+import {
+  DEFAULT_BANNER_COPY,
+  getSectionStyle,
+  getSectionWrapperStyle,
+  pickLocalized,
+  resolveSectionText,
+} from "../utils/sectionStyles";
+import SectionIcon from "./SectionIcon";
 
-// Hero banner image placed in /public/assets/aistudio (1600 x 615, ratio ~2.6:1).
-// Products sit on the right ~60% of the frame; text stays in the left purple satin zone.
+// Wide panoramic 3:1 studio hero image (2400x800 desktop WebP + 960x320 mobile WebP).
+// Clean sunlit left space fits the brand lockup, purple badge, and subline on both mobile & desktop
+// with zero dark scrim and zero clipping of the product display on the right.
 const HERO_IMAGE = {
-  src: "/assets/aistudio/WhatsApp_Image_2026-12-14_at_8.43.34_PM_4817c900.jpeg",
-  width: 1600,
-  height: 615,
+  webpDesktop: "/assets/aistudio/hero-wide-2400_d9144a06.webp",
+  webpMobile: "/assets/aistudio/hero-wide-sm.webp",
+  width: 2400,
+  height: 800,
 };
 
 // Kept exported so existing admin/settings imports do not break
@@ -29,120 +37,79 @@ export const HERO_TEXT_KEYS = [
   ]),
 ];
 
-// English text is the default; translations live in src/locales/<lang>/common.json under hero.default.*
-const HERO_COPY = {
-  headline: "Trending Tech & Beauty",
-  subline: "Smart gadgets, skincare & home finds at direct prices.",
-  cta: "Shop Now",
-  imageAlt: "trend-gr showcase featuring rose-gold headphones, smartwatch, earbuds, ambient lamp, skincare tools, and portable blender",
-};
+const DefaultBanner = memo(function DefaultBanner({ onShopNow }) {
+  const { settings } = useSiteSettings();
+  const { lang } = useLanguage();
+  const sec = getSectionStyle(settings, "banner");
+  const wrapperStyle = getSectionWrapperStyle(sec, lang);
 
-const TRUST_ITEMS = [
-  {
-    key: "shipping",
-    icon: Truck,
-    title: "Free shipping on orders over {{amount}}",
-    subtitle: "Worldwide tracked delivery",
-    to: "/faq#shipping",
-  },
-  {
-    key: "returns",
-    icon: RotateCcw,
-    // Must match the legal texts (Widerrufsbelehrung: 14 days). Do not advertise a longer
-    // return period here unless it is also granted in the AGB.
-    title: "14-day statutory right of withdrawal",
-    subtitle: "Easy return by post",
-    to: "/withdrawal",
-  },
-  {
-    key: "payment",
-    icon: ShieldCheck,
-    title: "Secure Payment",
-    subtitle: "Cash on delivery & PayPal",
-    to: "/faq#payments",
-  },
-  {
-    key: "support",
-    icon: Headphones,
-    title: "24/7 Support",
-    subtitle: "Fast customer care",
-    to: "/contact",
-  },
-];
-
-function ActionLink({ to, className, children, ariaLabel }) {
-  if (/^https?:\/\//i.test(to)) {
-    return (
-      <a
-        href={to}
-        className={className}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={ariaLabel}
-      >
-        {children}
-      </a>
-    );
-  }
-  return (
-    <Link to={to} className={className} aria-label={ariaLabel}>
-      {children}
-    </Link>
+  const brandName = resolveSectionText(
+    sec,
+    "title",
+    lang,
+    settings?.branding?.siteName?.trim() || pickLocalized(DEFAULT_BANNER_COPY.brand, lang, "trend gr"),
   );
-}
-
-function DefaultBanner({ onShopNow, style }) {
-  const storeInfo = useStoreInfo();
-  const { t, lang } = useLanguage();
-  const copy = Object.fromEntries(
-    Object.entries(HERO_COPY).map(([key, value]) => [key, t(`hero.default.${key}`, { defaultValue: value })])
+  const badgeText = resolveSectionText(
+    sec,
+    "badge",
+    lang,
+    pickLocalized(DEFAULT_BANNER_COPY.badge, lang, "Latest Trending Products"),
   );
-  const freeShippingAmount = formatPrice(OFFERS.freeShippingFrom, { whole: true });
-  const trustItems = TRUST_ITEMS.map((item) => ({
-    ...item,
-    title: t(`hero.default.trust.${item.key}.title`, { defaultValue: item.title, amount: freeShippingAmount }),
-    subtitle: t(`hero.default.trust.${item.key}.subtitle`, { defaultValue: item.subtitle }),
-  }));
-  const chatLink = whatsappLink(
-    storeInfo?.whatsapp,
-    "Hello! I have a question about an order:"
+  const subtitleText = resolveSectionText(
+    sec,
+    "subtitle",
+    lang,
+    pickLocalized(DEFAULT_BANNER_COPY.subtitle, lang, "Everything new and unique in one place"),
   );
-  const focus =
-    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500";
 
-  const ctaClass = `pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[11px] font-extrabold text-[#4e0d6c] shadow-md transition-colors hover:bg-purple-50 sm:gap-2 sm:px-5 sm:py-2 sm:text-xs lg:px-6 lg:py-2.5 lg:text-sm ${focus}`;
+  const customLogo = settings?.branding?.logo ? getImageUrl(settings.branding.logo) : "";
+  const customIcon = sec.icon && sec.icon !== "none" ? sec.icon : "";
+  const titleColor = sec.titleColor || "#4e0d6c";
+  const badgeBg = sec.iconColor || "#5c0f7e";
+  const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500";
 
   const picture = (
-    <span className="relative block h-full w-full overflow-hidden bg-[#3a0757]">
+    <picture className="relative block h-full w-full overflow-hidden bg-[#f4e9ec]">
+      <source
+        type="image/webp"
+        media="(max-width: 639px)"
+        srcSet={HERO_IMAGE.webpMobile}
+      />
+      <source
+        type="image/webp"
+        srcSet={`${HERO_IMAGE.webpMobile} 960w, ${HERO_IMAGE.webpDesktop} 2400w`}
+        sizes="(max-width: 1440px) 100vw, 1380px"
+      />
       <img
-        src={HERO_IMAGE.src}
+        src={HERO_IMAGE.webpDesktop}
         width={HERO_IMAGE.width}
         height={HERO_IMAGE.height}
-        alt={copy.imageAlt}
+        alt={`${brandName} — ${badgeText}`}
         loading="eager"
         fetchpriority="high"
-        decoding="async"
-        className="block h-full w-full object-cover object-[80%_center] transition-transform duration-700 ease-out group-hover:scale-[1.02] sm:object-[66%_center] lg:object-center"
+        decoding="sync"
+        className="block h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.015] motion-reduce:transition-none"
       />
-    </span>
+    </picture>
   );
 
   return (
     <section
       dir="ltr"
       lang={lang}
-      style={style}
-      className="mx-auto w-[var(--hero-w-m,100%)] overflow-hidden rounded-2xl bg-white shadow-[0_24px_48px_-24px_rgb(78_13_108/0.4),0_8px_20px_-12px_rgb(17_26_46/0.18)] ring-1 ring-purple-900/10 sm:rounded-3xl sm:w-[var(--hero-w-t,100%)] lg:w-[var(--hero-w-l,100%)] xl:w-[var(--hero-w-d,100%)]"
+      data-testid="hero-banner"
+      style={wrapperStyle}
+      className="mx-auto w-full overflow-hidden rounded-2xl bg-[#f4e9ec] shadow-[0_14px_34px_-16px_rgba(78,13,108,0.28),0_4px_12px_-4px_rgba(17,26,46,0.1)] ring-1 ring-purple-900/10 sm:rounded-[26px]"
       aria-labelledby="hero-title"
     >
-      {/* Hero Banner */}
-      <div className="group relative h-[var(--hero-h-m,200px)] w-full overflow-hidden sm:h-[var(--hero-h-t,280px)] lg:h-[var(--hero-h-l,360px)] xl:h-[var(--hero-h-d,440px)]">
+      {/* Panoramic ~3:1 frame keeps the full sunlit white/blush left space AND all right-side products cleanly visible on mobile & desktop */}
+      <div className="group relative aspect-[2.85/1] w-full max-h-[430px] overflow-hidden sm:aspect-[2.95/1] lg:aspect-[3/1]">
         {onShopNow ? (
           <button
             type="button"
             onClick={onShopNow}
             className={`block h-full w-full cursor-pointer ${focus}`}
-            aria-label={copy.cta}
+            aria-label={`${brandName} — ${badgeText}`}
           >
             {picture}
           </button>
@@ -150,81 +117,82 @@ function DefaultBanner({ onShopNow, style }) {
           <Link
             to="/shop"
             className={`block h-full w-full ${focus}`}
-            aria-label={copy.cta}
+            aria-label={`${brandName} — ${badgeText}`}
           >
             {picture}
           </Link>
         )}
 
-        {/* Left-only scrim keeps text crisp while leaving the right product podium bright */}
+        {/* Subtle sunlit glow strictly in the left wall zone so text stays ultra-crisp without darkening or touching products */}
         <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#240338]/92 via-[#380754]/70 via-50% to-transparent sm:from-[#240338]/75 sm:via-[#3d085b]/30 sm:via-38% sm:to-transparent"
+          className="pointer-events-none absolute inset-y-0 left-0 w-[37%] bg-gradient-to-r from-white/55 via-white/30 to-transparent sm:w-[37%]"
           aria-hidden="true"
         />
 
-        {/* Compact hero copy fitted to the left purple satin space */}
-        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-center px-3.5 py-4 sm:px-7 sm:py-6 lg:px-10 lg:py-8 xl:px-12">
-          <div className="max-w-[52%] space-y-1.5 text-left sm:max-w-[44%] sm:space-y-2 md:max-w-[42%] lg:max-w-[38%] lg:space-y-3">
-            <h1
-              id="hero-title"
-              dir="auto"
-              className="text-[15px] font-extrabold leading-tight tracking-tight text-white drop-shadow-sm sm:text-xl md:text-2xl lg:text-3xl xl:text-[2.125rem] xl:leading-[1.12]"
-            >
-              {copy.headline}
-            </h1>
+        {/* Brand logo + bold wordmark + purple pill + subline kept strictly inside the bright sunlit left wall */}
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-[36%] flex-col items-center justify-center px-1.5 py-1.5 text-center sm:w-[36%] sm:px-5 sm:py-4 lg:w-[35.5%] lg:px-8">
+          {/* Shopping bag logo mark (or custom icon chosen in Appearance > Sections) */}
+          <div className="mb-0.5 flex items-center justify-center sm:mb-1.5">
+            {customIcon ? (
+              <SectionIcon
+                name={customIcon}
+                size={Number(sec.iconSize) || 34}
+                color={sec.iconColor || "#7b1fa2"}
+                className="h-6 w-6 sm:h-11 sm:w-11 lg:h-14 lg:w-14"
+              />
+            ) : customLogo ? (
+              <img
+                src={customLogo}
+                alt=""
+                aria-hidden="true"
+                className="h-6 w-auto max-w-[96px] object-contain sm:h-12 sm:max-w-[160px] lg:h-16 lg:max-w-[200px]"
+              />
+            ) : (
+              <img
+                src={bagLogo}
+                alt=""
+                aria-hidden="true"
+                width={64}
+                height={64}
+                className="h-7 w-7 object-contain drop-shadow-[0_2px_6px_rgba(78,13,108,0.18)] sm:h-14 sm:w-14 lg:h-[72px] lg:w-[72px]"
+              />
+            )}
+          </div>
 
+          {/* Brand wordmark */}
+          <span
+            dir="auto"
+            style={{ color: titleColor }}
+            className="block text-[14.5px] font-black leading-[1.04] tracking-tight sm:text-3xl md:text-[2.1rem] lg:text-[2.65rem]"
+          >
+            {brandName}
+          </span>
+
+          {/* Deep purple capsule badge (main H1) */}
+          <h1
+            id="hero-title"
+            dir="auto"
+            style={{ backgroundColor: badgeBg }}
+            className="mt-1 inline-flex max-w-full items-center justify-center rounded-full px-2 py-[2.5px] text-[7.8px] font-extrabold leading-tight text-white shadow-[0_6px_16px_-6px_rgba(78,13,108,0.48)] sm:mt-2.5 sm:px-5 sm:py-1.5 sm:text-sm md:text-base lg:mt-3 lg:px-7 lg:py-2 lg:text-xl"
+          >
+            <span className="whitespace-nowrap">{badgeText}</span>
+          </h1>
+
+          {/* Crisp dark-plum tagline */}
+          {subtitleText && (
             <p
               dir="auto"
-              className="max-w-xs text-[11px] font-medium leading-snug text-purple-100/95 sm:max-w-sm sm:text-xs sm:leading-relaxed md:text-sm lg:text-[0.9375rem]"
+              style={{ color: titleColor }}
+              className="mt-0.5 max-w-full text-[7px] font-extrabold leading-[1.25] sm:mt-2 sm:text-xs md:text-sm lg:mt-2.5 lg:text-[1.05rem]"
             >
-              {copy.subline}
+              {subtitleText}
             </p>
-
-            <div className="pt-1 sm:pt-1.5">
-              {onShopNow ? (
-                <button type="button" onClick={onShopNow} className={ctaClass}>
-                  <span>{copy.cta}</span>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
-                </button>
-              ) : (
-                <Link to="/shop" className={ctaClass}>
-                  <span>{copy.cta}</span>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
-                </Link>
-              )}
-            </div>
-          </div>
+          )}
         </div>
       </div>
-
-      {/* Static row of four trust items directly under the banner (no carousel, no animation) */}
-      <nav
-        className="border-t border-purple-900/10 bg-white p-2 sm:p-3"
-        aria-label={t("hero.default.trustLabel", { defaultValue: "Store guarantees" })}
-      >
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
-          {trustItems.map(({ key, icon: Icon, title, subtitle, to }) => (
-            <ActionLink
-              key={key}
-              to={key === "support" && chatLink ? chatLink : to}
-              className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs leading-tight text-secondary transition-colors hover:bg-primary-50/70 hover:text-primary-700 sm:justify-center sm:px-3 sm:py-2.5 sm:text-[13px] ${focus}`}
-            >
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary-600 ring-1 ring-primary-100/80 sm:h-9 sm:w-9" aria-hidden="true">
-                <Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
-              </span>
-              <span className="min-w-0" dir="auto">
-                <span className="block font-bold leading-snug">{title}</span>
-                <span className="block text-[10px] font-medium text-slate-500 sm:text-[11px]">
-                  {subtitle}
-                </span>
-              </span>
-            </ActionLink>
-          ))}
-        </div>
-      </nav>
     </section>
   );
-}
+});
 
 export default function HeroBanner(props) {
   const { settings } = useSiteSettings();
@@ -232,21 +200,5 @@ export default function HeroBanner(props) {
 
   if (banner.mode === "hidden") return null;
 
-  const px = (value, fallback, min, max) =>
-    `${Math.min(max, Math.max(min, Number(value) || fallback))}px`;
-  const pct = (value) =>
-    `${Math.min(100, Math.max(50, Number(value) || 100))}%`;
-
-  const bannerVars = {
-    "--hero-h-m": px(banner.heightMobile, 200, 190, 260),
-    "--hero-h-t": px(banner.heightTablet, 280, 250, 340),
-    "--hero-h-l": px(banner.heightLaptop, 360, 320, 410),
-    "--hero-h-d": px(banner.heightDesktop, 440, 380, 460),
-    "--hero-w-m": pct(banner.widthMobile),
-    "--hero-w-t": pct(banner.widthTablet),
-    "--hero-w-l": pct(banner.widthLaptop),
-    "--hero-w-d": pct(banner.widthDesktop),
-  };
-
-  return <DefaultBanner {...props} style={bannerVars} />;
+  return <DefaultBanner {...props} />;
 }
