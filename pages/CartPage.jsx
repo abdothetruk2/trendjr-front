@@ -167,7 +167,7 @@ export default function CartPage() {
               )}
               <div className="mt-5 space-y-3 text-xs text-slate-500">
                 <p className="flex items-center gap-2"><ShieldCheck size={16} className="text-primary-500" aria-hidden="true" /> {t("cartPage.protection")}</p>
-                <p className="flex items-center gap-2"><Truck size={16} className="text-primary-500" aria-hidden="true" /> {t("cartPage.freeShipping")}</p>
+                <p className="flex items-center gap-2"><Truck size={16} className="text-primary-500" aria-hidden="true" /> {t("shipping.freeOver")}</p>
               </div>
             </aside>
           </div>

@@ -183,7 +183,7 @@ export default function Footer() {
   );
 
   return (
-    <footer className="render-later mt-12 border-t border-white/10 bg-[var(--footer-bg,var(--color-secondary))] text-slate-300 pb-20 sm:pb-0">
+    <footer className="mt-12 border-t border-white/10 bg-[var(--footer-bg,var(--color-secondary))] text-slate-300 pb-20 sm:pb-0">
       <PluginSlot name="footer.top" />
 
       {/* Dedicated Newsletter Band */}
@@ -342,7 +342,7 @@ export default function Footer() {
                     );
                   })}
                   <li className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/8 px-2.5 py-1 text-[11px] font-semibold text-slate-200">
-                    <Truck className="h-3.5 w-3.5 text-[#e5b882]" aria-hidden="true" /> {t('footer.freeShipping')}
+                    <Truck className="h-3.5 w-3.5 text-[#e5b882]" aria-hidden="true" /> {t('shipping.freeOver')}
                   </li>
                 </ul>
               </div>

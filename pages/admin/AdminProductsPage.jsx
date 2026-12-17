@@ -212,7 +212,7 @@ export default function AdminProductsPage() {
                                 {product.featured && <span className="inline-flex items-center gap-0.5 font-semibold text-amber-600"><Star className="h-3 w-3 fill-current" aria-hidden="true" />{t("productPage.featured")}</span>}
                                 {product.best_seller && <span className="inline-flex items-center gap-0.5 font-semibold text-orange-600"><TrendingUp className="h-3 w-3" aria-hidden="true" />{t("productPage.bestSeller")}</span>}
                                 {product.flash_sale && <span className="inline-flex items-center gap-0.5 font-semibold text-amber-600"><Zap className="h-3 w-3 fill-current" aria-hidden="true" />{t("product.flash")}</span>}
-                                {product.bogo === true && <span className="font-semibold text-primary-700" dir="ltr">1+1</span>}
+                                {product.isBogo === true && <span className="font-semibold text-primary-700" dir="ltr">1+1</span>}
                               </p>
                             </div>
                           </div>

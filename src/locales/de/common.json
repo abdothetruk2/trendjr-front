@@ -42,13 +42,14 @@
   "label": "Sprache",
   "change": "Sprache: {{language}}. Sprache ändern"
  },
+ "shipping": {
+  "freeOver": "Kostenloser Versand für Bestellungen über 49 €"
+ },
  "promo": {
   "copyCode": "Gutscheincode {{code}} kopieren",
   "copied": "Kopiert!",
   "coupon": "Gutschein",
   "code": "Code: {{code}}",
-  "freeShipping": "Kostenloser Versand",
-  "onAllOrders": "für Bestellungen über {{amount}} ›",
   "buyerProtected": "Käuferschutz",
   "cashOnDelivery": "Zahlung bei Lieferung",
   "help": "Hilfe",
@@ -79,7 +80,6 @@
   "copyright": "© {{year}} trend-gr Commerce. Alle Rechte vorbehalten.",
   "paymentDelivery": "Zahlung und Lieferung",
   "cod": "Zahlung bei Lieferung",
-  "freeShipping": "Kostenloser Versand über 49 €",
   "followUs": "Folge uns",
   "links": "Links",
   "withdraw": "Vertrag widerrufen",
@@ -180,7 +180,6 @@
   "vatIncl": "inkl. MwSt.",
   "deliveryDays": "Lieferzeit: {{min}}–{{max}} Werktage",
   "deliveryShort": "{{min}}–{{max}} Werktage",
-  "freeShippingOver": "kostenloser Versand über {{amount}}",
   "vatSmall": "Endpreis (§ 19 UStG)"
  },
  "seo": {
@@ -618,7 +617,6 @@
   "overview": "Überblick",
   "seeDetails": "Alle Details ansehen",
   "delivery": "Lieferung",
-  "freeDelivery": "Kostenloser Versand über {{amount}}",
   "estimatedArrival": "Voraussichtliche Ankunft",
   "trackingLine": "Sendungsverfolgung vom Versand bis zu deiner Tür",
   "qualityLine": "Vor dem Versand qualitätsgeprüft",
@@ -683,8 +681,7 @@
   "checking": "Aktuelle Preise werden geprüft…",
   "couponHint": "Gutscheine kannst du an der Kasse einlösen.",
   "proceed": "Zur Kasse",
-  "protection": "Käuferschutz für berechtigte Bestellungen",
-  "freeShipping": "Kostenloser Versand für Bestellungen über 49 €"
+  "protection": "Käuferschutz für berechtigte Bestellungen"
  },
  "checkout": {
   "title": "Kasse",
@@ -1005,7 +1002,8 @@
   "text": "Dein Geschenk legen wir dem Paket bei, sobald deine Bestellung abgeschlossen ist – du musst nichts in den Warenkorb legen."
  },
  "bogo": {
-  "title": "1+1 gratis",
+  "name": "1+1 gratis",
+  "title": "Nutze die „1+1 gratis“-Sonderangebote",
   "text": "Kaufe ein Produkt und erhalte das zweite als Geschenk",
   "eyebrow": "Sonderangebot",
   "free": "Gratis",
@@ -1014,7 +1012,7 @@
  },
  "teaser": {
   "title": "Bald startet der neue trend-gr-Shop",
-  "text": "Tausende ausgewählte Produkte zu starken Preisen! Trag dich ein und erfahre als Erstes vom Start.",
+  "text": "Trag dich ein und erfahre als Erstes vom Start.",
   "cta": "Benachrichtige mich"
  },
  "giftPicker": {

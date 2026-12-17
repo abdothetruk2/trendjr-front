@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { afterFirstInteraction } from './welcomeCoupon';
 
 // Google AdSense (Admin > Sign-in & services > Google AdSense).
 //
@@ -45,13 +46,17 @@ function loadScript(client) {
   document.head.appendChild(script);
 }
 
-// In the store layout: loads the ad code where ads may show
+// In the store layout: loads the ad code where ads may show, at the visitor's first scroll, tap,
+// click or key press (like the Meta Pixel and Tag Manager in index.html). Loaded with the page,
+// Google's ad script and consent message were the heaviest work of every page load and cost the
+// store its PageSpeed / Core Web Vitals scores; the consent message still comes before any ad.
 export function useAdSense({ pathname, settings, isAdmin, preview }) {
   const client = adsenseClientOf(settings);
   const show = Boolean(client) && !isAdmin && !preview && adsAllowedOn(pathname);
   useEffect(() => {
     document.documentElement.classList.toggle('no-ads', !show);
-    if (show) loadScript(client);
+    if (!show) return undefined;
+    return afterFirstInteraction(() => loadScript(client));
   }, [show, client]);
 }
 

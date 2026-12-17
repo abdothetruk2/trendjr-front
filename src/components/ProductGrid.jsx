@@ -10,7 +10,9 @@ import { formatPrice } from '../utils/product';
 
 export const PAGE_SIZE = 20; // default products per page (Admin > Appearance > Products can change it)
 
-// Responsive big-commerce grid density respecting Admin > Appearance > Products
+// Grid density from Admin > Appearance > Products. "Automatic" (the default) is 2 products
+// per row on every screen (since 2026-12-17; it was 4 on computers), or 1 on phones when
+// "1 per row" is chosen for phones.
 function resolveGridClass(columns, phoneColumns, embedded) {
   const phone = phoneColumns === '1' ? 'grid-cols-1' : 'grid-cols-2';
   const map = {
@@ -18,10 +20,14 @@ function resolveGridClass(columns, phoneColumns, embedded) {
     '4': `${phone} sm:grid-cols-3 ${embedded ? 'xl:grid-cols-4' : 'lg:grid-cols-4'}`,
     '5': `${phone} sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5`,
     '6': `${phone} sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6`,
-    auto: `${phone} sm:grid-cols-3 ${embedded ? 'xl:grid-cols-4' : 'lg:grid-cols-4'}`,
+    auto: `${phone} sm:grid-cols-2`,
   };
   return `grid ${map[String(columns)] || map.auto} gap-3 sm:gap-4`;
 }
+
+// How wide a card's photo is shown (the <img> sizes), for 2 per row
+const twoPerRowSizes = (phoneColumns) =>
+  `(max-width: 639px) ${phoneColumns === '1' ? 'calc(100vw - 32px)' : 'calc(50vw - 20px)'}, (max-width: 1023px) calc(50vw - 28px), 640px`;
 
 // Tabs are quick sort presets; the dropdown offers every sort the API supports.
 const TABS = [
@@ -50,18 +56,22 @@ const PRICE_MAX = 100; // slider at max = no price filter
 // page, sort and price live in the URL (?page=2&sort=price-asc&maxPrice=50), so the
 // Back button and bookmarks return to the same page.
 // category: category slug ('all' = everything) · search: text · discounted: only offers
+// offer: '1plus1' = only the products in the 1+1 offer (isBogo)
 // onFirstLoad: called once when the first page has loaded (or failed)
+// The cards show the photo and the price (the name is their link's accessible name).
 export default function ProductGrid({
   id = 'discover-grid',
   category = 'all',
   search = '',
   discounted = false,
+  offer = '',
   defaultSort = 'featured',
   onFirstLoad,
   embedded = false, // inside a page layout with a sidebar: no outer padding, fewer columns
   eyebrow = '',
   title = '', // optional section heading
-  controls = true, // the sort tabs, price slider and sort menu (the shop page has none)
+  controls = true, // the toolbar: sort tabs, plus the filters below
+  filters = true, // the price slider and the Sort menu (the shop and offers pages have none)
 }) {
   const [params, setParams] = useSearchParams();
   const { t } = useLanguage();
@@ -72,7 +82,8 @@ export default function ProductGrid({
   const sortParam = params.get('sort');
   const sort = SORT_OPTIONS.some((o) => o.value === sortParam) ? sortParam : defaultSort;
   const maxParam = Number(params.get('maxPrice'));
-  const maxPrice = maxParam >= PRICE_MIN && maxParam < PRICE_MAX ? maxParam : PRICE_MAX;
+  // without the slider an old ?maxPrice= link must not hide products it can't show
+  const maxPrice = filters && maxParam >= PRICE_MIN && maxParam < PRICE_MAX ? maxParam : PRICE_MAX;
 
   // Change URL params; null removes one. Filter changes replace history, page changes push.
   function updateParams(changes, options) {
@@ -109,6 +120,7 @@ export default function ProductGrid({
   if (category && category !== 'all') query.set('category', category);
   if (search) query.set('search', search);
   if (discounted) query.set('discounted', 'true');
+  if (offer) query.set('offer', offer);
   if (sort !== 'featured') query.set('sort', sort);
   if (maxPrice < PRICE_MAX) query.set('maxPrice', String(maxPrice));
 
@@ -129,6 +141,8 @@ export default function ProductGrid({
 
   const priceFiltered = maxPrice < PRICE_MAX;
   const gridClass = resolveGridClass(settings.product.gridColumns, settings.product.gridColumnsPhone, embedded);
+  const columns = String(settings.product.gridColumns || 'auto');
+  const cardSizes = ['3', '4', '5', '6'].includes(columns) ? undefined : twoPerRowSizes(settings.product.gridColumnsPhone);
 
   return (
     <section id={id} className={`${embedded ? '' : 'container-page render-later '}py-5 scroll-mt-24 min-w-0`}>
@@ -151,6 +165,7 @@ export default function ProductGrid({
           ))}
         </div>
 
+        {filters && (
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
             <span className="whitespace-nowrap">
@@ -191,6 +206,7 @@ export default function ProductGrid({
             </select>
           </label>
         </div>
+        )}
       </div>
       )}
 
@@ -209,7 +225,7 @@ export default function ProductGrid({
       {loading ? (
         /* Skeletons: same size as the cards, so nothing jumps */
         <div className={gridClass} aria-busy="true">
-          {Array.from({ length: PAGE_SIZE }, (_, i) => <ProductCardSkeleton key={i} />)}
+          {Array.from({ length: PAGE_SIZE }, (_, i) => <ProductCardSkeleton key={i} minimal />)}
         </div>
       ) : error ? (
         <div className="card p-8 text-center" role="alert">
@@ -256,8 +272,9 @@ export default function ProductGrid({
         </div>
       ) : (
         <div className={gridClass}>
-          {items.map((product) => (
-            <ProductCard key={product.id ?? product._id} product={product} />
+          {items.map((product, index) => (
+            // the first row's photos are the page's largest picture: load them at once
+            <ProductCard key={product.id ?? product._id} product={product} minimal imageSizes={cardSizes} priority={index < 2} />
           ))}
         </div>
       )}

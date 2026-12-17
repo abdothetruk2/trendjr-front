@@ -44,13 +44,14 @@
   "label": "Langue",
   "change": "Langue : {{language}}. Changer de langue"
  },
+ "shipping": {
+  "freeOver": "Livraison gratuite pour les commandes de plus de 49 €"
+ },
  "promo": {
   "copyCode": "Copier le code promo {{code}}",
   "copied": "Copié !",
   "coupon": "Code promo",
   "code": "Code : {{code}}",
-  "freeShipping": "Livraison gratuite",
-  "onAllOrders": "pour les commandes de plus de {{amount}} ›",
   "buyerProtected": "Acheteur protégé",
   "cashOnDelivery": "paiement à la livraison",
   "help": "Aide",
@@ -81,7 +82,6 @@
   "copyright": "© {{year}} trend-gr Commerce. Tous droits réservés.",
   "paymentDelivery": "Paiement et livraison",
   "cod": "Paiement à la livraison",
-  "freeShipping": "Livraison gratuite dès 49 € d’achat",
   "followUs": "Suivez-nous",
   "links": "Liens",
   "withdraw": "Se rétracter du contrat",
@@ -184,7 +184,6 @@
   "vatIncl": "TVA incluse",
   "deliveryDays": "Livraison : {{min}}–{{max}} jours ouvrés",
   "deliveryShort": "{{min}}–{{max}} jours ouvrés",
-  "freeShippingOver": "livraison gratuite au-delà de {{amount}}",
   "vatSmall": "Prix final (§ 19 UStG)"
  },
  "seo": {
@@ -623,7 +622,6 @@
   "overview": "Aperçu",
   "seeDetails": "Voir tous les détails",
   "delivery": "Livraison",
-  "freeDelivery": "Livraison gratuite au-delà de {{amount}}",
   "estimatedArrival": "Arrivée estimée",
   "trackingLine": "Suivi de commande de l'expédition jusqu'à votre porte",
   "qualityLine": "Contrôlé avant l'expédition",
@@ -691,7 +689,6 @@
   "couponHint": "Les codes promo s'ajoutent lors du paiement.",
   "proceed": "Passer au paiement",
   "protection": "Protection acheteur sur les commandes éligibles",
-  "freeShipping": "Livraison gratuite pour les commandes de plus de 49 €",
   "countIntro_many": "{{count}} articles — vérifiez-les avant de passer au paiement.",
   "blocked_many": "{{count}} articles ne peuvent pas être commandés pour le moment. Retirez-les pour continuer.",
   "subtotalItems_many": "Sous-total ({{count}} articles)"
@@ -1021,7 +1018,8 @@
   "text": "Nous glissons votre cadeau dans le colis une fois votre commande finalisée – rien à ajouter au panier."
  },
  "bogo": {
-  "title": "1 acheté = 1 offert",
+  "name": "1 acheté = 1 offert",
+  "title": "Profitez des offres spéciales « 1 acheté, 1 offert »",
   "text": "Achetez un produit et recevez le second en cadeau",
   "eyebrow": "Offre spéciale",
   "free": "Offert",
@@ -1030,7 +1028,7 @@
  },
  "teaser": {
   "title": "Bientôt : le lancement du nouveau trend-gr",
-  "text": "Des milliers de produits d’exception à prix compétitifs ! Inscrivez-vous pour être prévenu dès le lancement.",
+  "text": "Inscrivez-vous pour être prévenu dès le lancement.",
   "cta": "Me prévenir"
  },
  "giftPicker": {

@@ -216,7 +216,7 @@ export function CardRow({ items, autoSlide = false, intervalMs = 4000 }) {
         onScroll={syncNav}
         onTouchStart={() => pauseBriefly(6000)}
         onPointerDown={() => pauseBriefly(6000)}
-        className="no-scrollbar -mx-1 flex touch-pan-x snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-smooth px-1 pb-3 pt-1 sm:gap-4 lg:gap-5"
+        className="no-scrollbar -mx-1 flex touch-manipulation snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-smooth px-1 pb-3 pt-1 sm:gap-4 lg:gap-5"
       >
         {items.map((product) => (
           <li
@@ -253,8 +253,9 @@ export function CardRow({ items, autoSlide = false, intervalMs = 4000 }) {
       {/* Mobile tap controls + pagination dots (also clean dots on desktop when auto-sliding) */}
       {nav.pages > 1 && (
         <div className="mt-1 flex items-center justify-between gap-3 sm:justify-center">
-          <div className="flex items-center gap-1.5" role="tablist" aria-label={t('home.slides', { defaultValue: 'Slides' })}>
+          <div className="flex items-center" role="tablist" aria-label={t('home.slides', { defaultValue: 'Slides' })}>
             {Array.from({ length: nav.pages }, (_, i) => (
+              // 24 px tap area around the small dot (touch-target size)
               <button
                 key={i}
                 type="button"
@@ -262,10 +263,15 @@ export function CardRow({ items, autoSlide = false, intervalMs = 4000 }) {
                 aria-selected={nav.page === i}
                 aria-label={`${t('home.slide', { defaultValue: 'Slide' })} ${i + 1}`}
                 onClick={() => scrollToPage(i)}
-                className={`h-1.5 rounded-full transition-all ${
-                  nav.page === i ? 'w-5 bg-primary-600' : 'w-1.5 bg-slate-300 hover:bg-primary-300'
-                }`}
-              />
+                className="group/dot grid h-6 min-w-6 place-items-center"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`block h-1.5 rounded-full transition-all ${
+                    nav.page === i ? 'w-5 bg-primary-600' : 'w-1.5 bg-slate-300 group-hover/dot:bg-primary-300'
+                  }`}
+                />
+              </button>
             ))}
           </div>
 

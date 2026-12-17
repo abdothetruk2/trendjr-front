@@ -68,6 +68,7 @@ const CategoryPhotoCircle = memo(function CategoryPhotoCircle({ item, selected, 
         className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-inset ring-white/75"
         aria-hidden="true"
       />
+      {/* alt="": the category name is written under the photo, in the same link or button */}
       {current ? (
         <img
           key={current.src}
@@ -76,7 +77,7 @@ const CategoryPhotoCircle = memo(function CategoryPhotoCircle({ item, selected, 
           sizes={current.srcSet ? '(max-width: 639px) 84px, 120px' : undefined}
           width={114}
           height={114}
-          alt={item.label}
+          alt=""
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
           onError={() => setStep((s) => s + 1)}
@@ -186,11 +187,14 @@ const CategoryStrip = memo(function CategoryStrip({
   const arrow =
     'absolute top-1/2 z-10 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-slate-600 shadow-[0_6px_16px_-4px_rgba(22,17,36,0.18)] ring-1 ring-slate-200/90 transition-all hover:scale-105 hover:text-primary-600 hover:ring-primary-200';
 
-  const modeSwitcher = allowModeToggle && typeof onModeChange === 'function' ? (
+  // allowModeToggle: the "Product categories" row above the strip; with onModeChange it also
+  // has the Photo circles / Filter bar switch (the shop page gives that to admins only)
+  const modeSwitcher = allowModeToggle ? (
     <div className="mb-2 flex items-center justify-between gap-2">
       <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
         {t('categories.productCategories')}
       </span>
+      {typeof onModeChange === 'function' && (
       <div
         className="inline-flex items-center rounded-xl border border-slate-200/90 bg-white p-0.5 shadow-2xs"
         role="group"
@@ -223,6 +227,7 @@ const CategoryStrip = memo(function CategoryStrip({
           <span>{t('categories.filterBarView', { defaultValue: 'Filter bar' })}</span>
         </button>
       </div>
+      )}
     </div>
   ) : null;
 
@@ -251,7 +256,7 @@ const CategoryStrip = memo(function CategoryStrip({
             <div
               ref={scroller}
               onScroll={updateEdges}
-              className={`flex touch-pan-x items-center gap-1.5 overflow-x-auto no-scrollbar ${
+              className={`flex touch-manipulation items-center gap-1.5 overflow-x-auto no-scrollbar ${
                 embedded ? 'py-1.5' : 'py-2.5'
               } snap-x scroll-px-4 ${loading ? 'animate-pulse' : ''}`}
               style={fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined}
@@ -368,7 +373,7 @@ const CategoryStrip = memo(function CategoryStrip({
         <div
           ref={scroller}
           onScroll={updateEdges}
-          className={`flex touch-pan-x items-start gap-3.5 overflow-x-auto no-scrollbar px-2 py-4 snap-x scroll-px-4 sm:gap-5 lg:gap-7 ${
+          className={`flex touch-manipulation items-start gap-3.5 overflow-x-auto no-scrollbar px-2 py-4 snap-x scroll-px-4 sm:gap-5 lg:gap-7 ${
             visibleCategories.length <= 6 && !showAllBubble ? 'lg:justify-between' : ''
           } ${loading ? 'animate-pulse' : ''}`}
           style={fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined}
@@ -379,7 +384,10 @@ const CategoryStrip = memo(function CategoryStrip({
             Array.from({ length: 7 }, (_, i) => (
               <div key={i} className={`flex ${itemWidth} shrink-0 flex-col items-center gap-2`} aria-hidden="true">
                 <div className={`${allCircleDims} rounded-full bg-[#efe4f7] shadow-[0_8px_20px_-6px_rgba(78,13,108,0.12)]`} />
-                <div className="h-3 w-14 rounded-md bg-slate-200/80" />
+                {/* as high as a two-line name (labelClass) */}
+                <div className="flex h-[2.75em] items-start text-[11.5px] leading-snug sm:text-[13px]">
+                  <div className="mt-[0.25em] h-3 w-14 rounded-md bg-slate-200/80" />
+                </div>
               </div>
             ))
           ) : (
@@ -408,7 +416,7 @@ const CategoryStrip = memo(function CategoryStrip({
                     />
                   </span>
                   <span
-                    className={`mt-2 line-clamp-2 text-[11.5px] sm:text-[13px] leading-snug transition-colors ${
+                    className={`mt-2 line-clamp-2 min-h-[2.75em] text-[11.5px] sm:text-[13px] leading-snug transition-colors ${
                       cat === 'all'
                         ? 'font-bold text-primary-700'
                         : 'font-semibold text-secondary group-hover:text-primary-700'
@@ -421,7 +429,8 @@ const CategoryStrip = memo(function CategoryStrip({
 
               {visibleCategories.map((item, idx) => {
                 const selected = item.slug === cat;
-                const labelClass = `mt-2 line-clamp-2 text-[11.5px] sm:text-[13px] leading-snug transition-colors ${
+                // min-h: two lines kept free, so the row doesn't grow when the names arrive (layout shift)
+                const labelClass = `mt-2 line-clamp-2 min-h-[2.75em] text-[11.5px] sm:text-[13px] leading-snug transition-colors ${
                   selected
                     ? 'font-bold text-primary-700'
                     : 'font-semibold text-secondary group-hover:text-primary-700'

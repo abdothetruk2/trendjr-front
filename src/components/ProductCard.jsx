@@ -82,11 +82,16 @@ function HoverPhoto({ photo }) {
   );
 }
 
+// minimal: the product grid's card (shop, offers, category and search pages): the photo and
+// the price only; the name is not shown but stays the link's accessible name. No Add to cart.
+// imageSizes: how wide the photo is shown (the <img> sizes), when not the default 2–5 per row.
 const ProductCard = memo(function ProductCard({
   product,
   language,
   onToggleWishlist,
   priority = false,
+  minimal = false,
+  imageSizes,
 }) {
 
   const { t, lang } = useLanguage();
@@ -172,7 +177,7 @@ const ProductCard = memo(function ProductCard({
             fallbackSrc={imageFallback}
             alt={title}
             priority={priority}
-            sizes={CARD_IMAGE_SIZES}
+            sizes={imageSizes || CARD_IMAGE_SIZES}
             fit="cover"
             className="aspect-square"
             imgClassName={`transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100 ${soldOut ? 'opacity-60' : ''}`}
@@ -187,13 +192,13 @@ const ProductCard = memo(function ProductCard({
             <span className="inline-flex items-center gap-1 rounded-md bg-secondary/90 px-2 py-1 text-[10px] font-bold leading-none text-white backdrop-blur-sm">
               <PackageX className="h-3 w-3" aria-hidden="true" /> {t('product.soldOut')}
             </span>
+          ) : product.isBogo === true ? (
+            <span className="inline-flex items-center rounded-md bg-primary-500 px-2 py-1 text-[10px] font-extrabold leading-none text-white shadow-sm" title={t('bogo.name')}>
+              <bdi dir="ltr">1+1</bdi><span className="sr-only"> {t('bogo.name')}</span>
+            </span>
           ) : o.cardShowDiscount && discount > 0 ? (
             <span className="inline-flex items-center rounded-md bg-sale px-2 py-1 text-[11px] font-extrabold leading-none tracking-tight tabular-nums text-white shadow-sm">
               <bdi dir="ltr">−{discount}%</bdi>
-            </span>
-          ) : product.bogo === true ? (
-            <span className="inline-flex items-center rounded-md bg-primary-500 px-2 py-1 text-[10px] font-extrabold leading-none text-white shadow-sm" title={t('bogo.title')}>
-              <bdi dir="ltr">1+1</bdi><span className="sr-only"> {t('bogo.title')}</span>
             </span>
           ) : product.flash_sale ? (
             <span className="inline-flex items-center gap-1 rounded-md bg-amber-400 px-2 py-1 text-[10px] font-extrabold leading-none text-amber-950 shadow-sm">
@@ -265,6 +270,26 @@ const ProductCard = memo(function ProductCard({
 
       {/* DETAILS */}
 
+      {minimal ? (
+        <div className="px-3 py-2.5 sm:px-4 sm:py-3">
+          {/* The name is not shown, but it is the link's accessible name; the link covers the
+              whole card. (No heading: the grid sits right under the page's h1.) */}
+          <Link
+            to={url}
+            className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+          >
+            <span className="sr-only"><bdi>{title}</bdi></span>
+          </Link>
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <PriceTag value={price} className="text-base sm:text-lg" />
+            {oldPrice > 0 && (
+              <span className="text-xs font-medium text-slate-400 line-through tabular-nums">
+                <span className="sr-only">{t('product.was')} </span>{formatPrice(oldPrice)}
+              </span>
+            )}
+          </div>
+        </div>
+      ) : (
       <div className="flex flex-1 flex-col p-3 sm:p-4">
 
         {o.cardShowBrand && brand && (
@@ -324,17 +349,7 @@ const ProductCard = memo(function ProductCard({
           {/* Price information required in Germany (PAngV): VAT note and delivery time */}
           {/* Two short lines so narrow cards never break mid-phrase; the full wording
               ("Lieferzeit: …") is read out and shown on hover, and on the product page. */}
-          <div className="mt-1 space-y-0.5 text-[11px] leading-4 text-slate-500">
-            <p className="truncate">{smallBusiness ? t('product.vatSmall') : t('product.vatIncl')}</p>
-            <p
-              className="flex items-center gap-1 whitespace-nowrap"
-              title={t('product.deliveryDays', { min: deliveryMin, max: deliveryMax })}
-            >
-              <Truck className="h-3 w-3 shrink-0 text-slate-400" aria-hidden="true" />
-              <span className="sr-only">{t('product.deliveryDays', { min: deliveryMin, max: deliveryMax })}</span>
-              <span aria-hidden="true" className="truncate">{t('product.deliveryShort', { min: deliveryMin, max: deliveryMax })}</span>
-            </p>
-          </div>
+    
 
           {o.cardShowAddToCart !== false && (
             <button
@@ -367,6 +382,7 @@ const ProductCard = memo(function ProductCard({
         </div>
 
       </div>
+      )}
 
     </article>
 
@@ -378,7 +394,17 @@ export default ProductCard;
 
 // Placeholder with the same layout as a product card (used while products load). One
 // pulse for the whole card: every animated element costs the browser work of its own.
-export function ProductCardSkeleton() {
+export function ProductCardSkeleton({ minimal = false }) {
+  if (minimal) {
+    return (
+      <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden animate-pulse" aria-hidden="true">
+        <div className="aspect-square bg-slate-200" />
+        <div className="px-3 py-2.5 sm:px-4 sm:py-3">
+          <div className="h-6 w-20 rounded bg-slate-200 sm:h-7" />
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden flex flex-col animate-pulse" aria-hidden="true">
       <div className="aspect-square bg-slate-200" />

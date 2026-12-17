@@ -191,7 +191,7 @@ export function createCustomBlock(type = 'text', anchorSelector = 'main', placem
   if (type === 'image') {
     return {
       ...base,
-      imgSrc: '/assets/aistudio/gift_af49a764.jpeg',
+      imgSrc: '/gift_af49a764.jpeg',
       alt: 'Featured Trend Gr showcase',
       href: '/shop',
       width: '320px',

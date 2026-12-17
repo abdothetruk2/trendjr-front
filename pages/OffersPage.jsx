@@ -33,7 +33,7 @@ export default function OffersPage() {
           <span className="rounded-full bg-primary-50 px-3 py-2 text-xs font-bold text-primary-700">{t("offers.special")}</span>
         </div>
       </div>
-      <ProductGrid id="offers" discounted defaultSort="discount" />
+      <ProductGrid id="offers" discounted defaultSort="discount" filters={false} />
     </main>
   );
 }

@@ -6,6 +6,13 @@
 # API and result pages (unbounded ?q= addresses) stay blocked.
 User-agent: *
 Allow: /
+Allow: /ads/preferences/
+Allow: /dtt/k
+Allow: /pagead/show_ads.js
+Allow: /pagead/managed/
+Allow: /pagead/html/
+Allow: /pagead/js/
+Allow: /tag/js/
 Disallow: /admin
 Disallow: /api/admin
 Disallow: /search

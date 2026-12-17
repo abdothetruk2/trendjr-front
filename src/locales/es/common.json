@@ -44,13 +44,14 @@
   "label": "Idioma",
   "change": "Idioma: {{language}}. Cambiar idioma"
  },
+ "shipping": {
+  "freeOver": "Envío gratis en pedidos de más de 49 €"
+ },
  "promo": {
   "copyCode": "Copiar el código de cupón {{code}}",
   "copied": "¡Copiado!",
   "coupon": "Cupón",
   "code": "Código: {{code}}",
-  "freeShipping": "Envío gratis",
-  "onAllOrders": "en pedidos superiores a {{amount}} ›",
   "buyerProtected": "Comprador protegido",
   "cashOnDelivery": "pago contra reembolso",
   "help": "Ayuda",
@@ -81,7 +82,6 @@
   "copyright": "© {{year}} trend-gr Commerce. Todos los derechos reservados.",
   "paymentDelivery": "Pago y entrega",
   "cod": "Pago contra reembolso",
-  "freeShipping": "Envío gratis en pedidos de más de 49 €",
   "followUs": "Síguenos",
   "links": "Enlaces",
   "withdraw": "Desistir del contrato",
@@ -184,7 +184,6 @@
   "vatIncl": "IVA incluido",
   "deliveryDays": "Entrega: {{min}}–{{max}} días hábiles",
   "deliveryShort": "{{min}}–{{max}} días hábiles",
-  "freeShippingOver": "envío gratis a partir de {{amount}}",
   "vatSmall": "Precio final (§ 19 UStG)"
  },
  "seo": {
@@ -623,7 +622,6 @@
   "overview": "Resumen",
   "seeDetails": "Ver todos los detalles",
   "delivery": "Entrega",
-  "freeDelivery": "Envío gratis a partir de {{amount}}",
   "estimatedArrival": "Llegada estimada",
   "trackingLine": "Seguimiento del pedido desde el envío hasta tu puerta",
   "qualityLine": "Revisado antes del envío",
@@ -691,7 +689,6 @@
   "couponHint": "Los cupones se añaden al pagar.",
   "proceed": "Pasar al pago",
   "protection": "Protección al comprador en pedidos aptos",
-  "freeShipping": "Envío gratis en pedidos superiores a 49 €",
   "countIntro_many": "{{count}} artículos — revísalos antes de pasar al pago.",
   "blocked_many": "{{count}} artículos no se pueden pedir ahora mismo. Quítalos para continuar.",
   "subtotalItems_many": "Subtotal ({{count}} artículos)"
@@ -1021,7 +1018,8 @@
   "text": "Añadimos tu regalo al paquete cuando tu pedido esté completado, sin añadir nada al carrito."
  },
  "bogo": {
-  "title": "1+1 gratis",
+  "name": "1+1 gratis",
+  "title": "Aprovecha las ofertas especiales «1+1»",
   "text": "Compra un producto y llévate el segundo de regalo",
   "eyebrow": "Oferta especial",
   "free": "Gratis",
@@ -1030,7 +1028,7 @@
  },
  "teaser": {
   "title": "Muy pronto: llega el nuevo trend-gr",
-  "text": "¡Miles de productos destacados a precios competitivos! Suscríbete y sé el primero en enterarte del lanzamiento.",
+  "text": "Suscríbete y sé el primero en enterarte del lanzamiento.",
   "cta": "Avísame"
  },
  "giftPicker": {

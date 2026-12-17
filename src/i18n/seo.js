@@ -40,7 +40,7 @@ const pick = (value) => (value && typeof value === 'object' ? value[currentLangu
 const normalizeBrand = (name) => (!name || /^\s*t?rend\s?-?gr\s*$/i.test(name) ? SITE.name : name.trim());
 const siteName = () => normalizeBrand(defaults.siteName);
 
-const DEFAULT_SHARE_IMAGE_PATH = '/assets/aistudio/WhatsApp_Image_2026-12-14_at_8.43.34_PM_4817c900.jpeg';
+const DEFAULT_SHARE_IMAGE_PATH = '/WhatsApp_Image_2026-12-14_at_8.43.34_PM_4817c900.jpeg';
 const INDEX_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
 const defaultTitle = () => {

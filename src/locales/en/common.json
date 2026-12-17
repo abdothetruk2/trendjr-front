@@ -42,13 +42,14 @@
   "label": "Language",
   "change": "Language: {{language}}. Change language"
  },
+ "shipping": {
+  "freeOver": "Free shipping on orders over 49 €"
+ },
  "promo": {
   "copyCode": "Copy coupon code {{code}}",
   "copied": "Copied!",
   "coupon": "Coupon",
   "code": "Code: {{code}}",
-  "freeShipping": "Free shipping",
-  "onAllOrders": "on orders over {{amount}} ›",
   "buyerProtected": "Buyer Protected",
   "cashOnDelivery": "cash on delivery",
   "help": "Help",
@@ -79,7 +80,6 @@
   "copyright": "© {{year}} trend-gr Commerce. All rights reserved.",
   "paymentDelivery": "Payment and delivery",
   "cod": "Cash on delivery",
-  "freeShipping": "Free shipping over €49",
   "followUs": "Follow us",
   "links": "Links",
   "withdraw": "Withdraw from contract",
@@ -180,7 +180,6 @@
   "vatIncl": "incl. VAT",
   "deliveryDays": "Delivery: {{min}}–{{max}} business days",
   "deliveryShort": "{{min}}–{{max}} business days",
-  "freeShippingOver": "free shipping over {{amount}}",
   "vatSmall": "Final price (§ 19 UStG)"
  },
  "seo": {
@@ -618,7 +617,6 @@
   "overview": "Overview",
   "seeDetails": "See full details",
   "delivery": "Delivery",
-  "freeDelivery": "Free shipping over {{amount}}",
   "estimatedArrival": "Estimated arrival",
   "trackingLine": "Order tracking from dispatch to your door",
   "qualityLine": "Quality-checked before it ships",
@@ -683,8 +681,7 @@
   "checking": "Checking current prices…",
   "couponHint": "Coupons can be added at checkout.",
   "proceed": "Proceed to checkout",
-  "protection": "Buyer protection on eligible orders",
-  "freeShipping": "Free shipping on orders over €49"
+  "protection": "Buyer protection on eligible orders"
  },
  "checkout": {
   "title": "Checkout",
@@ -1005,7 +1002,8 @@
   "text": "Your gift is added to the parcel once your order is complete – nothing to add to the cart."
  },
  "bogo": {
-  "title": "Buy 1, get 1 free",
+  "name": "Buy 1, get 1 free",
+  "title": "Shop the 1+1 free special offers",
   "text": "Buy one product and get the second one as a gift",
   "eyebrow": "Special offer",
   "free": "Free",
@@ -1014,7 +1012,7 @@
  },
  "teaser": {
   "title": "Coming soon: the all-new trend-gr",
-  "text": "Thousands of standout products at competitive prices! Sign up and be the first to know when we launch.",
+  "text": "Sign up and be the first to know when we launch.",
   "cta": "Notify me"
  },
  "giftPicker": {

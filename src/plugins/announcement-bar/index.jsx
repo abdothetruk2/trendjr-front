@@ -7,25 +7,18 @@ import { getText } from '../../utils/product';
 import { useAuth } from '../../context/AuthContext';
 import { isPreviewFrame } from '../../settings/SiteSettingsContext';
 
-// The message until the admin writes their own, in every language. The homepage outline in
-// index.html has the same texts (it sizes its bar with them): keep both in step.
-const DEFAULT_TEXT = {
-  en: 'Free shipping on orders over 49\u00a0€',
-  de: 'Kostenloser Versand für Bestellungen über 49\u00a0€',
-  ar: 'الشحن مجاني للطلبات الأعلى من 49 يورو',
-  fr: 'Livraison gratuite pour les commandes de plus de 49\u00a0€',
-  es: 'Envío gratis en pedidos de más de 49\u00a0€',
-};
-
 // A colored message strip above the header (sales, shipping news, opening hours).
-// The message is per language (older settings: one text for every language).
+// The message is per language (older settings: one text for every language). Until the admin
+// writes their own it is the store's free-shipping line (shipping.freeOver in src/locales, the
+// same text as above the hero, on the product page and in the footer). The homepage outline in
+// index.html has the same texts (it sizes its bar with them): keep both in step.
 // Signed-in admins also see a pencil that opens its settings (Admin > Plugins), except in the
 // dashboard's live preview.
 function AnnouncementBar({ config }) {
   const { t, lang } = useLanguage();
   const { user } = useAuth();
   const canEdit = user?.role === 'admin' && !isPreviewFrame();
-  const text = getText(config.text, lang).trim();
+  const text = getText(config.text, lang).trim() || t('shipping.freeOver');
   const key = `trendgr_announcement_closed:${text}`;
   const [closedKey, setClosedKey] = useState(() => (sessionStorage.getItem(key) === '1' ? key : null));
   if (!text || closedKey === key) return null;
@@ -73,7 +66,7 @@ export default {
   author: 'trend-gr',
   enabledByDefault: false,
   settings: [
-    { key: 'text', label: 'Message', type: 'localized', default: DEFAULT_TEXT, help: 'One per language; an empty language shows the English one.' },
+    { key: 'text', label: 'Message', type: 'localized', default: {}, help: 'One per language; an empty language shows the English one. Left empty: the free-shipping line.' },
     { key: 'link', label: 'Link (optional)', type: 'text', default: '/offers', help: '/offers, /category/… or https://…' },
     { key: 'background', label: 'Background color', type: 'color', default: '#4e0d6c' },
     { key: 'closable', label: 'Visitors can close it', type: 'boolean', default: true },

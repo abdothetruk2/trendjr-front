@@ -170,7 +170,7 @@ function BlockRenderer({ block, isVeMode, onSelectBlock }) {
   if (block.type === 'image') {
     const imgNode = (
       <img
-        src={safeImg ? getImageUrl(safeImg) : '/assets/aistudio/gift_af49a764.jpeg'}
+        src={safeImg ? getImageUrl(safeImg) : '/gift_af49a764.jpeg'}
         alt={block.alt || block.text || 'Store visual element'}
         style={{
           width: '100%',

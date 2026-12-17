@@ -18,8 +18,8 @@ import SectionIcon from "./SectionIcon";
 // Clean sunlit left space fits the brand lockup, purple badge, and subline on both mobile & desktop
 // with zero dark scrim and zero clipping of the product display on the right.
 const HERO_IMAGE = {
-  webpDesktop: "/assets/aistudio/hero-wide-2400_d9144a06.webp",
-  webpMobile: "/assets/aistudio/hero-wide-sm.webp",
+  webpDesktop: "/hero-wide-2400_d9144a06.webp",
+  webpMobile: "/hero-wide-sm.webp",
   width: 2400,
   height: 800,
 };
@@ -39,7 +39,7 @@ export const HERO_TEXT_KEYS = [
 
 const DefaultBanner = memo(function DefaultBanner({ onShopNow }) {
   const { settings } = useSiteSettings();
-  const { lang } = useLanguage();
+  const { t, lang } = useLanguage();
   const sec = getSectionStyle(settings, "banner");
   const wrapperStyle = getSectionWrapperStyle(sec, lang);
 
@@ -55,6 +55,11 @@ const DefaultBanner = memo(function DefaultBanner({ onShopNow }) {
     lang,
     pickLocalized(DEFAULT_BANNER_COPY.badge, lang, "Latest Trending Products"),
   );
+
+  // The free-shipping line above the picture: the same text as the top bar, the product page
+  // and the footer
+  const upperbar = t("shipping.freeOver");
+
   const subtitleText = resolveSectionText(
     sec,
     "subtitle",
@@ -94,6 +99,7 @@ const DefaultBanner = memo(function DefaultBanner({ onShopNow }) {
   );
 
   return (
+ 
     <section
       dir="ltr"
       lang={lang}
@@ -102,6 +108,8 @@ const DefaultBanner = memo(function DefaultBanner({ onShopNow }) {
       className="mx-auto w-full overflow-hidden rounded-2xl bg-[#f4e9ec] shadow-[0_14px_34px_-16px_rgba(78,13,108,0.28),0_4px_12px_-4px_rgba(17,26,46,0.1)] ring-1 ring-purple-900/10 sm:rounded-[26px]"
       aria-labelledby="hero-title"
     >
+   <p className="bg-white text-center font-bold  p-2 "> {upperbar}</p>
+    
       {/* Panoramic ~3:1 frame keeps the full sunlit white/blush left space AND all right-side products cleanly visible on mobile & desktop */}
       <div className="group relative aspect-[2.85/1] w-full max-h-[430px] overflow-hidden sm:aspect-[2.95/1] lg:aspect-[3/1]">
         {onShopNow ? (
@@ -154,7 +162,7 @@ const DefaultBanner = memo(function DefaultBanner({ onShopNow }) {
                 aria-hidden="true"
                 width={64}
                 height={64}
-                className="h-7 w-7 object-contain drop-shadow-[0_2px_6px_rgba(78,13,108,0.18)] sm:h-14 sm:w-14 lg:h-[72px] lg:w-[72px]"
+                className="h-7 w-7  object-contain sm:h-14 sm:w-14 lg:h-[72px] lg:w-[72px]"
               />
             )}
           </div>

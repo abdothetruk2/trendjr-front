@@ -142,7 +142,7 @@ export default function FlashDeals({ products = [], loading = false, error = '',
             <div
               ref={scroller}
               onTouchStart={() => { pausedUntil.current = Date.now() + 6000; }}
-              className="no-scrollbar flex touch-pan-x snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-smooth pb-2 sm:gap-4"
+              className="no-scrollbar flex touch-manipulation snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-smooth pb-2 sm:gap-4"
             >
               {deals.map((item) => (
                 <div key={item.id ?? item._id} className="w-[46.5%] shrink-0 snap-start sm:w-[calc(33.333%-11px)] lg:w-[calc(25%-12px)] [&>*]:h-full">

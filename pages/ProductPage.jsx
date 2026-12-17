@@ -445,7 +445,7 @@ function ProductHeadline({ product, view, rewardPoints, quantity, setQuantity, p
           <span>{smallBusiness ? t("product.vatSmall") : t("product.vatIncl")}</span>
           <span aria-hidden="true" className="text-slate-300">·</span>
           <Link to="/shipping" className="underline decoration-slate-300 underline-offset-2 hover:text-primary-600">
-            {t("product.freeShippingOver", { amount: freeShippingAmount() })}
+            {t("shipping.freeOver")}
           </Link>
           <span aria-hidden="true" className="text-slate-300">·</span>
           <span className="inline-flex items-center gap-1">
@@ -551,7 +551,7 @@ function ProductMore({ category, summary, highlights }) {
           <li className="flex gap-3">
             <Truck size={18} className="mt-0.5 shrink-0 text-primary-500" aria-hidden="true" />
             <span>
-              <strong className="text-secondary">{t("productPage.freeDelivery", { amount: freeShippingAmount() })}</strong>
+              <strong className="text-secondary">{t("shipping.freeOver")}</strong>
               <span className="block text-slate-500">
                 {t("productPage.estimatedArrival")} <strong className="font-semibold text-slate-700">{from} – {to}</strong>
               </span>
@@ -811,7 +811,7 @@ function ShippingInfo() {
   const { t } = useLanguage();
   const DELIVERY_DAYS = useDeliveryDays();
   const items = [
-    { icon: Truck, title: t("productPage.freeDelivery", { amount: freeShippingAmount() }), text: t("productPage.shippingText", { amount: freeShippingAmount(), from: DELIVERY_DAYS[0], to: DELIVERY_DAYS[1] }) },
+    { icon: Truck, title: t("shipping.freeOver"), text: t("productPage.shippingText", { amount: freeShippingAmount(), from: DELIVERY_DAYS[0], to: DELIVERY_DAYS[1] }) },
     { icon: MapPin, title: t("productPage.tracking"), text: t("productPage.trackingText") },
     { icon: PackageCheck, title: t("productPage.qualityCheck"), text: t("productPage.qualityText") },
     { icon: RotateCcw, title: t("productPage.refunds"), text: t("productPage.refundsText") },

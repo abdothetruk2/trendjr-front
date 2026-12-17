@@ -13,43 +13,43 @@
     <meta name="theme-color" content="#4e0d6c" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="description" content="Shop trending electronics, skincare, toys, AI watches &amp; home essentials at trend-gr. Fair prices incl. VAT, fast 2–4 day shipping, free over €49." />
-    <link rel="canonical" href="https://trend-gr.de/" />
+    <link rel="canonical" href="https://www.trend-gr.de/" />
     <meta property="og:site_name" content="trend-gr" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="trend-gr – Electronics, Skincare, Toys &amp; Home Essentials" />
     <meta property="og:description" content="Shop trending electronics, skincare, toys, AI watches &amp; home essentials at trend-gr. Fair prices incl. VAT, fast 2–4 day shipping, free over €49." />
-    <meta property="og:url" content="https://trend-gr.de/" />
-    <meta property="og:image" content="https://trend-gr.de/assets/aistudio/hero-wide-2400_d9144a06.webp" />
+    <meta property="og:url" content="https://www.trend-gr.de/" />
+    <meta property="og:image" content="https://www.trend-gr.de/hero-wide-2400_d9144a06.webp" />
     <meta property="og:image:width" content="2400" />
     <meta property="og:image:height" content="800" />
     <meta property="og:image:alt" content="trend-gr – Electronics, Skincare, Toys &amp; Home Essentials" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="trend-gr – Electronics, Skincare, Toys &amp; Home Essentials" />
     <meta name="twitter:description" content="Shop trending electronics, skincare, toys, AI watches &amp; home essentials at trend-gr. Fair prices incl. VAT, fast 2–4 day shipping, free over €49." />
-    <meta name="twitter:image" content="https://trend-gr.de/assets/aistudio/hero-wide-2400_d9144a06.webp" />
+    <meta name="twitter:image" content="https://www.trend-gr.de/hero-wide-2400_d9144a06.webp" />
     <script type="application/ld+json" id="seo-jsonld">
       {
         "@context": "https://schema.org",
         "@graph": [
           {
             "@type": ["Organization", "OnlineStore"],
-            "@id": "https://trend-gr.de/#organization",
+            "@id": "https://www.trend-gr.de/#organization",
             "name": "trend-gr",
-            "url": "https://trend-gr.de/",
-            "logo": "https://trend-gr.de/apple-touch-icon.png",
-            "image": "https://trend-gr.de/assets/aistudio/hero-wide-2400_d9144a06.webp"
+            "url": "https://www.trend-gr.de/",
+            "logo": "https://www.trend-gr.de/apple-touch-icon.png",
+            "image": "https://www.trend-gr.de/hero-wide-2400_d9144a06.webp"
           },
           {
             "@type": "WebSite",
-            "@id": "https://trend-gr.de/#website",
-            "url": "https://trend-gr.de/",
+            "@id": "https://www.trend-gr.de/#website",
+            "url": "https://www.trend-gr.de/",
             "name": "trend-gr",
-            "publisher": { "@id": "https://trend-gr.de/#organization" },
+            "publisher": { "@id": "https://www.trend-gr.de/#organization" },
             "potentialAction": {
               "@type": "SearchAction",
               "target": {
                 "@type": "EntryPoint",
-                "urlTemplate": "https://trend-gr.de/search?q={search_term_string}"
+                "urlTemplate": "https://www.trend-gr.de/search?q={search_term_string}"
               },
               "query-input": "required name=search_term_string"
             }
@@ -163,18 +163,21 @@
           var plugins = store ? store.plugins || {} : { 'announcement-bar': { enabled: true } };
           var bar = plugins['announcement-bar'] || {};
           var barConfig = bar.config || {};
-          // the message in the visitor's language (as getText() picks it); the default texts are
-          // the plugin's own (src/plugins/announcement-bar): keep both in step
-          var barValue = barConfig.text !== undefined ? barConfig.text : {
-            en: 'Free shipping on orders over 49\u00a0\u20ac',
-            de: 'Kostenloser Versand f\u00fcr Bestellungen \u00fcber 49\u00a0\u20ac',
-            ar: '\u0644\u0644\u0637\u0644\u0628\u0627\u062a \u0623\u0639\u0644\u0649 \u0645\u0646 49 \u064a\u0648\u0631\u0648 \u0627\u0644\u0634\u062d\u0646 \u0645\u062c\u0627\u0646\u0627\u064b',
-            fr: 'Livraison gratuite pour les commandes de plus de 49\u00a0\u20ac',
-            es: 'Env\u00edo gratis en pedidos de m\u00e1s de 49\u00a0\u20ac'
-          };
+          // the message in the visitor's language (as getText() picks it); without one the plugin
+          // (src/plugins/announcement-bar) shows the store's free-shipping line, shipping.freeOver
+          // in src/locales/<lang>/common.json: keep these texts in step with it
+          var barValue = barConfig.text;
           var barText = typeof barValue === 'string' ? barValue
             : barValue && typeof barValue === 'object' ? barValue[lang] || barValue.en || barValue.de || barValue.fr || barValue.es || barValue.ar || '' : '';
           barText = String(barText).replace(/^\s+|\s+$/g, '');
+          var freeShippingLine = {
+            en: 'Free shipping on orders over 49 \u20ac',
+            de: 'Kostenloser Versand f\u00fcr Bestellungen \u00fcber 49 \u20ac',
+            ar: '\u0627\u0644\u0634\u062d\u0646 \u0645\u062c\u0627\u0646\u064a \u0644\u0644\u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0623\u0639\u0644\u0649 \u0645\u0646 49 \u064a\u0648\u0631\u0648',
+            fr: 'Livraison gratuite pour les commandes de plus de 49 \u20ac',
+            es: 'Env\u00edo gratis en pedidos de m\u00e1s de 49 \u20ac'
+          };
+          if (!barText) barText = freeShippingLine[lang] || freeShippingLine.en;
           var barClosed = false;
           try { barClosed = sessionStorage.getItem('trendgr_announcement_closed:' + barText) === '1'; } catch (e) {}
           // the store's font (as src/settings/theme.js sets it), so the outline's hidden texts
@@ -187,7 +190,7 @@
             var isPhone = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches;
             add({
               rel: 'preload', as: 'image', type: 'image/webp', fetchpriority: 'high',
-              href: isPhone ? '/assets/aistudio/hero-wide-sm.webp' : '/assets/aistudio/hero-wide-2400_d9144a06.webp'
+              href: isPhone ? '/hero-wide-sm.webp' : '/hero-wide-2400_d9144a06.webp'
             });
             var clampPx = function (v, d, min, max) { return Math.min(max, Math.max(min, Number(v) || d)) + 'px'; };
             var clampPct = function (v) { return Math.min(100, Math.max(50, Number(v) || 100)) + '%'; };
@@ -205,6 +208,8 @@
                 '--hero-w-d': clampPct(banner.widthDesktop)
               },
               announcement: bar.enabled === true && /\S/.test(barText) && !barClosed ? { text: barText, background: barConfig.background || '#4e0d6c' } : null,
+              // the line above the banner picture (HeroBanner.jsx: t('shipping.freeOver'))
+              upperbar: freeShippingLine[lang] || freeShippingLine.en,
               font: fontFamily,
               logoHeight: !store ? 51 : branding.logo ? Math.max(40, Number(branding.logoHeight) || 40) : 40,
               nav: header.showNav !== false,
@@ -245,45 +250,46 @@
       <div class="min-h-screen flex flex-col" aria-hidden="true">
         <div data-shell="announcement" class="relative px-10 py-2 text-center text-xs sm:text-sm"><span class="invisible font-semibold"></span></div>
         <div class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 shadow-sm">
-          <div class="container-page flex items-center gap-3 py-3 sm:gap-5">
+          <div class="container-page flex items-center gap-3 py-2.5 sm:py-3 sm:gap-5">
             <span class="-ms-1.5 h-10 w-10 shrink-0"></span>
             <span data-shell="logo" class="w-24 shrink-0"></span>
             <span class="h-10 min-w-0 max-w-2xl flex-1 rounded-full bg-slate-100"></span>
           </div>
           <div data-shell="nav" class="border-t border-slate-100">
-            <div class="container-page py-1.5"><div data-shell="nav-row" class="h-10 sm:h-8"></div></div>
+            <div class="container-page py-1.5"><div data-shell="nav-row" class="h-8 sm:h-[25px]"></div></div>
           </div>
         </div>
         <div class="flex-1">
           <div class="container-page pt-3 sm:pt-5">
             <div data-shell="banner" class="mx-auto w-full overflow-hidden rounded-2xl bg-[#f4e9ec] shadow-[0_16px_38px_-18px_rgba(78,13,108,0.28)] ring-1 ring-purple-900/10 sm:rounded-[26px]">
-              <div class="relative aspect-[2.68/1] w-full max-h-[430px] overflow-hidden bg-[#f4e9ec] sm:aspect-[2.92/1] lg:aspect-[3/1]">
+              <p data-shell="upperbar" class="bg-white p-2 text-center font-bold"><span class="invisible"></span></p>
+              <div class="relative aspect-[2.85/1] w-full max-h-[430px] overflow-hidden bg-[#f4e9ec] sm:aspect-[2.95/1] lg:aspect-[3/1]">
                 <picture>
-                  <source type="image/webp" media="(max-width: 639px)" srcset="/assets/aistudio/hero-wide-sm.webp" />
-                  <source type="image/webp" srcset="/assets/aistudio/hero-wide-sm.webp 960w, /assets/aistudio/hero-wide-2400_d9144a06.webp 2400w" sizes="(max-width: 1440px) 100vw, 1380px" />
-                  <img src="/assets/aistudio/hero-wide-2400_d9144a06.webp" width="2400" height="800" alt="" fetchpriority="high" class="block h-full w-full object-cover object-center" />
+                  <source type="image/webp" media="(max-width: 639px)" srcset="/hero-wide-sm.webp" />
+                  <source type="image/webp" srcset="/hero-wide-sm.webp 960w, /hero-wide-2400_d9144a06.webp 2400w" sizes="(max-width: 1440px) 100vw, 1380px" />
+                  <img src="/hero-wide-2400_d9144a06.webp" width="2400" height="800" alt="" fetchpriority="high" class="block h-full w-full object-cover object-center" />
                 </picture>
               </div>
             </div>
           </div>
           <div class="container-page pt-3.5 pb-1.5 sm:pt-5 sm:pb-2.5">
-            <div class="mb-2.5 h-6 sm:mb-4 sm:h-8"></div>
-            <div class="grid grid-cols-5 divide-x divide-slate-200/80 overflow-hidden rounded-2xl border border-purple-100/90 bg-white sm:rounded-[26px]">
-              <span class="h-[88px] sm:h-[118px]"></span>
-              <span class="h-[88px] sm:h-[118px]"></span>
-              <span class="h-[88px] sm:h-[118px]"></span>
-              <span class="h-[88px] sm:h-[118px]"></span>
-              <span class="h-[88px] sm:h-[118px]"></span>
+            <div class="mb-2.5 h-[21px] sm:mb-4 sm:h-[30px] lg:h-[33px]"></div>
+            <div class="grid h-[107px] grid-cols-5 divide-x divide-slate-200/80 overflow-hidden rounded-2xl border border-purple-100/90 bg-white sm:h-[172px] sm:rounded-[26px] lg:h-[162px]">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
             </div>
           </div>
-          <div data-shell="categories" class="container-page py-4 sm:py-5">
+          <div data-shell="categories" class="container-page py-3 sm:py-4">
             <div class="flex items-start gap-3.5 overflow-hidden px-2 py-4 sm:gap-5 lg:gap-7">
-              <div class="flex w-[84px] shrink-0 flex-col items-center gap-2 sm:w-[112px] lg:w-[124px]"><span class="h-[76px] w-[76px] rounded-full bg-[#efe4f7] sm:h-[100px] sm:w-[100px] lg:h-[114px] lg:w-[114px]"></span><span class="h-3 w-14 rounded bg-slate-200/80"></span></div>
-              <div class="flex w-[84px] shrink-0 flex-col items-center gap-2 sm:w-[112px] lg:w-[124px]"><span class="h-[76px] w-[76px] rounded-full bg-[#efe4f7] sm:h-[100px] sm:w-[100px] lg:h-[114px] lg:w-[114px]"></span><span class="h-3 w-14 rounded bg-slate-200/80"></span></div>
-              <div class="flex w-[84px] shrink-0 flex-col items-center gap-2 sm:w-[112px] lg:w-[124px]"><span class="h-[76px] w-[76px] rounded-full bg-[#efe4f7] sm:h-[100px] sm:w-[100px] lg:h-[114px] lg:w-[114px]"></span><span class="h-3 w-14 rounded bg-slate-200/80"></span></div>
-              <div class="flex w-[84px] shrink-0 flex-col items-center gap-2 sm:w-[112px] lg:w-[124px]"><span class="h-[76px] w-[76px] rounded-full bg-[#efe4f7] sm:h-[100px] sm:w-[100px] lg:h-[114px] lg:w-[114px]"></span><span class="h-3 w-14 rounded bg-slate-200/80"></span></div>
-              <div class="flex w-[84px] shrink-0 flex-col items-center gap-2 sm:w-[112px] lg:w-[124px]"><span class="h-[76px] w-[76px] rounded-full bg-[#efe4f7] sm:h-[100px] sm:w-[100px] lg:h-[114px] lg:w-[114px]"></span><span class="h-3 w-14 rounded bg-slate-200/80"></span></div>
-              <div class="flex w-[84px] shrink-0 flex-col items-center gap-2 sm:w-[112px] lg:w-[124px]"><span class="h-[76px] w-[76px] rounded-full bg-[#efe4f7] sm:h-[100px] sm:w-[100px] lg:h-[114px] lg:w-[114px]"></span><span class="h-3 w-14 rounded bg-slate-200/80"></span></div>
+              <div class="flex w-[84px] shrink-0 flex-col items-center gap-2 sm:w-[112px] lg:w-[124px]"><span class="h-[76px] w-[76px] rounded-full bg-[#efe4f7] sm:h-[100px] sm:w-[100px] lg:h-[114px] lg:w-[114px]"></span><span class="flex h-[2.75em] items-start text-[11.5px] leading-snug sm:text-[13px]"><span class="mt-[0.25em] h-3 w-14 rounded bg-slate-200/80"></span></span></div>
+              <div class="flex w-[84px] shrink-0 flex-col items-center gap-2 sm:w-[112px] lg:w-[124px]"><span class="h-[76px] w-[76px] rounded-full bg-[#efe4f7] sm:h-[100px] sm:w-[100px] lg:h-[114px] lg:w-[114px]"></span><span class="flex h-[2.75em] items-start text-[11.5px] leading-snug sm:text-[13px]"><span class="mt-[0.25em] h-3 w-14 rounded bg-slate-200/80"></span></span></div>
+              <div class="flex w-[84px] shrink-0 flex-col items-center gap-2 sm:w-[112px] lg:w-[124px]"><span class="h-[76px] w-[76px] rounded-full bg-[#efe4f7] sm:h-[100px] sm:w-[100px] lg:h-[114px] lg:w-[114px]"></span><span class="flex h-[2.75em] items-start text-[11.5px] leading-snug sm:text-[13px]"><span class="mt-[0.25em] h-3 w-14 rounded bg-slate-200/80"></span></span></div>
+              <div class="flex w-[84px] shrink-0 flex-col items-center gap-2 sm:w-[112px] lg:w-[124px]"><span class="h-[76px] w-[76px] rounded-full bg-[#efe4f7] sm:h-[100px] sm:w-[100px] lg:h-[114px] lg:w-[114px]"></span><span class="flex h-[2.75em] items-start text-[11.5px] leading-snug sm:text-[13px]"><span class="mt-[0.25em] h-3 w-14 rounded bg-slate-200/80"></span></span></div>
+              <div class="flex w-[84px] shrink-0 flex-col items-center gap-2 sm:w-[112px] lg:w-[124px]"><span class="h-[76px] w-[76px] rounded-full bg-[#efe4f7] sm:h-[100px] sm:w-[100px] lg:h-[114px] lg:w-[114px]"></span><span class="flex h-[2.75em] items-start text-[11.5px] leading-snug sm:text-[13px]"><span class="mt-[0.25em] h-3 w-14 rounded bg-slate-200/80"></span></span></div>
+              <div class="flex w-[84px] shrink-0 flex-col items-center gap-2 sm:w-[112px] lg:w-[124px]"><span class="h-[76px] w-[76px] rounded-full bg-[#efe4f7] sm:h-[100px] sm:w-[100px] lg:h-[114px] lg:w-[114px]"></span><span class="flex h-[2.75em] items-start text-[11.5px] leading-snug sm:text-[13px]"><span class="mt-[0.25em] h-3 w-14 rounded bg-slate-200/80"></span></span></div>
             </div>
           </div>
         </div>
@@ -304,11 +310,13 @@
         } else {
           bar.remove();
         }
+        var upperbar = part('upperbar');
+        if (upperbar) upperbar.firstChild.textContent = shell.upperbar || ''; // hidden, but wraps like the real one
         part('logo').style.height = shell.logoHeight + 'px';
         var bannerCard = part('banner');
         if (bannerCard && shell.bannerVars) for (var k in shell.bannerVars) bannerCard.style.setProperty(k, shell.bannerVars[k]);
         if (!shell.nav) part('nav').classList.add('sm:hidden');
-        if (!shell.switchers) part('nav-row').classList.replace('h-10', 'h-7');
+        if (!shell.switchers) part('nav-row').classList.replace('h-8', 'h-7');
         if (!shell.categories) part('categories').remove();
         var picture = page.querySelector('img');
         // Replaces the links the API put in #root for search engines
